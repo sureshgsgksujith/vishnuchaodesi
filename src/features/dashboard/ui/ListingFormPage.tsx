@@ -13,7 +13,7 @@ import UserHomeHeader from "../../home/ui/UserHomeHeader";
 import DashboardFooter from "../components/DashboardFooter";
 import { getMyPlanUsage, getPricingPlans, selectPricingPlan, validatePricingCoupon, type PlanUsage, type PricingPlan } from "../../pricing/api/pricingApi";
 import { resolveListingImageUrl } from "../utils/listingImages";
-import { getPostingFieldMaxLength, getPostingFieldValidationError, getPostingInputKind, sanitizePostingFieldValue } from "../utils/postingFieldValidation";
+import { getPostingFieldMaxLength, getPostingFieldValidationError, getPostingInputKind, getPostingNumberMinimum, sanitizePostingFieldValue } from "../utils/postingFieldValidation";
 import { formatCurrencyAmount, getCurrencyCodeForCountry, labelWithCountryCurrency } from "../../../shared/utils/currency";
 import PhoneNumberInput, { getPhoneNumberValidationError } from "../../../shared/components/PhoneNumberInput";
 import PaymentProcessingOverlay from "../../../shared/components/PaymentProcessingOverlay";
@@ -3418,6 +3418,37 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
       return true;
     };
 
+    ([
+      ["bathrooms", "Bathrooms"], ["balconies", "Balconies"],
+      ["superBuiltUpArea", "Super Built-up Area"], ["carpetArea", "Carpet Area"],
+      ["floorNumber", "Floor Number"], ["totalFloors", "Total Floors"],
+      ["plotArea", "Plot Area"], ["length", "Length"], ["breadth", "Breadth"],
+      ["roadWidth", "Road Width"], ["area", "Area"], ["washrooms", "Washrooms"],
+      ["price", "Price"], ["maintenanceCharges", "Maintenance Charges"],
+      ["securityDeposit", "Security Deposit"], ["pricePerSqFt", "Price per sq ft"],
+      ["adDurationDays", "Ad Duration"],
+    ] as Array<[StringFormField, string]>).forEach(([key, label]) => {
+      const validationError = getPostingFieldValidationError({ key, label, type: "number" }, form[key]);
+      if (validationError) addFieldError(key, validationError);
+    });
+    if (isRestaurantListing) {
+      ([
+        ["yearEstablished", "Year Established", "restaurantYearEstablished"],
+        ["staffCount", "Staff Count", "restaurantStaffCount"],
+        ["serviceRadiusMiles", "Delivery Radius", "restaurantServiceRadiusMiles"],
+        ["averageCostForTwo", "Average Cost for Two", "restaurantAverageCostForTwo"],
+        ["deliveryFee", "Delivery Fee", "restaurantDeliveryFee"],
+        ["minimumOrderValue", "Minimum Order Amount", "restaurantMinimumOrderValue"],
+        ["reservationCapacity", "Reservation Capacity", "restaurantReservationCapacity"],
+        ["minimumGuests", "Minimum Guests", "restaurantMinimumGuests"],
+        ["maximumGuests", "Maximum Guests", "restaurantMaximumGuests"],
+        ["perPlatePricing", "Per Plate Pricing", "restaurantPerPlatePricing"],
+      ] as Array<[keyof RestaurantInfo, string, string]>).forEach(([key, label, errorKey]) => {
+        const validationError = getPostingFieldValidationError({ key, label, type: "number" }, String(restaurantInfo[key]));
+        if (validationError) addFieldError(errorKey, validationError);
+      });
+    }
+
     if (step === 1) {
       if (isRealEstateListing) {
         ([
@@ -3875,6 +3906,49 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
       }
     };
 
+    const staticNumberFields: Array<[StringFormField, string]> = [
+      ["bathrooms", "Bathrooms"],
+      ["balconies", "Balconies"],
+      ["superBuiltUpArea", "Super Built-up Area"],
+      ["carpetArea", "Carpet Area"],
+      ["floorNumber", "Floor Number"],
+      ["totalFloors", "Total Floors"],
+      ["plotArea", "Plot Area"],
+      ["length", "Length"],
+      ["breadth", "Breadth"],
+      ["roadWidth", "Road Width"],
+      ["area", "Area"],
+      ["washrooms", "Washrooms"],
+      ["price", "Price"],
+      ["maintenanceCharges", "Maintenance Charges"],
+      ["securityDeposit", "Security Deposit"],
+      ["pricePerSqFt", "Price per sq ft"],
+      ["adDurationDays", "Ad Duration"],
+    ];
+    staticNumberFields.forEach(([key, label]) => {
+      const validationError = getPostingFieldValidationError({ key, label, type: "number" }, form[key]);
+      if (validationError) {
+        addFieldError(key, validationError);
+        validationTargetStep = Math.min(validationTargetStep, 1);
+      }
+    });
+    effectiveDynamicCategoryFields
+      .filter((field) => field.type === "number" && shouldShowCategoryAttributeField(field, categoryAttributes, form))
+      .forEach((field) => {
+        const validationError = getPostingFieldValidationError(field, categoryAttributes[field.key]);
+        if (validationError) {
+          addFieldError(categoryFieldErrorKey(field.key), validationError);
+          validationTargetStep = Math.min(validationTargetStep, getCategoryFieldFormStep(form.categoryName, field.sectionOrder || 1));
+        }
+      });
+    if (Object.keys(nextFieldErrors).length) {
+      setFieldErrors(nextFieldErrors);
+      setErrorMessage("Please correct the numeric fields shown below. Negative values are not allowed.");
+      pendingValidationScrollRef.current = true;
+      setCurrentStep(validationTargetStep);
+      return false;
+    }
+
     if (!isClassifiedMode && form.categoryName === "Restaurants & Food" && !validateRestaurantFields()) {
       return false;
     }
@@ -4129,6 +4203,22 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
     const isDeliveryListing = restaurantInfo.deliveryAvailable || selectedRestaurantServiceTypes.includes("Delivery") || isCloudKitchen;
     const isCateringListing = isCatering;
     const restaurantZipcode = contactInfo.zipcode || form.pincode;
+    const restaurantNumberFields: Array<[keyof RestaurantInfo, string, string, number]> = [
+      ["yearEstablished", "Year Established", "restaurantYearEstablished", 1],
+      ["staffCount", "Staff Count", "restaurantStaffCount", 1],
+      ["serviceRadiusMiles", "Delivery Radius", "restaurantServiceRadiusMiles", 3],
+      ["averageCostForTwo", "Average Cost for Two", "restaurantAverageCostForTwo", 3],
+      ["deliveryFee", "Delivery Fee", "restaurantDeliveryFee", 3],
+      ["minimumOrderValue", "Minimum Order Amount", "restaurantMinimumOrderValue", 3],
+      ["reservationCapacity", "Reservation Capacity", "restaurantReservationCapacity", 3],
+      ["minimumGuests", "Minimum Guests", "restaurantMinimumGuests", 3],
+      ["maximumGuests", "Maximum Guests", "restaurantMaximumGuests", 3],
+      ["perPlatePricing", "Per Plate Pricing", "restaurantPerPlatePricing", 3],
+    ];
+    restaurantNumberFields.forEach(([key, label, errorKey, targetStep]) => {
+      const validationError = getPostingFieldValidationError({ key, label, type: "number" }, String(restaurantInfo[key]));
+      if (validationError) addFieldError(errorKey, validationError, targetStep);
+    });
 
     if (!restaurantInfo.restaurantName.trim()) {
       addFieldError("restaurantName", "Restaurant Name is required.", 1);
@@ -7527,7 +7617,11 @@ function InputColumn({ placeholder, value, onChange, error, type = "text", width
   const isPhone = isPhoneFieldLabel(placeholder);
   const openAiTextGenerator = useContext(AiTextGeneratorContext);
   const label = fieldLabelFromPlaceholder(placeholder);
-  const effectiveMaxLength = maxLength ?? getPostingFieldMaxLength({ key: placeholder, label, type });
+  const descriptor = { key: placeholder, label, type };
+  const effectiveMaxLength = maxLength ?? getPostingFieldMaxLength(descriptor);
+  const numericError = type === "number" ? getPostingFieldValidationError(descriptor, value) : "";
+  const effectiveError = error || numericError;
+  const effectiveMin = min ?? getPostingNumberMinimum(descriptor);
   const canGenerateText = Boolean(openAiTextGenerator) && type === "text" && !isPhone && !readOnly && !disabled && shouldOfferAiTextGeneration(label);
 
   return (
@@ -7558,9 +7652,9 @@ function InputColumn({ placeholder, value, onChange, error, type = "text", width
               name={`listing-field-${inputId}`}
             />
           ) : (
-            <input className={`form-control${error ? " is-invalid" : ""}`} type={type} inputMode={type === "number" ? "decimal" : undefined} name={`listing-field-${inputId}`} value={value} placeholder={cleanOptionalText(placeholder)} readOnly={readOnly} disabled={disabled} autoComplete={autoComplete} step={step} min={min} maxLength={effectiveMaxLength} onChange={(event) => onChange(type === "number" ? sanitizePostingFieldValue({ key: placeholder, label, type }, event.target.value) : event.target.value)} />
+            <input className={`form-control${effectiveError ? " is-invalid" : ""}`} type={type} inputMode={type === "number" ? "decimal" : undefined} name={`listing-field-${inputId}`} value={value} placeholder={cleanOptionalText(placeholder)} readOnly={readOnly} disabled={disabled} autoComplete={autoComplete} step={step} min={effectiveMin} maxLength={effectiveMaxLength} onChange={(event) => onChange(type === "number" ? sanitizePostingFieldValue(descriptor, event.target.value) : event.target.value)} />
           )}
-        <FieldError message={error} />
+        <FieldError message={effectiveError} />
       </div>
     </div>
   );
@@ -8069,17 +8163,19 @@ function RealEstatePostingSections({
     return categoryAttributes[key] || "";
   }
 
+  const isPlot = isPlotRealEstateCategory(form.subCategory, detailCategory);
   const inferredPropertyTypeGroup = isCommercialRealEstateSubCategory(form.subCategory)
     ? "Commercial"
-    : isResidentialRealEstateSubCategory(form.subCategory)
-      ? "Residential"
-      : "";
+    : isPlot
+      ? ""
+      : isResidentialRealEstateSubCategory(form.subCategory)
+        ? "Residential"
+        : "";
   const propertyTypeGroup = inferredPropertyTypeGroup || attribute("property_type_group");
   const isCommercial = propertyTypeGroup === "Commercial";
   const isResidential = propertyTypeGroup === "Residential";
   const isPg = isPgRealEstateCategory(form.subCategory, detailCategory);
   const isService = form.subCategory === "Real Estate Services";
-  const isPlot = isPlotRealEstateCategory(form.subCategory, detailCategory);
   const showPlotDetails = isPlot && Boolean(propertyTypeGroup);
   const showResidential = isResidential && !isPg && !isService;
   const isRentListing = isRentRealEstateSubCategory(form.subCategory) && !isCommercial && !isPlot;
@@ -8788,6 +8884,7 @@ function RestaurantMenuPricingFields({
     const nextErrors: FieldErrors = {};
     if (!menuDraft.itemName.trim()) nextErrors.itemName = "Item Name is required.";
     if (numberOrNull(menuDraft.price) === null) nextErrors.price = "Price is required.";
+    else if (Number(menuDraft.price) < 0) nextErrors.price = "Price cannot be negative.";
     if (!menuDraft.foodType.trim()) nextErrors.foodType = "Veg / Non-Veg is required.";
 
     if (Object.keys(nextErrors).length) {

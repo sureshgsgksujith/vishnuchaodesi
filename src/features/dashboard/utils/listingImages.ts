@@ -1,7 +1,7 @@
 import type React from "react";
 import { env } from "../../../app/config/env";
 
-const fallbackListingImageUrl = "/template-17/images/listings/1.jpeg";
+export const fallbackListingImageUrl = "/template-17/images/listings/placeholder.png";
 
 function getApiOrigin() {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || env.apiBaseUrl;

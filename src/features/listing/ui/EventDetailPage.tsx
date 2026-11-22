@@ -27,12 +27,27 @@ const feeRates = { tx: 0.09, tax: 0.091, conv: 4 };
 
 export default function EventDetailPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [listing, setListing] = useState<ListingSummary | null>(null);
   const isAuthenticated = isCustomerAuthenticated();
   const [isLoading, setIsLoading] = useState(isAuthenticated);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(!isAuthenticated);
   const requestedId = Number(searchParams.get("id") || searchParams.get("listingId"));
+
+  useEffect(() => {
+    setIsLoginPromptOpen(!isAuthenticated);
+  }, [isAuthenticated, requestedId]);
+
+  function closeLoginPrompt() {
+    setIsLoginPromptOpen(false);
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate("/all-listing", { replace: true });
+  }
 
   useEffect(() => {
     let isActive = true;
@@ -89,10 +104,10 @@ export default function EventDetailPage() {
           <div className="event-detail-status event-detail-error">{errorMessage}</div>
         ) : null}
         {listing ? <EventDetail listing={listing} /> : null}
-        {!isAuthenticated ? (
+        {!isAuthenticated && isLoginPromptOpen ? (
           <EventLoginRequiredPrompt
-            closeTo="/all-listing?category=events-tickets"
             returnTo={`${location.pathname}${location.search}`}
+            onClose={closeLoginPrompt}
           />
         ) : null}
       </main>
@@ -101,7 +116,7 @@ export default function EventDetailPage() {
   );
 }
 
-function EventLoginRequiredPrompt({ closeTo, returnTo }: { closeTo: string; returnTo: string }) {
+function EventLoginRequiredPrompt({ returnTo, onClose }: { returnTo: string; onClose: () => void }) {
   const loginPath = `/login?returnUrl=${encodeURIComponent(returnTo)}`;
 
   return (
@@ -111,7 +126,7 @@ function EventLoginRequiredPrompt({ closeTo, returnTo }: { closeTo: string; retu
         <p>Please login to view event details.</p>
         <div>
           <Link className="btn btn-primary" to={loginPath}>Login</Link>
-          <Link className="btn btn-default" to={closeTo}>Close</Link>
+          <button type="button" className="btn btn-default" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

@@ -303,6 +303,10 @@ function getServicePackageError(packages: ServicePackageForm[]) {
     return "Enter both service name and price for each package row.";
   }
 
+  if (startedRows.some((item) => /^\s*[-−]/.test(item.priceText))) {
+    return "Service package prices cannot be negative.";
+  }
+
   return "";
 }
 
@@ -1211,6 +1215,10 @@ export default function ServicePartnerPostingPage() {
         errors.description = "Add a business description with at least 20 characters.";
       }
 
+      if (form.yearEstablished.trim() && Number(form.yearEstablished) < 0) {
+        errors.yearEstablished = "Year established cannot be negative.";
+      }
+
       const packageError = getServicePackageError(servicePackages);
       if (packageError) {
         errors.pricingPackages = packageError;
@@ -1234,6 +1242,22 @@ export default function ServicePartnerPostingPage() {
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     if (isSubmitting) {
+      return;
+    }
+
+    if (form.yearEstablished.trim() && Number(form.yearEstablished) < 0) {
+      setFieldErrors({ yearEstablished: "Year established cannot be negative." });
+      setNotice("Please fix the highlighted fields.");
+      setStep(3);
+      scrollToFirstFieldError();
+      return;
+    }
+    const packageError = getServicePackageError(servicePackages);
+    if (packageError) {
+      setFieldErrors({ pricingPackages: packageError });
+      setNotice("Please fix the highlighted fields.");
+      setStep(3);
+      scrollToFirstFieldError();
       return;
     }
 
@@ -2439,7 +2463,7 @@ function StepProfile({
         <FieldError message={errors.description} />
       </div>
       <div className="spaw-field-block spaw-row-2">
-        <TextField label="Year established" type="number" value={form.yearEstablished} onChange={(value) => onField("yearEstablished", value)} placeholder="e.g., 2015" />
+        <TextField label="Year established" type="number" value={form.yearEstablished} error={errors.yearEstablished} onChange={(value) => onField("yearEstablished", value)} placeholder="e.g., 2015" />
         <div><label className="spaw-label">Team size</label><select className="spaw-input" value={form.teamSize} onChange={(event) => onField("teamSize", event.target.value)}><option value="">Select</option><option>Just me</option><option>2 - 5 people</option><option>6 - 10 people</option><option>11 - 25 people</option><option>25+ people</option></select></div>
       </div>
       <div className="spaw-field-block"><label className="spaw-label">Working days &amp; hours</label><div className="spaw-days-grid">{days.map((day) => <label className="spaw-day-chip" key={day}><input type="checkbox" checked={openDays.includes(day)} onChange={() => onToggleDay(day)} /><span>{day}</span></label>)}</div></div>
@@ -2753,11 +2777,15 @@ function TipCard({ providerType }: { providerType: string }) {
 }
 
 function TextField({ label, value, onChange, placeholder = "", type = "text", required = false, small = "", error = "" }: { label?: string; value: string; onChange: (value: string) => void; placeholder?: string; type?: string; required?: boolean; small?: string; error?: string }) {
+  const numericError = type === "number" && value.trim() && Number(value) < 0
+    ? `${label || "Value"} cannot be negative.`
+    : "";
+  const effectiveError = error || numericError;
   return (
-    <div className={`spaw-field-block${error ? " spaw-input-error" : ""}`}>
+    <div className={`spaw-field-block${effectiveError ? " spaw-input-error" : ""}`}>
       {label ? <label className="spaw-label">{label} {required ? <span className="spaw-req">*</span> : null}{small ? <small>{small}</small> : null}</label> : null}
-      <input type={type} className={`spaw-input${error ? " is-invalid" : ""}`} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
-      <FieldError message={error} />
+      <input type={type} min={type === "number" ? "0" : undefined} className={`spaw-input${effectiveError ? " is-invalid" : ""}`} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+      <FieldError message={effectiveError} />
     </div>
   );
 }

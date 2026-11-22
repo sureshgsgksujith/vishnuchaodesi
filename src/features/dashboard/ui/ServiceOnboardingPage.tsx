@@ -494,6 +494,11 @@ export default function ServiceOnboardingPage() {
       }
     }
 
+    if (activeStep === 2 && Number(form.experienceYears) < 0) {
+      setErrorMessage("Business experience cannot be negative.");
+      return;
+    }
+
     setActiveStep((current) => Math.min(current + 1, setupSteps.length - 1));
   }
 
@@ -510,6 +515,12 @@ export default function ServiceOnboardingPage() {
 
     setNotice("");
     setErrorMessage("");
+
+    if (Number(form.experienceYears) < 0) {
+      setErrorMessage("Business experience cannot be negative.");
+      setActiveStep(2);
+      return;
+    }
 
     if (!selectedCategory) {
       setErrorMessage("Select a service category.");

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, MouseEvent, SyntheticEvent } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import CustomerHeader from "../../home/ui/CustomerHeader";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
 import {
@@ -66,14 +66,29 @@ const maxResumeFileBytes = 10 * 1024 * 1024;
 export default function ListingDetailPage() {
   const { listingId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [listing, setListing] = useState<ListingSummary | null>(null);
   const [relatedListings, setRelatedListings] = useState<ListingSummary[]>([]);
   const isAuthenticated = isCustomerAuthenticated();
   const [isLoading, setIsLoading] = useState(isAuthenticated);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(!isAuthenticated);
 
   const requestedId = listingId || searchParams.get("id") || searchParams.get("listingId");
+
+  useEffect(() => {
+    setIsLoginPromptOpen(!isAuthenticated);
+  }, [isAuthenticated, requestedId]);
+
+  function closeLoginPrompt() {
+    setIsLoginPromptOpen(false);
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate("/all-listing", { replace: true });
+  }
 
   useEffect(() => {
     let isActive = true;
@@ -164,12 +179,12 @@ export default function ListingDetailPage() {
             onListingUpdate={(updatedListing) => setListing(updatedListing)}
           />
         ) : null}
-        {!isAuthenticated ? (
+        {!isAuthenticated && isLoginPromptOpen ? (
           <LoginRequiredPrompt
             title="Login required"
             message="Please login to view listing details."
-            closeTo="/all-listing"
             returnTo={`${location.pathname}${location.search}`}
+            onClose={closeLoginPrompt}
           />
         ) : null}
       </main>
@@ -2124,13 +2139,11 @@ function CompactRatingSummary({
 function LoginRequiredPrompt({
   title,
   message,
-  closeTo,
   returnTo,
   onClose,
 }: {
   title: string;
   message: string;
-  closeTo?: string;
   returnTo?: string;
   onClose?: () => void;
 }) {
@@ -2143,11 +2156,7 @@ function LoginRequiredPrompt({
         <p>{message}</p>
         <div>
           <Link className="btn btn-primary" to={loginPath}>Login</Link>
-          {closeTo ? (
-            <Link className="btn btn-default" to={closeTo}>Close</Link>
-          ) : (
-            <button type="button" className="btn btn-default" onClick={onClose}>Close</button>
-          )}
+          <button type="button" className="btn btn-default" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

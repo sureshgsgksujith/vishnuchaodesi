@@ -19,7 +19,7 @@ import {
   type StateOption,
 } from "../../../shared/api/locationMastersApi";
 import { getAddressPlaceDetail, searchAddressPredictions } from "../../../shared/api/addressAutocompleteApi";
-import { getPostingFieldMaxLength, getPostingFieldValidationError, getPostingInputKind, sanitizePostingFieldValue } from "../utils/postingFieldValidation";
+import { getPostingFieldMaxLength, getPostingFieldValidationError, getPostingInputKind, getPostingNumberMinimum, sanitizePostingFieldValue } from "../utils/postingFieldValidation";
 import "../styles/listings.css";
 
 const classifiedDraftKey = "chaodesi_classified_draft";
@@ -1017,22 +1017,26 @@ function InlineInputColumn({
   width?: string;
   maxLength?: number;
 }) {
-  const effectiveMaxLength = maxLength ?? getPostingFieldMaxLength({ key: placeholder, label: fieldLabelFromPlaceholder(placeholder), type });
+  const descriptor = { key: placeholder, label: fieldLabelFromPlaceholder(placeholder), type };
+  const effectiveMaxLength = maxLength ?? getPostingFieldMaxLength(descriptor);
+  const numericError = type === "number" ? getPostingFieldValidationError(descriptor, value) : "";
+  const effectiveError = error || numericError;
 
   return (
     <div className={width}>
       <div className="form-group">
         <label className="listing-field-label">{fieldLabelFromPlaceholder(placeholder)}</label>
         <input
-          className={`form-control${error ? " is-invalid" : ""}`}
+          className={`form-control${effectiveError ? " is-invalid" : ""}`}
           type={type}
           inputMode={type === "number" ? "decimal" : type === "tel" ? "tel" : undefined}
           value={value}
           placeholder={placeholder}
+          min={getPostingNumberMinimum(descriptor)}
           maxLength={effectiveMaxLength}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange(type === "number" ? sanitizePostingFieldValue(descriptor, event.target.value) : event.target.value)}
         />
-        <FieldError message={error} />
+        <FieldError message={effectiveError} />
       </div>
     </div>
   );

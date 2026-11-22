@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import CustomerHeader from "../../home/ui/CustomerHeader";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
 import PhoneNumberInput from "../../../shared/components/PhoneNumberInput";
@@ -703,13 +703,28 @@ export function ClassifiedAdsAllPage() {
 
 export function ClassifiedAdDetailsPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [listing, setListing] = useState<ListingSummary | null>(null);
   const [relatedListings, setRelatedListings] = useState<ListingSummary[]>([]);
   const isAuthenticated = isCustomerAuthenticated();
   const [isLoading, setIsLoading] = useState(isAuthenticated);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(!isAuthenticated);
   const requestedId = Number(searchParams.get("id") || searchParams.get("listingId"));
+
+  useEffect(() => {
+    setIsLoginPromptOpen(!isAuthenticated);
+  }, [isAuthenticated, requestedId]);
+
+  function closeLoginPrompt() {
+    setIsLoginPromptOpen(false);
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate("/classifieds/ads-all", { replace: true });
+  }
 
   useEffect(() => {
     let isActive = true;
@@ -784,12 +799,12 @@ export function ClassifiedAdDetailsPage() {
             {isLoading ? <div className="alert alert-info">Loading classified ad...</div> : null}
             {errorMessage ? <div className="alert alert-danger">{errorMessage}</div> : null}
             {listing ? <ClassifiedDetail listing={listing} relatedListings={relatedListings} /> : null}
-            {!isAuthenticated ? (
+            {!isAuthenticated && isLoginPromptOpen ? (
               <ClassifiedLoginRequiredPrompt
                 title="Login required"
                 message="Please login to view classified ad details."
-                closeTo="/classifieds/ads-all"
                 returnTo={`${location.pathname}${location.search}`}
+                onClose={closeLoginPrompt}
               />
             ) : null}
           </div>
@@ -803,13 +818,13 @@ export function ClassifiedAdDetailsPage() {
 function ClassifiedLoginRequiredPrompt({
   title,
   message,
-  closeTo,
   returnTo,
+  onClose,
 }: {
   title: string;
   message: string;
-  closeTo: string;
   returnTo: string;
+  onClose: () => void;
 }) {
   const loginPath = `/login?returnUrl=${encodeURIComponent(returnTo)}`;
 
@@ -820,7 +835,7 @@ function ClassifiedLoginRequiredPrompt({
         <p>{message}</p>
         <div>
           <Link className="btn btn-primary" to={loginPath}>Login</Link>
-          <Link className="btn btn-default" to={closeTo}>Close</Link>
+          <button type="button" className="btn btn-default" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

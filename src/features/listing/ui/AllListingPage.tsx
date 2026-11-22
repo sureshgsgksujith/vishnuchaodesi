@@ -16,6 +16,7 @@ import {
 } from "../../dashboard/api/listingsApi";
 import {
   resolveListingImageUrl,
+  setFallbackListingImage,
 } from "../../dashboard/utils/listingImages";
 import { submitRequirement } from "../api/requirementsApi";
 import { filterActiveEventListings } from "../utils/eventListings";
@@ -468,9 +469,12 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                 <SidebarCard className="public-provider-card" title="Top Service Providers">
                   {topProviders.map((listing) => (
                     <Link to={buildListingDetailHref(listing)} className="public-provider-row" key={listing.id}>
-                      {listing.primaryImageUrl || listing.imageUrls?.[0] ? (
-                        <img src={resolveListingImageUrl(listing.primaryImageUrl || listing.imageUrls?.[0])} alt="" />
-                      ) : <span className="public-provider-image-empty" />}
+                      <img
+                        src={resolveListingImageUrl(listing.primaryImageUrl || listing.imageUrls?.[0])}
+                        alt=""
+                        loading="lazy"
+                        onError={setFallbackListingImage}
+                      />
                       <span>
                         <strong>{listing.title}</strong>
                         <small>{buildLocationText(listing)}</small>
@@ -737,7 +741,7 @@ function RotatingBanner({
   const image = (
     <>
       <span>Ad</span>
-      <img src={banner.imageUrl} alt={banner.altText || banner.title} loading="lazy" />
+      <img src={banner.imageUrl} alt={banner.altText || banner.title} loading="lazy" onError={setFallbackListingImage} />
     </>
   );
 
@@ -861,19 +865,19 @@ function ListingCard({ listing, onQuoteClick }: { listing: ListingSummary; onQuo
             <img src="/template-17/images/icon/svg/like.svg" alt="" />
           </span>
         </span>
-        {imageUrl ? (
-          <img
-            src={resolveListingImageUrl(imageUrl)}
-            alt={listing.title}
-            loading="lazy"
-          />
-        ) : <span className="public-listing-image-empty" />}
+        <img
+          src={resolveListingImageUrl(imageUrl)}
+          alt={listing.title}
+          loading="lazy"
+          onError={setFallbackListingImage}
+        />
       </Link>
       <div className="public-listing-card-body">
         <img
           className="public-owner-avatar"
           src={resolveListingImageUrl(listing.logoUrl || "/template-17/images/user/970813.jpg")}
           alt=""
+          onError={setFallbackListingImage}
         />
         <h2>
           <Link to={href}>{listing.title}</Link>

@@ -177,6 +177,16 @@ export function sanitizePostingFieldValue(field: PostingFieldDescriptor, value: 
   return value;
 }
 
+export function postingNumberAllowsNegative(field: PostingFieldDescriptor) {
+  if (getPostingInputKind(field) !== "number") return false;
+  const identity = normalizePostingFieldKey(`${field.key} ${field.label}`);
+  return identity.includes("latitude") || identity.includes("longitude");
+}
+
+export function getPostingNumberMinimum(field: PostingFieldDescriptor) {
+  return getPostingInputKind(field) === "number" && !postingNumberAllowsNegative(field) ? "0" : undefined;
+}
+
 export function getPostingFieldValidationError(field: PostingFieldDescriptor, value?: string) {
   const normalizedValue = String(value ?? "").trim();
   if (!normalizedValue) return "";
@@ -187,10 +197,15 @@ export function getPostingFieldValidationError(field: PostingFieldDescriptor, va
   }
 
   switch (getPostingInputKind(field)) {
-    case "number":
-      return /^-?(?:\d+|\d*\.\d+)$/.test(normalizedValue)
-        ? ""
-        : `${field.label} must contain numbers only.`;
+    case "number": {
+      if (!/^-?(?:\d+|\d*\.\d+)$/.test(normalizedValue)) {
+        return `${field.label} must contain numbers only.`;
+      }
+      if (!postingNumberAllowsNegative(field) && Number(normalizedValue) < 0) {
+        return `${field.label} cannot be negative.`;
+      }
+      return "";
+    }
     case "email":
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedValue)
         ? ""
