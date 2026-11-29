@@ -1,7 +1,7 @@
 import axios from "axios";
 import { apiClient } from "../../../shared/api/client";
 
-const AI_IMAGE_GENERATION_TIMEOUT_MS = 180_000;
+const AI_IMAGE_GENERATION_TIMEOUT_MS = 35_000;
 
 export type ListingAiSuggestionRequest = {
   mode: "listing" | "classified";
@@ -99,7 +99,7 @@ export function getListingAiImageErrorMessage(error: unknown) {
     }
 
     if (error.code === "ECONNABORTED") {
-      return "AI image generation did not finish within 3 minutes. Please try generating one image at a time.";
+      return "AI images are taking longer than expected. Continue with manual upload, or retry one image at a time.";
     }
   }
 

@@ -131,7 +131,6 @@ export const fallbackListingCategoryTree: ListingCategoryOption[] = [
         { id: 13026, name: "International Student Housing", slug: "international-student-housing" },
       ] },
       { id: 1307, name: "Temporary & Short-Term Rentals", slug: "temporary-short-term-rentals", detailedCategories: [
-        { id: 13027, name: "Weekly Rentals", slug: "weekly-rentals" },
         { id: 13028, name: "Monthly Rentals", slug: "monthly-rentals" },
         { id: 13029, name: "Temporary Relocation Housing", slug: "temporary-relocation-housing" },
         { id: 13030, name: "Internship Accommodation", slug: "internship-accommodation" },

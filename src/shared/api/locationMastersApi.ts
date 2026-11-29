@@ -65,8 +65,11 @@ export async function getLocationStates(countryId?: number) {
   const response = await apiClient.get<ListResponse<StateOption>>("/location-masters/states", {
     params: { countryId, page: 1, pageSize: 200 },
   });
-  statesCache.set(cacheKey, response.data.items);
-  return response.data.items;
+  const sortedStates = [...response.data.items].sort((left, right) =>
+    left.name.localeCompare(right.name),
+  );
+  statesCache.set(cacheKey, sortedStates);
+  return sortedStates;
 }
 
 export async function getLocationCities(stateId?: number) {

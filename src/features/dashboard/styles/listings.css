@@ -426,6 +426,10 @@
   }
 }
 
+body:has(.login-reg) .chaodesi-chatbot {
+  display: none;
+}
+
 
 .dashboard-listings-pagination div {
   display: flex;
@@ -2642,5 +2646,177 @@
 
   .listing-plan-modal-head h3 {
     font-size: 20px;
+  }
+}
+
+/* Keep the customer posting workflow dense and usable on phone-sized screens. */
+@media (max-width: 760px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  .login-main.add-list {
+    width: calc(100% - 8px);
+  }
+
+  .login-main.add-list .login {
+    padding: 12px 9px;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .login-main.add-list .log > .login > h4 {
+    margin: 3px 0 12px;
+    font-size: 16px;
+  }
+
+  .login-main.add-list form[class^="listing_form"] > h4,
+  .login-main.add-list form[class*=" listing_form"] > h4 {
+    min-height: 36px;
+    margin: 14px 0 10px;
+    padding: 7px 9px;
+    font-size: 15px;
+  }
+
+  .login-main.add-list form[class^="listing_form"] h5,
+  .login-main.add-list form[class*=" listing_form"] h5 {
+    min-height: 34px;
+    margin: 12px 0 9px;
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+
+  .login-main.add-list form[class^="listing_form"] .row,
+  .login-main.add-list form[class*=" listing_form"] .row {
+    margin-right: -4px;
+    margin-left: -4px;
+  }
+
+  .login-main.add-list form[class^="listing_form"] [class*="col-"],
+  .login-main.add-list form[class*=" listing_form"] [class*="col-"] {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  .login-main.add-list .form-group {
+    margin-bottom: 10px;
+  }
+
+  .login-main.add-list label {
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+
+  .login-main.add-list .form-control,
+  .login-main.add-list input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .login-main.add-list select {
+    height: 39px;
+    min-height: 39px;
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+
+  .login-main.add-list textarea.form-control,
+  .login-main.add-list textarea {
+    height: auto;
+    min-height: 72px;
+    padding: 7px 9px;
+    font-size: 14px;
+  }
+
+  .listing-section-card,
+  .listing-address-card,
+  .classified-dynamic-section {
+    margin: 12px 0;
+    padding: 10px 8px;
+  }
+
+  .listing-ai-image-generator {
+    margin: 10px 0 12px;
+    padding: 10px;
+  }
+
+  .listing-ai-image-generator.is-loading {
+    min-height: 132px;
+  }
+
+  .listing-ai-image-generator__title {
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .listing-ai-image-generator__title .material-icons {
+    font-size: 18px;
+  }
+
+  .listing-ai-image-generator__generate,
+  .listing-ai-image-generator__clear,
+  .listing-ai-image-generator__card button {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .listing-ai-image-generator__checks {
+    gap: 7px;
+    margin-top: 9px;
+  }
+
+  .listing-ai-image-generator__checks label {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .listing-ai-image-generator__overlay {
+    gap: 5px;
+    padding: 12px;
+  }
+
+  .listing-ai-image-generator__loader {
+    width: 32px;
+    height: 32px;
+  }
+
+  .listing-ai-image-generator__overlay strong {
+    font-size: 14px;
+  }
+
+  .listing-ai-image-generator__overlay span {
+    font-size: 11px;
+  }
+
+  .listing-image-upload-box {
+    grid-template-columns: 95px minmax(0, 1fr) 66px;
+    min-height: 58px;
+  }
+
+  .listing-image-upload-button,
+  .listing-image-upload-name {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .listing-image-upload-preview-wrap,
+  .listing-image-upload-preview,
+  .listing-image-upload-placeholder {
+    width: 66px;
+    height: 58px;
+  }
+
+  .listing-image-upload-placeholder {
+    font-size: 9px;
+  }
+
+  .login-main.add-list form > .row:last-of-type > .col-md-6 {
+    flex: 0 0 50%;
+    width: 50%;
+  }
+
+  .add-list button.btn {
+    min-height: 40px;
+    margin-top: 12px;
+    padding: 8px 0;
+    font-size: 14px;
   }
 }

@@ -15,7 +15,6 @@ import {
 
 const HomePage = lazy(() => import("../../features/home/ui/HomePage"));
 const LoginPage = lazy(() => import("../../features/auth/ui/LoginPage"));
-const UserInfoPage = lazy(() => import("../../features/auth/ui/UserInfoPage"));
 const StaticTemplatePage = lazy(
   () => import("../../features/template/ui/StaticTemplatePage"),
 );
@@ -533,7 +532,7 @@ export function AppRouter() {
           path="/user-info"
           element={
             <ProtectedCustomerRoute>
-              <UserInfoPage />
+              <Navigate to="/dashboard/my-profile" replace />
             </ProtectedCustomerRoute>
           }
         />

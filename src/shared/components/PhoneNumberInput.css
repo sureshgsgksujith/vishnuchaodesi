@@ -23,11 +23,14 @@
 
 @media (max-width: 480px) {
   .phone-number-input {
-    flex-direction: column;
+    flex-direction: row;
+    gap: 6px;
   }
 
-  .phone-number-input__code {
-    flex-basis: auto;
-    width: 100%;
+  .phone-number-input__code,
+  .phone-number-input > select {
+    flex: 0 0 96px;
+    min-width: 90px;
+    width: 96px;
   }
 }

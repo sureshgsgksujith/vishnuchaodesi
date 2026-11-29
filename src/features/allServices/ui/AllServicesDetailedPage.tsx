@@ -65,7 +65,7 @@ const initialQuoteForm: QuoteFormState = {
 
 export default function AllServicesDetailedPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { activeCity, activeLocation, activeLocationLabel, currentLocation } = useHomeSelectedLocation();
+  const { activeCity, activeLocation, activeLocationLabel } = useHomeSelectedLocation();
   const requestedDetailSlug = cleanServiceName(searchParams.get("detail"));
   const requestedCategory = cleanServiceName(searchParams.get("category"));
   const requestedSubCategory = cleanServiceName(searchParams.get("subCategory"));
@@ -156,7 +156,6 @@ export default function AllServicesDetailedPage() {
   useEffect(() => {
     let isActive = true;
 
-    if (currentLocation.status === "loading" || currentLocation.status === "idle") { setIsLoadingProviders(true); return () => { isActive = false; }; }
     setIsLoadingProviders(true);
     setProviderLoadError("");
     setProviderScopeMessage("");
@@ -214,7 +213,6 @@ export default function AllServicesDetailedPage() {
     };
   }, [
     activeCity,
-    currentLocation.status,
     activeLocation.countryName,
     activeLocation.stateName,
     matched.category?.id,

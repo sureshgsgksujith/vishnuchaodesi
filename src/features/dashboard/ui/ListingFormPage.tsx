@@ -2883,13 +2883,10 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
 
   const detailCategoryOptions = useMemo(
     () => includeCurrentValue(
-      mergeStringOptions(
-        selectedListingSubCategory?.detailedCategories.map((detailCategory) => detailCategory.name) || [],
-        getFallbackDetailedCategoryOptions(form.categoryName, form.subCategory),
-      ),
+      selectedListingSubCategory?.detailedCategories.map((detailCategory) => detailCategory.name) || [],
       form.detailCategory,
     ),
-    [selectedListingSubCategory, form.categoryName, form.detailCategory, form.subCategory],
+    [selectedListingSubCategory, form.detailCategory],
   );
   const effectiveDynamicCategoryFields = useMemo(
     () => withVehicleBrandModelOptions(
@@ -4822,7 +4819,7 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
           <div className="listing-ai-image-generator__overlay" aria-live="polite" aria-busy="true">
             <div className="listing-ai-image-generator__loader" aria-hidden="true" />
             <strong>Generating images...</strong>
-            <span>Please wait. This can take a few seconds.</span>
+            <span>You can use manual upload if this takes too long.</span>
           </div>
         ) : null}
       </div>
@@ -7759,14 +7756,14 @@ function ListingSectionCard({ title, children, className = "" }: { title: string
   );
 }
 
-function Select({ placeholder, value, options, onChange, error, disabled = false }: FieldProps & { options: string[]; disabled?: boolean }) {
+function Select({ placeholder, value, options, onChange, error, disabled = false, emptyOptionDisabled = false }: FieldProps & { options: string[]; disabled?: boolean; emptyOptionDisabled?: boolean }) {
   return (
     <div className="row">
       <div className="col-md-12">
         <div className="form-group">
           <label className="listing-field-label">{fieldLabelFromPlaceholder(placeholder)}</label>
           <select className={`chosen-select form-control${error ? " is-invalid" : ""}`} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
-            <option value="">{cleanOptionalText(placeholder)}</option>
+          <option value="" disabled={emptyOptionDisabled}>{cleanOptionalText(placeholder)}</option>
             {options.map((option) => (
               <option key={option} value={option}>{option}</option>
             ))}
@@ -8171,7 +8168,7 @@ function RealEstatePostingSections({
       : isResidentialRealEstateSubCategory(form.subCategory)
         ? "Residential"
         : "";
-  const propertyTypeGroup = inferredPropertyTypeGroup || attribute("property_type_group");
+  const propertyTypeGroup = attribute("property_type_group") || inferredPropertyTypeGroup;
   const isCommercial = propertyTypeGroup === "Commercial";
   const isResidential = propertyTypeGroup === "Residential";
   const isPg = isPgRealEstateCategory(form.subCategory, detailCategory);
@@ -8209,7 +8206,7 @@ function RealEstatePostingSections({
   const propertyImageFiles = galleryFiles.filter((item) => form.galleryMedia.includes(item.marker));
 
   useEffect(() => {
-    if (!inferredPropertyTypeGroup || attribute("property_type_group") === inferredPropertyTypeGroup) {
+    if (!inferredPropertyTypeGroup || attribute("property_type_group")) {
       return;
     }
 
@@ -8316,8 +8313,8 @@ function RealEstatePostingSections({
             placeholder="Property Type*"
             value={propertyTypeGroup}
             error={fieldErrors[categoryFieldErrorKey("property_type_group")]}
-            options={inferredPropertyTypeGroup ? [inferredPropertyTypeGroup] : ["Residential", "Commercial"]}
-            disabled={Boolean(inferredPropertyTypeGroup)}
+            options={["Residential", "Commercial"]}
+            emptyOptionDisabled
             onChange={(value) => {
               setAttribute("property_type_group", value);
               updateField("propertyType", "");
@@ -13680,16 +13677,6 @@ function isMultiSelectCategoryAttributeField(field: CategoryAttributeField, cate
   return false;
 }
 
-function mergeStringOptions(...optionGroups: string[][]) {
-  return dedupeStringOptions(optionGroups.flat());
-}
-
-function getFallbackDetailedCategoryOptions(categoryName: string, subCategoryName: string) {
-  const fallbackCategory = fallbackListingCategoryTree.find((category) => namesMatch(category.name, categoryName));
-  const fallbackSubCategory = fallbackCategory?.subCategories.find((subCategory) => namesMatch(subCategory.name, subCategoryName));
-  return fallbackSubCategory?.detailedCategories.map((detailCategory) => detailCategory.name) || [];
-}
-
 function dedupeStringOptions(options: string[]) {
   const seen = new Set<string>();
 
@@ -13722,7 +13709,7 @@ function mergeListingCategoryOptions(fallbackItems: ListingCategoryOption[], api
   const fallbackByName = new Map(fallbackItems.map((item) => [categoryOptionKey(item.name), item]));
   const merged = fallbackItems.map((fallbackCategory) => {
     const apiCategory = apiByName.get(categoryOptionKey(fallbackCategory.name));
-    return apiCategory ? mergeListingCategoryOption(fallbackCategory, apiCategory) : fallbackCategory;
+    return apiCategory || fallbackCategory;
   });
 
   for (const apiCategory of apiItems) {
@@ -13732,55 +13719,6 @@ function mergeListingCategoryOptions(fallbackItems: ListingCategoryOption[], api
   }
 
   return dedupeListingCategories(merged);
-}
-
-function mergeListingCategoryOption(fallbackCategory: ListingCategoryOption, apiCategory: ListingCategoryOption): ListingCategoryOption {
-  return {
-    ...fallbackCategory,
-    ...apiCategory,
-    subCategories: mergeListingSubCategoryOptions(fallbackCategory.subCategories, apiCategory.subCategories),
-  };
-}
-
-function mergeListingSubCategoryOptions(fallbackItems: ListingCategoryOption["subCategories"], apiItems: ListingCategoryOption["subCategories"]) {
-  const apiByName = new Map(apiItems.map((item) => [categoryOptionKey(item.name), item]));
-  const fallbackByName = new Map(fallbackItems.map((item) => [categoryOptionKey(item.name), item]));
-  const merged = fallbackItems.map((fallbackSubCategory) => {
-    const apiSubCategory = apiByName.get(categoryOptionKey(fallbackSubCategory.name));
-    return apiSubCategory ? {
-      ...fallbackSubCategory,
-      ...apiSubCategory,
-      detailedCategories: mergeListingDetailedCategoryOptions(fallbackSubCategory.detailedCategories, apiSubCategory.detailedCategories),
-    } : fallbackSubCategory;
-  });
-
-  for (const apiSubCategory of apiItems) {
-    if (!fallbackByName.has(categoryOptionKey(apiSubCategory.name))) {
-      merged.push(apiSubCategory);
-    }
-  }
-
-  return merged;
-}
-
-function mergeListingDetailedCategoryOptions(
-  fallbackItems: ListingCategoryOption["subCategories"][number]["detailedCategories"],
-  apiItems: ListingCategoryOption["subCategories"][number]["detailedCategories"],
-) {
-  const apiByName = new Map(apiItems.map((item) => [categoryOptionKey(item.name), item]));
-  const fallbackByName = new Map(fallbackItems.map((item) => [categoryOptionKey(item.name), item]));
-  const merged = fallbackItems.map((fallbackDetailedCategory) => {
-    const apiDetailedCategory = apiByName.get(categoryOptionKey(fallbackDetailedCategory.name));
-    return apiDetailedCategory ? { ...fallbackDetailedCategory, ...apiDetailedCategory } : fallbackDetailedCategory;
-  });
-
-  for (const apiDetailedCategory of apiItems) {
-    if (!fallbackByName.has(categoryOptionKey(apiDetailedCategory.name))) {
-      merged.push(apiDetailedCategory);
-    }
-  }
-
-  return merged;
 }
 
 function categoryOptionKey(value: string) {

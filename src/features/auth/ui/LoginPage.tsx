@@ -11,6 +11,7 @@ import {
 import { getPageBanners, type PageBanner } from "../api/pageBannersApi";
 import { buildCustomerPortalUrl, isCustomerAuthenticated, markCustomerSessionActivity } from "../utils/customerSession";
 import { reinitializeTemplate } from "../../../utils/reinitializeTemplate";
+import { sanitizeMobileNumber } from "../utils/mobileNumber";
 import "../styles/authBanners.css";
 
 type AuthMode = "login" | "register" | "forgot";
@@ -727,11 +728,14 @@ export default function LoginPage() {
                             </select>
 
                             <input
-                              type="text"
+                              type="tel"
                               className="form-control"
                               placeholder="Mobile number"
                               value={mobileNumber}
-                              onChange={(e) => setMobileNumber(e.target.value)}
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              autoComplete="tel-national"
+                              onChange={(e) => setMobileNumber(sanitizeMobileNumber(e.target.value))}
                             />
                           </div>
                         </div>

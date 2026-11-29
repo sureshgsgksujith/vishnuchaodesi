@@ -51,6 +51,7 @@ export default function AllServicesPage() {
       .then((categories) => {
         if (!isActive) return;
         const nextSections = categories.map(mapCategoryToSection).filter((section) => section.groups.length);
+        sessionStorage.setItem("chaodesi.allServices.directory", JSON.stringify(categories));
         setServiceSections(nextSections);
         setCategoryLoadError(nextSections.length ? "" : "No live service categories are configured yet.");
       })
