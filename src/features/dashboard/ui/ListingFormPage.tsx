@@ -7756,13 +7756,13 @@ function ListingSectionCard({ title, children, className = "" }: { title: string
   );
 }
 
-function Select({ placeholder, value, options, onChange, error, disabled = false, emptyOptionDisabled = false }: FieldProps & { options: string[]; disabled?: boolean; emptyOptionDisabled?: boolean }) {
+function Select({ placeholder, value, options, onChange, error, disabled = false, emptyOptionDisabled = false, fieldKey }: FieldProps & { options: string[]; disabled?: boolean; emptyOptionDisabled?: boolean; fieldKey?: string }) {
   return (
     <div className="row">
       <div className="col-md-12">
         <div className="form-group">
           <label className="listing-field-label">{fieldLabelFromPlaceholder(placeholder)}</label>
-          <select className={`chosen-select form-control${error ? " is-invalid" : ""}`} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+          <select data-listing-field={fieldKey} className={`chosen-select form-control${error ? " is-invalid" : ""}`} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
           <option value="" disabled={emptyOptionDisabled}>{cleanOptionalText(placeholder)}</option>
             {options.map((option) => (
               <option key={option} value={option}>{option}</option>
@@ -8315,6 +8315,7 @@ function RealEstatePostingSections({
             error={fieldErrors[categoryFieldErrorKey("property_type_group")]}
             options={["Residential", "Commercial"]}
             emptyOptionDisabled
+            fieldKey="property_type_group"
             onChange={(value) => {
               setAttribute("property_type_group", value);
               updateField("propertyType", "");

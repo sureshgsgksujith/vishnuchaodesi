@@ -73,6 +73,7 @@ test("real-estate property type remains selectable and changes its dependent fie
   const listing = await readFile(new URL("../src/features/dashboard/ui/ListingFormPage.tsx", import.meta.url), "utf8");
   assert.match(listing, /const propertyTypeGroup = attribute\("property_type_group"\) \|\| inferredPropertyTypeGroup/);
   assert.match(listing, /options=\{\["Residential", "Commercial"\]\}/);
+  assert.match(listing, /fieldKey="property_type_group"/);
   assert.match(listing, /if \(!inferredPropertyTypeGroup \|\| attribute\("property_type_group"\)\)/);
   assert.match(listing, /const isCommercial = propertyTypeGroup === "Commercial"/);
   assert.match(listing, /const isResidential = propertyTypeGroup === "Residential"/);
