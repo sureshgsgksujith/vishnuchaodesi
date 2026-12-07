@@ -552,11 +552,24 @@ export default function ServicePartnerPostingPage() {
         lookupPostalCodeLocation(zip, location.country, controller.signal)
           .then((result) => {
             if (!result) return;
-            const next = { ...location, city: result.city || location.city, state: result.state || location.state, country: result.country || location.country, latitude: result.latitude || "", longitude: result.longitude || "" };
             if (index === 0) {
-              setPrimaryLocation((current) => current.zip === zip ? { ...current, ...next } : current);
+              setPrimaryLocation((current) => current.zip === zip ? {
+                ...current,
+                city: current.city || result.city,
+                state: current.state || result.state,
+                country: current.country || result.country,
+                latitude: result.latitude || current.latitude,
+                longitude: result.longitude || current.longitude,
+              } : current);
             } else {
-              setBranches((current) => current.map((branch, branchIndex) => branchIndex === index - 1 && branch.zip === zip ? { ...branch, ...next } : branch));
+              setBranches((current) => current.map((branch, branchIndex) => branchIndex === index - 1 && branch.zip === zip ? {
+                ...branch,
+                city: branch.city || result.city,
+                state: branch.state || result.state,
+                country: branch.country || result.country,
+                latitude: result.latitude || branch.latitude,
+                longitude: result.longitude || branch.longitude,
+              } : branch));
             }
           })
           .catch(() => undefined);
@@ -2016,7 +2029,7 @@ function CascadingLocationDropdowns({
         value={selectedCity?.id || ""}
         onChange={(event) => {
           const city = cities.find((item) => item.id === Number(event.target.value));
-          onChange({ city: city?.name || "", zip: "" });
+          onChange({ city: city?.name || "" });
         }}
       >
         <option value="">{loadingCities ? "Loading cities…" : "Select city"}</option>

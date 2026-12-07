@@ -77,6 +77,8 @@ test("real-estate property type remains selectable and changes its dependent fie
   assert.match(listing, /if \(!inferredPropertyTypeGroup \|\| attribute\("property_type_group"\)\)/);
   assert.match(listing, /const isCommercial = propertyTypeGroup === "Commercial"/);
   assert.match(listing, /const isResidential = propertyTypeGroup === "Residential"/);
+  assert.match(listing, /onChange=\{updatePropertyTypeGroup\}/);
+  assert.match(listing, /getListingKind\(form\.categoryName, form\.subCategory, form\.detailCategory, getAttributeValue\(categoryAttributes, "property_type_group"\)\)/);
 });
 
 test("live Yellow Pages taxonomy is authoritative over the offline fallback", async () => {

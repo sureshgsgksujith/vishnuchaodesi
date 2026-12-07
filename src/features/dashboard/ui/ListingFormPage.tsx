@@ -8156,6 +8156,57 @@ function RealEstatePostingSections({
     updateCategoryAttributes({ ...categoryAttributes, ...values });
   }
 
+  function updatePropertyTypeGroup(value: string) {
+    const nextAttributes: CategoryAttributes = {
+      ...categoryAttributes,
+      property_type_group: value,
+    };
+
+    delete nextAttributes.property_type;
+    delete nextAttributes.propertyType;
+
+    if (!isPlot && value === "Commercial") {
+      [
+        "bhk",
+        "bathrooms",
+        "balconies",
+        "furnishing_type",
+        "area_unit",
+        "property_age",
+        "facing",
+        "year_built",
+      ].forEach((key) => delete nextAttributes[key]);
+
+      updateField("bhk", "");
+      updateField("bathrooms", "");
+      updateField("balconies", "");
+      updateField("furnishingType", "");
+      updateField("superBuiltUpArea", "");
+      updateField("carpetArea", "");
+      updateField("floorNumber", "");
+      updateField("totalFloors", "");
+      updateField("propertyAge", "");
+      updateField("facing", "");
+    }
+
+    if (!isPlot && value === "Residential") {
+      [
+        "commercial_type",
+        "commercial_property_type",
+        "office_type",
+        "office_capacity",
+        "seating_capacity",
+        "conference_rooms",
+        "business_use",
+        "pantry",
+        "parking_spaces",
+      ].forEach((key) => delete nextAttributes[key]);
+    }
+
+    updateCategoryAttributes(nextAttributes);
+    updateField("propertyType", "");
+  }
+
   function attribute(key: string) {
     return categoryAttributes[key] || "";
   }
@@ -8316,10 +8367,7 @@ function RealEstatePostingSections({
             options={["Residential", "Commercial"]}
             emptyOptionDisabled
             fieldKey="property_type_group"
-            onChange={(value) => {
-              setAttribute("property_type_group", value);
-              updateField("propertyType", "");
-            }}
+            onChange={updatePropertyTypeGroup}
           />
         </>
       ) : null}
@@ -10760,7 +10808,7 @@ function buildListingPayload(
     subCategory: isClassifiedMode ? form.categoryName.trim() : form.subCategory.trim(),
     detailCategory: isClassifiedMode ? form.detailCategory.trim() : form.detailCategory.trim() || form.subCategory.trim(),
     propertyDetails: {
-      listingKind: isClassifiedMode ? "Classified" : getListingKind(form.categoryName, form.subCategory, form.detailCategory),
+      listingKind: isClassifiedMode ? "Classified" : getListingKind(form.categoryName, form.subCategory, form.detailCategory, getAttributeValue(categoryAttributes, "property_type_group")),
       propertyType: isClassifiedMode ? form.categoryName.trim() : form.propertyType.trim() || getAttributeValue(categoryAttributes, "property_type", "propertyType", "commercial_property_type", "commercialPropertyType").trim() || form.detailCategory.trim(),
       bhk: form.bhk.trim() || getAttributeValue(categoryAttributes, "bhk", "bedrooms", "number_of_bedrooms").trim(),
       bathrooms: numberOrNull(form.bathrooms) ?? numberAttribute(categoryAttributes, "bathrooms"),
@@ -13898,11 +13946,12 @@ function isPgRealEstateCategory(subCategory: string, detailCategory = "") {
     detailCategoryName.includes("co living");
 }
 
-function getListingKind(categoryName: string, subCategory: string, detailCategory: string) {
+function getListingKind(categoryName: string, subCategory: string, detailCategory: string, propertyTypeGroup = "") {
   if (isRealEstateCategory(categoryName)) {
     if (isPlotRealEstateCategory(subCategory, detailCategory)) return "Plot";
-    if (isCommercialRealEstateSubCategory(subCategory)) return "Commercial";
     if (isPgRealEstateCategory(subCategory, detailCategory)) return "PG";
+    if (["Residential", "Commercial"].includes(propertyTypeGroup)) return propertyTypeGroup;
+    if (isCommercialRealEstateSubCategory(subCategory)) return "Commercial";
     return "Residential";
   }
 
