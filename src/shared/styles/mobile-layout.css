@@ -382,11 +382,6 @@
     width: 100%;
   }
 
-  /* Invoice status badge text is grey-on-colour in the legacy rule; keep it readable. */
-  html body table[data-cards] .dashboard-invoice-status {
-    color: #fff;
-  }
-
   /* Listing title cell: drop desktop min/max widths. */
   html body table[data-cards] .dashboard-listing-title-cell {
     min-width: 0;

@@ -320,6 +320,12 @@
   background: #64748b;
 }
 
+/* `.dashboard-invoice-table td span` (grey text) outranks `.dashboard-invoice-status`;
+   keep the badge text white so "Paid" / "Pending" stay readable. */
+.dashboard-invoice-table td span.dashboard-invoice-status {
+  color: #fff;
+}
+
 .dashboard-invoice-empty {
   color: #607089 !important;
   font-size: 12px !important;
