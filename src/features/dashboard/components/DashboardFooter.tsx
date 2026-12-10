@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import MobileBottomNav from "../../../shared/components/MobileBottomNav";
 import {
   dashboardFooterCountries,
   dashboardHelpLinks,
@@ -191,101 +192,7 @@ export default function DashboardFooter({
         </div>
       </section>
 
-      <div className="fqui-menu">
-        <ul>
-          <li>
-            <span
-              className="mob-me-ic mob-me-fot"
-              onClick={onOpenMobileMenu}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  onOpenMobileMenu();
-                }
-              }}
-              role="button"
-              tabIndex={0}
-            >
-              <i>&nbsp;</i>
-              <i>&nbsp;</i>
-              <i>&nbsp;</i>
-              Menu
-            </span>
-          </li>
-          <li>
-            <Link to="/home">
-              <img src="/template-17/images/icon/home.png" alt="Home" />
-              Home
-            </Link>
-          </li>
-          <li>
-            <span className="mob-sear">
-              <img src="/template-17/images/icon/search1.png" alt="Search" />
-              Search
-            </span>
-          </li>
-          <li>
-            <Link to="/all-services" className="act">
-              <img src="/template-17/images/icon/shop.png" alt="All Services" />
-              All Services
-            </Link>
-          </li>
-          <li>
-            <a href="/classifieds/index">
-              <img src="/template-17/images/icon/ads.png" alt="Classifieds" />
-              Classifieds
-            </a>
-          </li>
-          <li>
-            <a href="/template-17/service-experts/index.html">
-              <img
-                src="/template-17/images/icon/expert.png"
-                alt="Service Experts"
-              />
-              Service Experts
-            </a>
-          </li>
-          <li>
-            <a href="/template-17/jobs/index.html">
-              <img
-                src="/template-17/jobs/images/icon/employee.png"
-                alt="Jobs"
-              />
-              Jobs
-            </a>
-          </li>
-          <li>
-            <Link to="/events">
-              <img src="/template-17/images/icon/calendar.png" alt="Events" />
-              Events
-            </Link>
-          </li>
-          <li>
-            <Link to="/products">
-              <img src="/template-17/images/icon/cart.png" alt="Products" />
-              Products
-            </Link>
-          </li>
-          <li>
-            <Link to="/coupons">
-              <img src="/template-17/images/icon/coupons.png" alt="Coupons" />
-              Coupons
-            </Link>
-          </li>
-          <li>
-            <Link to="/blog-posts">
-              <img src="/template-17/images/icon/blog1.png" alt="Blogs" />
-              Blogs
-            </Link>
-          </li>
-          <li>
-            <Link to="/community">
-              <img src="/template-17/images/icon/11.png" alt="Community" />
-              Community
-            </Link>
-          </li>
-        </ul>
-      </div>
+      <MobileBottomNav onOpenMenu={onOpenMobileMenu} />
     </>
   );
 }

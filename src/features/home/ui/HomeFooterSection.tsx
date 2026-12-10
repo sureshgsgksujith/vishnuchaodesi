@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import MobileBottomNav from "../../../shared/components/MobileBottomNav";
 import {
   getAllServiceDirectoryTree,
   type AllServiceCategoryOption,
@@ -235,83 +236,7 @@ export default function HomeFooterSection() {
         </div>
       </section>
 
-      <div className="fqui-menu">
-        <ul>
-          <li>
-            <span className="mob-me-ic mob-me-fot">
-              <i>&nbsp;</i>
-              <i>&nbsp;</i>
-              <i>&nbsp;</i>Menu
-            </span>
-          </li>
-          <li>
-            <a href="/home">
-              <img src="/template-17/images/icon/home.png" alt="Home" />
-              Home
-            </a>
-          </li>
-          <li>
-            <span className="mob-sear">
-              <img src="/template-17/images/icon/search1.png" alt="Search" />
-              Search
-            </span>
-          </li>
-          <li>
-            <a href="/all-services" className="act">
-              <img src="/template-17/images/icon/shop.png" alt="All Services" />
-              All Services
-            </a>
-          </li>
-          <li>
-            <a href="/classifieds/index">
-              <img src="/template-17/images/icon/ads.png" alt="Classifieds" />
-              Classifieds
-            </a>
-          </li>
-          <li>
-            <a href="/service-experts/index.html">
-              <img src="/template-17/images/icon/expert.png" alt="Service Experts" />
-              Service Experts
-            </a>
-          </li>
-          <li>
-            <a href="/jobs/index.html">
-              <img src="/template-17/jobs/images/icon/employee.png" alt="Jobs" />
-              Jobs
-            </a>
-          </li>
-          <li>
-            <a href="/events">
-              <img src="/template-17/images/icon/calendar.png" alt="Events" />
-              Events
-            </a>
-          </li>
-          <li>
-            <a href="/products">
-              <img src="/template-17/images/icon/cart.png" alt="Products" />
-              Products
-            </a>
-          </li>
-          <li>
-            <a href="/coupons">
-              <img src="/template-17/images/icon/coupons.png" alt="Coupons" />
-              Coupons
-            </a>
-          </li>
-          <li>
-            <a href="/blog-posts">
-              <img src="/template-17/images/icon/blog1.png" alt="Blogs" />
-              Blogs
-            </a>
-          </li>
-          <li>
-            <a href="/community">
-              <img src="/template-17/images/icon/11.png" alt="Community" />
-              Community
-            </a>
-          </li>
-        </ul>
-      </div>
+      <MobileBottomNav />
     </>
   );
 }

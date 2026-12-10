@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { OPEN_MOBILE_MENU_EVENT } from "../../../shared/components/MobileBottomNav";
 import { useLogoNavigationTarget } from "../../../shared/navigation/logoTarget";
 import { categoryLinks, useExploreCategories } from "./exploreMenuData";
 import { useHomeSelectedLocation } from "../hooks/useHomeSelectedLocation";
@@ -20,6 +21,13 @@ export default function HomeHeader() {
     .some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
   const addActionLabel = isServicePage ? "Add Service" : "Add Business";
   const addActionHref = isServicePage ? "/dashboard/services/new" : "/dashboard/listings/start";
+
+  // The bottom bar's "Menu" tab opens this menu (UserHomeHeader listens for the same event).
+  useEffect(() => {
+    const openMobileMenu = () => setShowMobileMenu(true);
+    window.addEventListener(OPEN_MOBILE_MENU_EVENT, openMobileMenu);
+    return () => window.removeEventListener(OPEN_MOBILE_MENU_EVENT, openMobileMenu);
+  }, []);
 
   const closeExplore = () => setShowExplore(false);
   const closeMobileMenu = () => setShowMobileMenu(false);
