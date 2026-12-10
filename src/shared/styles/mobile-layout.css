@@ -587,12 +587,17 @@
 }
 
 /* ---------------------------------------------------------------------------
- * 5. Payment page (/dashboard/payment): full-width card on phones.
- *    `.ud-cen` keeps a 20px right padding meant for the desktop right rail,
- *    which made the card sit off-centre with a wide right gap.
+ * 5. Dashboard pages: even gutters on phones (full-width cards).
+ *    The template pads `.ud-cen` 0 20px on phones; the React dashboard pages
+ *    (`.ud-no-rhs`) override only the left side (0, or 15px on bookings),
+ *    leaving a wider gap on the right. Match the right side to the left.
  * ------------------------------------------------------------------------ */
 @media (max-width: 767px) {
-  html body .ud-cen.dashboard-payment-page {
+  html body .ud-main .ud-no-rhs > .ud-cen {
     padding-right: 0;
+  }
+
+  html body .ud-main .ud-no-rhs > .ud-cen.dashboard-bookings-page {
+    padding-right: 15px;
   }
 }
