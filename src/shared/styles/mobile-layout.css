@@ -261,3 +261,173 @@
     max-width: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 3. Public listing pages (All Listings, Classified Ads): filters behind a
+ *    "Filters" button on phones so results come first.
+ *    Markup: shared/components/MobileFilterSheet.tsx; filter blocks carry
+ *    `cd-filter-item`.
+ * ------------------------------------------------------------------------ */
+.cd-mobile-filters-button,
+.cd-filter-sheet-head,
+.cd-filter-sheet-foot {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  html body .public-listing-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Closed: the sidebar box disappears and its blocks join the page flow,
+   * ordered title -> results -> remaining sidebar blocks (top ads, side ad, enquiry form). */
+  html body .public-filter-panel:not(.is-filters-open) {
+    display: contents;
+  }
+
+  html body .public-listing-shell > .public-filter-panel > * {
+    order: 2;
+  }
+
+  html body .public-listing-shell > .public-filter-panel > .public-filter-title {
+    order: 0;
+  }
+
+  /* Single column: drop the desktop divider line and side gutter. */
+  html body .public-listing-shell > .public-listing-results {
+    order: 1;
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 8px;
+    border-left: 0;
+  }
+
+  /* Classified results list uses -15px side margins that the old column padding absorbed. */
+  html body .public-listing-results > .classified-list-results {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  html body .public-filter-panel:not(.is-filters-open) > .cd-filter-item {
+    display: none;
+  }
+
+  /* Open: the sidebar becomes a full-screen sheet holding only the filters. */
+  html body .public-filter-panel.is-filters-open {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483001; /* above the chatbot and the bottom bar */
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0;
+    background: #f3f6fb;
+  }
+
+  html body .public-filter-panel.is-filters-open > :not(.cd-filter-item):not(.cd-filter-sheet-head):not(.cd-filter-sheet-foot) {
+    display: none;
+  }
+
+  html body .public-filter-panel.is-filters-open > * {
+    flex-shrink: 0;
+  }
+
+  html body .public-filter-panel.is-filters-open > .cd-filter-item {
+    margin: 0 0 12px;
+  }
+
+  html body .public-filter-panel.is-filters-open > .cd-filter-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 -14px 14px;
+    padding: 12px 8px 12px 18px;
+    background: #06105f;
+    color: #fff;
+  }
+
+  html body .cd-filter-sheet-head strong {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  html body .cd-filter-sheet-head button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+  }
+
+  html body .public-filter-panel.is-filters-open > .cd-filter-sheet-foot {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    margin: auto -14px 0;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    box-shadow: 0 -6px 18px rgba(6, 16, 95, 0.1);
+  }
+
+  html body .cd-filter-sheet-foot button {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: #1769ff;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  /* The trigger button, first thing in the results column. */
+  html body .cd-mobile-filters-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0 0 12px;
+    padding: 8px 18px 8px 14px;
+    border: 1px solid #c9d6ea;
+    border-radius: 999px;
+    background: #fff;
+    color: #06105f;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(6, 16, 95, 0.08);
+  }
+
+  html body .cd-mobile-filters-button .material-icons {
+    font-size: 20px;
+  }
+
+  html body .cd-mobile-filters-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #1769ff;
+    color: #fff;
+    font-size: 12px;
+  }
+}

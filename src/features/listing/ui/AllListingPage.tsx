@@ -22,6 +22,12 @@ import { submitRequirement } from "../api/requirementsApi";
 import { filterActiveEventListings } from "../utils/eventListings";
 import { getQuoteActionLabel, shouldShowQuoteAction } from "../utils/quoteVisibility";
 import PhoneNumberInput from "../../../shared/components/PhoneNumberInput";
+import {
+  MobileFilterSheetFooter,
+  MobileFilterSheetHeader,
+  MobileFiltersButton,
+  useMobileFilterSheet,
+} from "../../../shared/components/MobileFilterSheet";
 import "../styles/publicListings.css";
 
 const PAGE_SIZE = 15;
@@ -67,6 +73,7 @@ type AllListingPageProps = {
 
 export default function AllListingPage({ lockedCategory, includeAllCountries = false, pageTitle }: AllListingPageProps = {}) {
   const navigate = useNavigate();
+  const filterSheet = useMobileFilterSheet();
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentLocation, selectedLocation, locationRevision } = useHomeSelectedLocation();
   const [items, setItems] = useState<ListingSummary[]>([]);
@@ -454,7 +461,8 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
       <main className="public-listing-page public-template-page">
         <section className="public-listing-content">
           <div className="container public-listing-shell">
-            <aside className="public-filter-panel all-listing-filter-panel">
+            <aside className={`public-filter-panel all-listing-filter-panel ${filterSheet.panelClassName}`.trim()}>
+              <MobileFilterSheetHeader onClose={filterSheet.close} />
               <div className="public-filter-title">
                 <h1>{activeCategoryName || "All Listings"}</h1>
                 <nav>
@@ -485,7 +493,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                 </SidebarCard>
               ) : null}
 
-              <form className="public-sidebar-search" onSubmit={submitSidebarSearch}>
+              <form className="public-sidebar-search cd-filter-item" onSubmit={submitSidebarSearch}>
                 <input
                   type="search"
                   value={searchDraft}
@@ -498,7 +506,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
               </form>
 
               {includeAllCountries && dynamicCountries.length ? (
-                <SidebarCard title="Countries" icon="public">
+                <SidebarCard className="cd-filter-item" title="Countries" icon="public">
                   <select value={country} onChange={(event) => updateQuery({ country: event.target.value, state: null, city: null, page: 1 })}>
                     <option value="">All Countries</option>
                     {dynamicCountries.map((option) => (
@@ -509,7 +517,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
               ) : null}
 
               {includeAllCountries && dynamicStates.length ? (
-                <SidebarCard title="States" icon="map">
+                <SidebarCard className="cd-filter-item" title="States" icon="map">
                   <select value={state} onChange={(event) => updateQuery({ state: event.target.value, city: null, page: 1 })}>
                     <option value="">All States</option>
                     {dynamicStates.map((option) => (
@@ -520,7 +528,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
               ) : null}
 
               {dynamicCities.length ? (
-                <SidebarCard title="Cities" icon="apps">
+                <SidebarCard className="cd-filter-item" title="Cities" icon="apps">
                   <select value={city} onChange={(event) => updateQuery({ city: event.target.value, page: 1 })}>
                     <option value="">{includeAllCountries ? "All Cities" : "Select City"}</option>
                     {dynamicCities.map((option) => (
@@ -531,7 +539,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
               ) : null}
 
               {!lockedCategory && dynamicCategories.length ? (
-                <SidebarCard title="Categories" icon="apps">
+                <SidebarCard className="cd-filter-item" title="Categories" icon="apps">
                   <select
                     value={selectedCategoryValue}
                     onChange={(event) => {
@@ -555,7 +563,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
               ) : null}
 
               {dynamicSubCategories.length ? (
-                <SidebarCard title="Sub Category" icon="verified_user">
+                <SidebarCard className="cd-filter-item" title="Sub Category" icon="verified_user">
                   <CheckList
                     items={dynamicSubCategories}
                     selectedItem={subCategory}
@@ -564,7 +572,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                 </SidebarCard>
               ) : null}
 
-              <SidebarCard title="Features" icon="tune">
+              <SidebarCard className="cd-filter-item" title="Features" icon="tune">
                 <CheckList
                   items={FEATURE_FILTERS}
                   selectedItem={feature}
@@ -572,7 +580,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                 />
               </SidebarCard>
 
-              <SidebarCard title="Ratings" icon="star">
+              <SidebarCard className="cd-filter-item" title="Ratings" icon="star">
                 <RatingList
                   items={RATING_FILTERS}
                   selectedItem={rating}
@@ -580,7 +588,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                 />
               </SidebarCard>
 
-              <SidebarCard title="Sort By" icon="sort">
+              <SidebarCard className="cd-filter-item" title="Sort By" icon="sort">
                 <select value={sort} onChange={(event) => updateQuery({ sort: event.target.value, page: 1 })}>
                   <option value="recent">Latest updated</option>
                   <option value="rating">Top rated</option>
@@ -628,9 +636,23 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                   {isSubmittingRequirement ? "Submitting..." : "Submit Requirements"}
                 </button>
               </form>
+              <MobileFilterSheetFooter resultCount={displayCount} onClose={filterSheet.close} />
             </aside>
 
             <div className="public-listing-results">
+              <MobileFiltersButton
+                activeCount={[
+                  !lockedCategory && activeCategoryName,
+                  country,
+                  state,
+                  city,
+                  subCategory,
+                  search,
+                  feature,
+                  rating,
+                ].filter(Boolean).length}
+                onClick={filterSheet.open}
+              />
               <div className="public-top-search">
                 <input
                   type="search"

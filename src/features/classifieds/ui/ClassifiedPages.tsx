@@ -4,6 +4,12 @@ import CustomerHeader from "../../home/ui/CustomerHeader";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
 import PhoneNumberInput from "../../../shared/components/PhoneNumberInput";
 import {
+  MobileFilterSheetFooter,
+  MobileFilterSheetHeader,
+  MobileFiltersButton,
+  useMobileFilterSheet,
+} from "../../../shared/components/MobileFilterSheet";
+import {
   getListing,
   getListingApiErrorMessage,
   getPublicListings,
@@ -354,6 +360,7 @@ function ClassifiedListingBanner({ banners, className, index }: { banners: PageB
 
 export function ClassifiedAdsAllPage() {
   const { activeLocation } = useHomeSelectedLocation();
+  const filterSheet = useMobileFilterSheet();
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState<ListingSummary[]>([]);
   const [facets, setFacets] = useState<ListingSummary[]>([]);
@@ -591,7 +598,8 @@ export function ClassifiedAdsAllPage() {
       <main className="classified-template-page">
         <section className="event-body ad-modu-com classified-list-page">
           <div className="public-listing-shell classified-public-shell">
-            <aside className="public-filter-panel classified-filter-panel">
+            <aside className={`public-filter-panel classified-filter-panel ${filterSheet.panelClassName}`.trim()}>
+              <MobileFilterSheetHeader onClose={filterSheet.close} />
               <div className="public-filter-title">
                 <h1>{pageHeading}</h1>
                 <nav aria-label="Breadcrumb">
@@ -620,7 +628,7 @@ export function ClassifiedAdsAllPage() {
                 )}
               </section>
 
-              <section className="public-sidebar-card classified-sidebar-filters">
+              <section className="public-sidebar-card classified-sidebar-filters cd-filter-item">
                 <h2><i className="material-icons">tune</i>Filters</h2>
                 <form onSubmit={(event) => event.preventDefault()}>
                   <label>
@@ -658,9 +666,14 @@ export function ClassifiedAdsAllPage() {
               </section>
 
               <ClassifiedListingBanner banners={leftBanners} className="public-side-ad classified-side-ad" index={leftBannerIndex} />
+              <MobileFilterSheetFooter resultCount={totalCount} onClose={filterSheet.close} />
             </aside>
 
             <div className="public-listing-results classified-listing-results-panel">
+              <MobileFiltersButton
+                activeCount={[category, detailCategory, city, search].filter(Boolean).length}
+                onClick={filterSheet.open}
+              />
               <ClassifiedListingBanner banners={topBanners} className="public-wide-ad classified-wide-ad" index={topBannerIndex} />
 
               <div className="public-listing-toolbar classified-listing-toolbar">
