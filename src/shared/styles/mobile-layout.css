@@ -87,3 +87,177 @@
     height: min(560px, calc(100vh - var(--cd-bottom-nav-h) - 96px));
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 2. Dashboard tables -> cards on phones
+ *    Cells are labelled by useTableCardLabels (data-cell / data-label).
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  /* The dashboard wrapper is inline-block with no width on phones, so without a
+   * wide table it shrinks to its content. Keep it full width. */
+  html body section.ud {
+    width: 100%;
+  }
+
+  html body .ud-main .table-responsive:has(> table[data-cards]) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  html body table[data-cards] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  html body table[data-cards] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  html body table[data-cards] tbody {
+    display: block;
+  }
+
+  html body table[data-cards] tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0;
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border: 1px solid #e1e8f1;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(31, 44, 69, 0.06);
+  }
+
+  html body table[data-cards] tbody tr:nth-child(even),
+  html body table[data-cards] tbody tr:hover {
+    background: #fff;
+  }
+
+  html body table[data-cards] tbody td {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: minmax(82px, 34%) minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    min-width: 0;
+    height: auto;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px dashed #e6ebf2;
+    background: transparent;
+    font-size: 13px;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Beat the legacy `.responsive-table tr td:nth-child(odd)` stripes and column borders. */
+  html body table[data-cards] tbody tr td:nth-child(n) {
+    background: transparent;
+    border-right: 0;
+  }
+
+  html body table[data-cards] tbody td::before {
+    content: attr(data-label);
+    /* The template's global `:before` rule sets an icon font + absolute position. */
+    position: static;
+    font-family: inherit;
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: center;
+    color: #6d778d;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  html body table[data-cards] tbody td > * {
+    grid-column: 2;
+    justify-self: end;
+    max-width: 100%;
+  }
+
+  /* Row number: not needed on a card. */
+  html body table[data-cards] tbody td[data-cell="index"] {
+    display: none;
+  }
+
+  /* First data column is the card heading. */
+  html body table[data-cards] tbody td[data-cell="title"] {
+    display: block;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  html body table[data-cards] tbody td[data-cell="title"]::before,
+  html body table[data-cards] tbody td[data-cell="full"]::before,
+  html body table[data-cards] tbody td[data-cell="action"]::before {
+    content: none;
+  }
+
+  /* Block cells: undo the value alignment (Chrome applies justify-self in block layout). */
+  html body table[data-cards] tbody td[data-cell="title"] > *,
+  html body table[data-cards] tbody td[data-cell="full"] > * {
+    justify-self: auto;
+  }
+
+  /* Loading / empty rows span every column. */
+  html body table[data-cards] tbody td[data-cell="full"] {
+    display: block;
+    border-top: 0;
+    text-align: center;
+  }
+
+  /* Action columns share one row of equal-width buttons at the bottom. */
+  html body table[data-cards] tbody td[data-cell="action"] {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 12px 4px 0;
+    margin-top: 4px;
+    border-top: 1px solid #e6ebf2;
+    text-align: center;
+  }
+
+  html body table[data-cards] tbody td[data-cell="action"] > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    margin: 0;
+  }
+
+  html body table[data-cards] tbody td[data-cell="action"] > button > span {
+    display: block;
+    width: 100%;
+  }
+
+  /* Invoice status badge text is grey-on-colour in the legacy rule; keep it readable. */
+  html body table[data-cards] .dashboard-invoice-status {
+    color: #fff;
+  }
+
+  /* Listing title cell: drop desktop min/max widths. */
+  html body table[data-cards] .dashboard-listing-title-cell {
+    min-width: 0;
+  }
+
+  html body table[data-cards] .dashboard-listing-title-cell strong {
+    max-width: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import UserHomeHeader from "../../home/ui/UserHomeHeader";
@@ -10,6 +10,7 @@ import {
 } from "../utils/profileStorage";
 import { clearCustomerSession } from "../../auth/utils/customerSession";
 import { getServicesMarketplaceCapabilities } from "../../servicesMarketplace/api/servicesMarketplaceApi";
+import { useTableCardLabels } from "../../../shared/hooks/useTableCardLabels";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -26,6 +27,8 @@ export default function DashboardLayout({
   showHeader = true,
 }: DashboardLayoutProps) {
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLDivElement>(null);
+  useTableCardLabels(mainRef);
   const [identity, setIdentity] = useState(getStoredDashboardIdentity());
   const [servicesMarketplace, setServicesMarketplace] = useState({ customer: false, provider: false });
 
@@ -80,7 +83,7 @@ export default function DashboardLayout({
             servicesMarketplaceProviderEnabled={servicesMarketplace.provider}
           />
 
-          <div className="ud-main">
+          <div className="ud-main" ref={mainRef}>
             <div className={`ud-main-inn ${mainContentClassName}`.trim()}>
               {children}
               {rightRail}
