@@ -1,0 +1,89 @@
+/*
+ * Phone layout overrides (Phase 1 of the hybrid app).
+ * Every rule here sits inside a phone-width media query so desktop and
+ * tablet layouts are untouched. Selectors are prefixed with `html body`
+ * so they win over the legacy template CSS whatever the stylesheet order.
+ */
+
+:root {
+  /* Height of the two-row bottom navigation bar on phones (incl. its 5px offset). */
+  --cd-bottom-nav-h: 112px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 1. Bottom navigation bar (.fqui-menu) + chatbot button
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  /* Show every tab at once: a 6-column grid instead of a scrolling strip. */
+  html body .fqui-menu ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 4px;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  html body .fqui-menu ul li {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+
+  html body .fqui-menu ul li a,
+  html body .fqui-menu ul li span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    min-height: 48px;
+    padding: 6px 1px 4px;
+    font-size: 10px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  html body .fqui-menu ul li img {
+    width: 18px;
+    padding-bottom: 0;
+  }
+
+  /* The "Menu" tab draws its icon with three <i> bars. */
+  html body .fqui-menu ul li span.mob-me-ic {
+    display: flex;
+    float: none;
+    top: 0;
+    width: 100%;
+    gap: 0;
+    padding: 7px 1px 4px;
+  }
+
+  html body .fqui-menu ul li span.mob-me-ic i {
+    float: none;
+    flex: none;
+    display: block;
+    margin: 0 auto;
+  }
+
+  html body .fqui-menu ul li span.mob-me-ic i:nth-child(3) {
+    margin-bottom: 4px;
+  }
+
+  /* Keep the end of the page reachable above the fixed bar. */
+  body:has(.fqui-menu):not(:has(.chao-home-page)) {
+    padding-bottom: var(--cd-bottom-nav-h);
+  }
+
+  /* Lift the chatbot button above the bar so it never covers a tab. */
+  body:has(.fqui-menu):not(:has(.chao-home-page)) .chaodesi-chatbot {
+    bottom: calc(var(--cd-bottom-nav-h) + 8px);
+  }
+
+  body:has(.fqui-menu):not(:has(.chao-home-page)) .chaodesi-chatbot__panel {
+    height: min(560px, calc(100vh - var(--cd-bottom-nav-h) - 96px));
+  }
+}
