@@ -431,3 +431,22 @@
     font-size: 12px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 4. Posting forms (listing / classified steps): the template gives
+ *    `.login-main` width:100% plus a 20px phone margin, so the form card
+ *    sticks out past the screen edge. Size it to the space between margins
+ *    (its parent .row is a wrapping flex row and the card is its only child).
+ *    flow-root keeps the float containment that display:table gave.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  html body .login-main.add-list {
+    display: flow-root;
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+    min-width: 0;
+    max-width: none;
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}
