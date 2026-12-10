@@ -8,7 +8,7 @@ const ACTION_HEADERS = new Set(["edit", "delete", "preview", "view", "download",
  * rows as cards on phones:
  *  - table gets `data-cards`
  *  - each cell gets `data-label` (its column header) and `data-cell`
- *    ("index" | "title" | "action" | "field")
+ *    ("index" | "title" | "empty-title" | "action" | "field" | "full")
  * Only tables with a header row of 3+ columns are touched. Desktop rendering
  * ignores these attributes. React does not manage them, so re-renders keep them,
  * and a MutationObserver labels rows added later (paging, filtering, loading).
@@ -38,7 +38,9 @@ export function useTableCardLabels(rootRef: RefObject<HTMLElement | null>) {
           let column = 0;
           Array.from(row.cells).forEach((cell) => {
             const span = cell.colSpan || 1;
-            const kind = span > 1 ? "full" : kinds[column] ?? "field";
+            let kind = span > 1 ? "full" : kinds[column] ?? "field";
+            // A heading with no text (e.g. a payment without a reference) is hidden on cards.
+            if (kind === "title" && !(cell.textContent ?? "").trim() && !cell.querySelector("img")) kind = "empty-title";
             const label = span > 1 ? "" : labels[column] ?? "";
             if (cell.dataset.cell !== kind) cell.dataset.cell = kind;
             if (cell.dataset.label !== label) cell.dataset.label = label;

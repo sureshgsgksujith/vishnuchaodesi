@@ -188,9 +188,14 @@
     max-width: 100%;
   }
 
-  /* Row number: not needed on a card. */
-  html body table[data-cards] tbody td[data-cell="index"] {
+  /* Row number: not needed on a card. Empty heading cells are skipped too. */
+  html body table[data-cards] tbody td[data-cell="index"],
+  html body table[data-cards] tbody td[data-cell="empty-title"] {
     display: none;
+  }
+
+  html body table[data-cards] tbody td[data-cell="empty-title"] + td {
+    border-top: 0;
   }
 
   /* First data column is the card heading. */
@@ -448,5 +453,16 @@
     max-width: none;
     margin-left: 20px;
     margin-right: 20px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. Payment page (/dashboard/payment): full-width card on phones.
+ *    `.ud-cen` keeps a 20px right padding meant for the desktop right rail,
+ *    which made the card sit off-centre with a wide right gap.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  html body .ud-cen.dashboard-payment-page {
+    padding-right: 0;
   }
 }
