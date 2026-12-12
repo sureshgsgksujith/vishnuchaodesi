@@ -1615,6 +1615,14 @@ const categoryAttributeFieldsByCategory: Record<string, CategoryAttributeField[]
 
 categoryAttributeFieldsByCategory["Tickets & Events"] = categoryAttributeFieldsByCategory["Events & Tickets"];
 
+const electricVehicleSubCategoryFields: CategoryAttributeField[] = [
+  ...vehicleCoreFields,
+  { key: "batteryRange", label: "Battery Range (miles)", type: "number", isRequired: true, sectionName: "EV-Specific Fields", sectionOrder: 9 },
+  { key: "chargingTime", label: "Charging Time", isRequired: true, sectionName: "EV-Specific Fields", sectionOrder: 9 },
+  { key: "fastChargingSupport", label: "Fast Charging Support", options: yesNoOptions, sectionName: "EV-Specific Fields", sectionOrder: 9 },
+  { key: "chargingPortType", label: "Charging Port Type", sectionName: "EV-Specific Fields", sectionOrder: 9 },
+];
+
 const categoryAttributeFieldSetsByCategory: Record<string, CategoryAttributeFieldSet> = {
   "Real Estate": {
     default: categoryAttributeFieldsByCategory["Real Estate"],
@@ -1759,13 +1767,19 @@ const categoryAttributeFieldSetsByCategory: Record<string, CategoryAttributeFiel
         { key: "oemAftermarket", label: "OEM / Aftermarket", options: ["OEM", "Aftermarket"], sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
         { key: "condition", label: "Part Condition", isRequired: true, options: ["New", "Used", "Refurbished"], sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
       ],
-      "Electric Vehicles (EV)": [
-        ...vehicleCoreFields,
-        { key: "batteryRange", label: "Battery Range (miles)", type: "number", isRequired: true, sectionName: "EV-Specific Fields", sectionOrder: 9 },
-        { key: "chargingTime", label: "Charging Time", isRequired: true, sectionName: "EV-Specific Fields", sectionOrder: 9 },
-        { key: "fastChargingSupport", label: "Fast Charging Support", options: yesNoOptions, sectionName: "EV-Specific Fields", sectionOrder: 9 },
-        { key: "chargingPortType", label: "Charging Port Type", sectionName: "EV-Specific Fields", sectionOrder: 9 },
+      // A subcategory in the live tree (the API requires part type, compatible models
+      // and condition for it); the detailed-category entry below never matched it.
+      "Tires & Wheels": [
+        { key: "partType", label: "Part Type", isRequired: true, options: ["Tires", "Wheels", "Tires & Wheels Set", "Rims", "Other"], sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
+        { key: "compatibleModels", label: "Compatible Brands / Models", isRequired: true, sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
+        { key: "sizeOrCapacity", label: "Tire / Wheel Size", sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
+        { key: "manufacturingDate", label: "Manufacturing Date", sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
+        { key: "oemAftermarket", label: "OEM / Aftermarket", options: ["OEM", "Aftermarket"], sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
+        { key: "condition", label: "Part Condition", isRequired: true, options: ["New", "Used", "Refurbished"], sectionName: "Auto Parts & Accessories Fields", sectionOrder: 11 },
       ],
+      "Electric Vehicles (EV)": electricVehicleSubCategoryFields,
+      // The live tree names it "Electric Vehicles (EVs)".
+      "Electric Vehicles (EVs)": electricVehicleSubCategoryFields,
       "Services & Repairs": [
         { key: "brand", label: "Brand / Business Type", isRequired: true, sectionName: "Service Information", sectionOrder: 1 },
         { key: "serviceType", label: "Service Type", options: ["Auto Repair Shop", "Car Wash & Detailing", "Oil Change Service", "Tire Service", "Body Shop", "Towing Service"], isRequired: true },
@@ -12692,10 +12706,9 @@ function mergeCategoryPostingFields(fields: CategoryAttributeField[], categoryNa
                           ? categoryAttributeFieldsByCategory["Books, Sports & Hobbies"]
                           : furniturePostingCommonFields;
   if (categoryName === "Vehicles") {
-    return dedupeCategoryPostingFields([
-      ...commonFields,
-      ...getCategoryAttributeFields(categoryName, subCategory, detailCategory),
-    ]);
+    return dedupeCategoryPostingFields(
+      overrideWithSpecificFields(commonFields, getCategoryAttributeFields(categoryName, subCategory, detailCategory)),
+    );
   }
 
   if (isElectronicsCategoryName(categoryName)) {
@@ -12815,6 +12828,44 @@ function getVehicleModelProductLabel(subCategory: string) {
   }
 
   return "Model";
+}
+
+/*
+ * Dedupe keeps the first of two equivalent fields, and the shared vehicle fields come
+ * before the subcategory's own, so the subcategory's stricter definition was dropped:
+ * Motorcycles lost the required "Engine Capacity (cc)" to the optional text "Engine Size",
+ * and parts subcategories lost "Part Condition" to the vehicle "Condition" (an alias of
+ * the same key), which is hidden for parts, so the form showed no condition at all and
+ * the API rejected the post. Let the specific field replace its shared twin in place,
+ * keeping the shared field's section when the specific one names none.
+ */
+function overrideWithSpecificFields(commonFields: CategoryAttributeField[], specificFields: CategoryAttributeField[]) {
+  const merged = [...commonFields];
+  const extra: CategoryAttributeField[] = [];
+
+  for (const field of specificFields) {
+    // Sets that spread the shared fields (and the default set, which is the shared
+    // list itself) hold the same objects: those are not subcategory overrides.
+    if (commonFields.includes(field)) {
+      continue;
+    }
+
+    const index = merged.findIndex((item) => areEquivalentCategoryFields(item, field));
+    if (index < 0) {
+      extra.push(field);
+      continue;
+    }
+
+    const base = merged[index];
+    merged[index] = {
+      ...base,
+      ...field,
+      sectionName: field.sectionName ?? base.sectionName,
+      sectionOrder: field.sectionOrder ?? base.sectionOrder,
+    };
+  }
+
+  return [...merged, ...extra];
 }
 
 function dedupeCategoryPostingFields(fields: CategoryAttributeField[]) {
