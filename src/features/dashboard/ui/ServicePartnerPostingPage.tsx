@@ -456,18 +456,23 @@ export default function ServicePartnerPostingPage() {
   }, [acceptedTerms, form, isSelectedPlanPaid, primaryLocation, selectedCategory, selectedDetailedIds.length, serviceAreas.length]);
 
   const filteredCategories = useMemo(() => {
+    // Show every category that has services (the list scrolls): capping it at 8 hid
+    // Home & Business Needs, Lawyers & Immigration, Financial & Legal and Travel unless
+    // the user happened to type a matching word.
     const query = form.serviceSearch.trim().toLowerCase();
+    const selectable = categories.filter((category) =>
+      category.subCategories.some((sub) => sub.detailedCategories.length > 0));
     if (!query) {
-      return categories.slice(0, 8);
+      return selectable;
     }
 
-    return categories.filter((category) => [
+    return selectable.filter((category) => [
       category.name,
       ...category.subCategories.flatMap((sub) => [
         sub.name,
         ...sub.detailedCategories.map((detail) => detail.name),
       ]),
-    ].join(" ").toLowerCase().includes(query)).slice(0, 8);
+    ].join(" ").toLowerCase().includes(query));
   }, [categories, form.serviceSearch]);
 
   useEffect(() => {
@@ -2243,7 +2248,7 @@ function StepService({
                 setIsServiceOpen(true);
               }
             }}
-            placeholder="Eg: Astrologer, Plumber, Real estate service"
+            placeholder="Eg: Astrologer, Home cleaning, Tutor, Immigration"
           />
           {isServiceOpen && filteredCategories.length ? (
             <ul className="spaw-suggest-list" style={{ display: "block" }}>
