@@ -67,11 +67,13 @@ type SortKey = "recent" | "rating" | "price-low" | "price-high";
 
 type AllListingPageProps = {
   lockedCategory?: PublicCategory;
+  /** Restrict the page to these categories (first one is the default); the Categories filter only offers these. */
+  allowedCategories?: PublicCategory[];
   includeAllCountries?: boolean;
   pageTitle?: string;
 };
 
-export default function AllListingPage({ lockedCategory, includeAllCountries = false, pageTitle }: AllListingPageProps = {}) {
+export default function AllListingPage({ lockedCategory, allowedCategories, includeAllCountries = false, pageTitle }: AllListingPageProps = {}) {
   const navigate = useNavigate();
   const filterSheet = useMobileFilterSheet();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -107,7 +109,13 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
 
   const categoryName = searchParams.get("categoryName") || "";
-  const category = lockedCategory || getCategory(searchParams.get("category")) || categorySlugFromLabel(categoryName) || undefined;
+  const requestedCategory = getCategory(searchParams.get("category")) || categorySlugFromLabel(categoryName) || undefined;
+  const category = lockedCategory || (allowedCategories?.length
+    ? (requestedCategory && allowedCategories.includes(requestedCategory) ? requestedCategory : allowedCategories[0])
+    : requestedCategory);
+  // The category the facet (sidebar) data is scoped to: the locked one, or the current pick on a restricted page.
+  const scopedCategory = lockedCategory || (allowedCategories?.length ? category : undefined);
+  const allowedCategoryKey = allowedCategories?.join(",") || "";
   const isEventsTicketsCategory = category === "events-tickets" || categorySlugFromLabel(categoryName) === "events-tickets";
   const isChaoTvCategory = category === "chao-tv" || categoryName.trim().toLowerCase() === "chao tv";
   const subCategory = searchParams.get("subCategory") || "";
@@ -132,8 +140,8 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
   const displayCount = feature || rating ? sortedItems.length : totalCount;
   const countryFacetItems = useMemo(() => filterListingsByCountry(facetItems, activeCountry), [activeCountry, facetItems]);
   const dynamicCategories = useMemo(
-    () => buildDynamicCategoryOptions(listingCategories),
-    [listingCategories],
+    () => buildDynamicCategoryOptions(listingCategories).filter((option) => !allowedCategoryKey || allowedCategoryKey.split(",").includes(option.value)),
+    [allowedCategoryKey, listingCategories],
   );
   const selectedCategoryValue = category || dynamicCategories.find((item) => item.label === categoryName)?.value || "";
   const activeCategoryName = pageTitle || (category ? categoryLabel(category, dynamicCategories) : categoryName);
@@ -327,7 +335,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
     setFacetItems([]);
 
     getPublicListings({
-      category: lockedCategory,
+      category: scopedCategory,
       country: includeAllCountries ? undefined : activeCountry || undefined,
       excludeCategoryName: "Chao TV",
       page: 1,
@@ -348,7 +356,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
     return () => {
       isActive = false;
     };
-  }, [activeCountry, includeAllCountries, isChaoTvCategory, isWaitingForCountry, locationRevision, lockedCategory]);
+  }, [activeCountry, includeAllCountries, isChaoTvCategory, isWaitingForCountry, locationRevision, scopedCategory]);
 
   function updateQuery(updates: Record<string, string | number | null>) {
     const next = new URLSearchParams(searchParams);
@@ -554,7 +562,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                       });
                     }}
                   >
-                    <option value="">All Category</option>
+                    {!allowedCategoryKey ? <option value="">All Category</option> : null}
                     {dynamicCategories.map((option) => (
                       <option value={option.value} key={option.label}>{option.label}</option>
                     ))}
@@ -642,7 +650,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
             <div className="public-listing-results">
               <MobileFiltersButton
                 activeCount={[
-                  !lockedCategory && activeCategoryName,
+                  !lockedCategory && !allowedCategoryKey && activeCategoryName,
                   country,
                   state,
                   city,
@@ -679,7 +687,7 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
                   {activeCategoryName ? (
                     <span>
                       {activeCategoryName}
-                      {!lockedCategory ? <button type="button" onClick={() => updateQuery({ category: null, categoryName: null, subCategory: null, page: 1 })}>x</button> : null}
+                      {!lockedCategory && !allowedCategoryKey ? <button type="button" onClick={() => updateQuery({ category: null, categoryName: null, subCategory: null, page: 1 })}>x</button> : null}
                     </span>
                   ) : null}
                   {country ? <span>{country} <button type="button" onClick={() => updateQuery({ country: null, state: null, city: null, page: 1 })}>x</button></span> : null}

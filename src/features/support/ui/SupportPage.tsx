@@ -3,9 +3,9 @@ import CustomerHeader from "../../home/ui/CustomerHeader";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
 import "./supportPage.css";
 
-export type SupportPageKind = "about" | "contact" | "terms" | "privacy" | "advertise" | "copyright";
+export type SupportPageKind = "about" | "contact" | "terms" | "privacy" | "advertise" | "copyright" | "faq" | "how-to" | "feedback";
 
-type PageSection = { title: string; paragraphs?: string[]; items?: string[] };
+type PageSection = { title: string; paragraphs?: string[]; items?: string[]; links?: { label: string; to: string }[] };
 type SupportPageProps = { kind: SupportPageKind };
 
 const pageContent: Record<SupportPageKind, {
@@ -75,6 +75,45 @@ const pageContent: Record<SupportPageKind, {
       { title: "Start advertising", paragraphs: ["Create an account and choose the posting type that fits your goal. For campaign or partnership questions, contact info@chaodesi.com."] },
     ],
   },
+  faq: {
+    eyebrow: "Help & Support",
+    title: "Frequently Asked Questions",
+    introduction: "Quick answers about posting on ChaoDesi, plans and payments, and getting help.",
+    icon: "?",
+    sections: [
+      { title: "How do I create a new listing?", paragraphs: ["Sign in and open Post Your Ads. Choose a Business Listing (Yellow Pages) for a business profile, or an Ad Post (Classifieds) for something you want to sell, rent or announce. Pick the category, subcategory and detailed category, fill in the details and submit."], links: [{ label: "Start a listing", to: "/dashboard/listings/start" }] },
+      { title: "When does my listing go live?", paragraphs: ["New listings start as “Waiting for approval”. Our team reviews them, and you can follow the status of every posting from your dashboard."], links: [{ label: "My listings", to: "/dashboard/all-listing" }] },
+      { title: "How do I offer my services as a provider?", paragraphs: ["Create a service provider profile, choose every service you provide and the areas you cover. Customers can then find you under Service Experts and send you enquiries."], links: [{ label: "List your service", to: "/dashboard/services/new" }] },
+      { title: "How do I change a free listing to a premium plan?", paragraphs: ["Open Plan Change in your dashboard and choose the plan you want. Paid plans add more postings and better placement."], links: [{ label: "Change plan", to: "/dashboard/plan-change" }, { label: "Compare plans", to: "/pricing-details" }] },
+      { title: "How do I make a payment?", paragraphs: ["When you choose a paid plan, posting package or event ticket, ChaoDesi opens a secure Razorpay checkout. After payment you can find your receipts under Invoices in the dashboard."], links: [{ label: "Invoices", to: "/dashboard/invoice" }] },
+      { title: "What is a user type, and can I change mine?", paragraphs: ["Your user type (Customer or Service Provider) decides which tools you see after signing in. To change it, contact our support team with your registered email address."] },
+      { title: "How do I contact the support team?", paragraphs: ["Email info@chaodesi.com or call +1 248 430 4014, Monday–Friday, 9:00 AM–5:00 PM Eastern Time."], links: [{ label: "Contact us", to: "/contact-us" }] },
+    ],
+  },
+  "how-to": {
+    eyebrow: "Guides",
+    title: "How To Use ChaoDesi",
+    introduction: "Step-by-step guides for the most common tasks.",
+    icon: "✓",
+    sections: [
+      { title: "Post a business listing (Yellow Pages)", items: ["Sign in and open Post Your Ads.", "Choose “Business Listing (Yellow Pages)”.", "Select the category, subcategory and detailed category that fit your business.", "Add your contact details, location, photos and opening hours.", "Submit. The listing appears once it is approved."], links: [{ label: "Start now", to: "/dashboard/listings/start" }] },
+      { title: "Post a classified ad", items: ["Sign in and open Post Your Ads.", "Choose “Ad Post (Classifieds)”.", "Pick a category, then fill in the item details and price.", "Upload clear photos and submit."], links: [{ label: "Post an ad", to: "/dashboard/classifieds/step-1" }] },
+      { title: "Offer your services", items: ["Open List your service.", "Choose your service category and tick every service you provide.", "Add the business locations you serve and your contact details.", "Choose a plan and publish your provider profile."], links: [{ label: "List your service", to: "/dashboard/services/new" }] },
+      { title: "Find a local provider", items: ["Open Service Experts.", "Search for a service, or filter by category and city.", "Open a provider’s details to see their services and contact them."], links: [{ label: "Service Experts", to: "/service-experts/index" }] },
+      { title: "Manage your postings", items: ["Open your dashboard.", "Use All Listings, Ad Posts or Service Bookings to edit, pause or remove a posting.", "Check Notifications for approvals and enquiries."], links: [{ label: "Go to dashboard", to: "/dashboard" }] },
+    ],
+  },
+  feedback: {
+    eyebrow: "Help & Support",
+    title: "Share Your Feedback",
+    introduction: "Tell us what works well and what we should improve. Every message is read by the ChaoDesi team.",
+    icon: "✎",
+    sections: [
+      { title: "What helps us most", items: ["The page or feature you were using", "What you expected to happen, and what happened instead", "Screenshots, if something looked wrong", "Your registered email address, if it concerns your account"] },
+      { title: "How to send feedback", paragraphs: ["Email your feedback to info@chaodesi.com with the subject “Feedback”. For urgent account or payment problems, call +1 248 430 4014 during support hours."] },
+      { title: "Please don’t include", paragraphs: ["Never send passwords, OTP codes or card details, and don’t share personal information about other people."] },
+    ],
+  },
   copyright: {
     eyebrow: "Legal",
     title: "Copyright Policy",
@@ -109,6 +148,11 @@ export default function SupportPage({ kind }: SupportPageProps) {
                 <h2>{section.title}</h2>
                 {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 {section.items?.length ? <ul>{section.items.map((item) => <li key={item}>{renderContactItem(item)}</li>)}</ul> : null}
+                {section.links?.length ? (
+                  <p className="support-page__links">
+                    {section.links.map((link) => <Link key={link.to} to={link.to}>{link.label}</Link>)}
+                  </p>
+                ) : null}
               </section>
             ))}
           </article>
@@ -120,6 +164,13 @@ export default function SupportPage({ kind }: SupportPageProps) {
             <a className="is-secondary" href="tel:+12484304014">+1 248 430 4014</a>
           </aside>
         </div>
+        {kind === "feedback" ? (
+          <section className="support-page__cta">
+            <h2>Ready to share your thoughts?</h2>
+            <p>Your email app opens with the subject filled in.</p>
+            <a href="mailto:info@chaodesi.com?subject=Feedback">Send feedback</a>
+          </section>
+        ) : null}
         {kind === "advertise" ? (
           <section className="support-page__cta">
             <h2>Ready to reach your community?</h2>

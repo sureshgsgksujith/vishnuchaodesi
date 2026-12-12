@@ -26,8 +26,8 @@ const MAIN_LINKS: NavLink[] = [
 ];
 
 const MORE_LINKS: NavLink[] = [
-  { label: "Service Experts", href: "/template-17/service-experts/index.html", icon: "/template-17/images/icon/expert.png", external: true },
-  { label: "Jobs", href: "/template-17/jobs/index.html", icon: "/template-17/jobs/images/icon/employee.png", external: true },
+  { label: "Service Experts", href: "/service-experts/index", icon: "/template-17/images/icon/expert.png", match: ["/service-experts"] },
+  { label: "Jobs", href: "/jobs/index", icon: "/template-17/jobs/images/icon/employee.png", match: ["/jobs"] },
   { label: "Events", href: "/events", icon: "/template-17/images/icon/calendar.png" },
   { label: "Products", href: "/products", icon: "/template-17/images/icon/cart.png" },
   { label: "Coupons", href: "/coupons", icon: "/template-17/images/icon/coupons.png" },

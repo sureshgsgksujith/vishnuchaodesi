@@ -39,7 +39,7 @@ export const categoryLinks: ExploreMenuLink[] = [
   { label: "Classified Ads", href: "/classifieds/index", icon: "/template-17/images/icon/ads.png" },
   { label: "Service Experts", href: "/service-experts/index", icon: "/template-17/images/icon/expert.png" },
   { label: "Explore Travel", href: "/places/index", icon: "/template-17/images/places/icons/hot-air-balloon.png" },
-  { label: "News & Magazines", href: "/news/index", icon: "/template-17/images/icon/news.png" },
+  { label: "News & Magazines", href: "/chao-tv?section=News", icon: "/template-17/images/icon/news.png" },
   { label: "Products", href: "/products", icon: "/template-17/images/icon/cart.png" },
   { label: "Coupon & Deals", href: "/coupons", icon: "/template-17/images/icon/coupons.png" },
   { label: "Blogs", href: "/blog-posts", icon: "/template-17/images/icon/blog1.png" },

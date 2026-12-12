@@ -1,4 +1,4 @@
-import type { ListingCategoryOption } from "../api/listingCategoriesApi";
+import { normalizeListingCategoryTree, type ListingCategoryOption } from "../api/listingCategoriesApi";
 
 export const supportedListingCategoryNames = [
   "Real Estate",
@@ -18,7 +18,7 @@ export const supportedListingCategoryNames = [
 
 const supportedListingCategoryNameSet = new Set<string>(supportedListingCategoryNames);
 
-export const fallbackListingCategoryTree: ListingCategoryOption[] = [
+export const fallbackListingCategoryTree: ListingCategoryOption[] = normalizeListingCategoryTree([
   {
     id: 1,
     name: "Real Estate",
@@ -1341,4 +1341,4 @@ export const fallbackListingCategoryTree: ListingCategoryOption[] = [
       ] },
     ],
   },
-].filter((category) => supportedListingCategoryNameSet.has(category.name));
+].filter((category) => supportedListingCategoryNameSet.has(category.name)));

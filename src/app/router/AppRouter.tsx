@@ -78,6 +78,12 @@ const ListingStartPage = lazy(
 const ServicePartnerPostingPage = lazy(
   () => import("../../features/dashboard/ui/ServicePartnerPostingPage"),
 );
+const ArtistTourPostPage = lazy(
+  () => import("../../features/artistTours/ui/ArtistTourPostPage"),
+);
+const ArtistTourDetailPage = lazy(
+  () => import("../../features/artistTours/ui/ArtistTourDetailPage"),
+);
 const ServiceExpertLeadsPage = lazy(
   () => import("../../features/dashboard/ui/ServiceExpertLeadsPage"),
 );
@@ -123,6 +129,38 @@ const GlobalSearchPage = lazy(
   () => import("../../features/search/ui/GlobalSearchPage"),
 );
 const SupportPage = lazy(() => import("../../features/support/ui/SupportPage"));
+const ServiceExpertsPage = lazy(() => import("../../features/allServices/ui/ServiceExpertsPage"));
+
+// Live pages that replace the old static template pages at the same URLs (menus and
+// template links keep working). Kept here so excludedStaticRoutes can list them too.
+const productCategories = ["electronics-appliances", "furniture-home-decor", "fashion-lifestyle", "books-sports-hobbies"] as const;
+const convertedStaticRoutes: { path: string; element: ReactNode }[] = [
+  { path: "/jobs/index", element: <AllListingPage lockedCategory="jobs" pageTitle="Jobs" /> },
+  { path: "/jobs/all-jobs", element: <AllListingPage lockedCategory="jobs" pageTitle="Jobs" /> },
+  { path: "/jobs/job-details", element: <Navigate to="/jobs/index" replace /> },
+  { path: "/events", element: <AllListingPage lockedCategory="events-tickets" pageTitle="Events & Tickets" /> },
+  { path: "/products", element: <AllListingPage allowedCategories={[...productCategories]} /> },
+  { path: "/product-details", element: <Navigate to="/products" replace /> },
+  { path: "/service-experts/index", element: <ServiceExpertsPage /> },
+  { path: "/service-experts/all-experts", element: <ServiceExpertsPage /> },
+  { path: "/service-experts/service-experts-profile", element: <Navigate to="/service-experts/index" replace /> },
+  { path: "/service-experts/service-confirmation", element: <Navigate to="/service-experts/index" replace /> },
+  {
+    path: "/places/index",
+    element: (
+      <ServiceExpertsPage
+        title="Explore Travel"
+        eyebrow="Travel & Accommodation"
+        introduction="Travel agents, flights and tours, lodging, vacation rentals and local transport from providers near you."
+        defaultCategory="Travel & Accommodation"
+      />
+    ),
+  },
+  { path: "/places/details", element: <Navigate to="/places/index" replace /> },
+  { path: "/faq", element: <SupportPage kind="faq" /> },
+  { path: "/how-to", element: <SupportPage kind="how-to" /> },
+  { path: "/feedback", element: <SupportPage kind="feedback" /> },
+];
 const CommunityHomePage = lazy(
   () => import("../../features/community/ui/CommunityHomePage"),
 );
@@ -311,6 +349,7 @@ function PostYourAdsRoute() {
 
 export function AppRouter() {
   const excludedStaticRoutes = [
+    ...convertedStaticRoutes.map((route) => route.path),
     "/",
     "/home",
     "/login",
@@ -1088,6 +1127,18 @@ export function AppRouter() {
           }
         />
         <Route path="/chao-tv" element={<ChaoTvPage />} />
+        <Route
+          path="/dashboard/artist-tours/new"
+          element={
+            <ProtectedCustomerRoute>
+              <ArtistTourPostPage />
+            </ProtectedCustomerRoute>
+          }
+        />
+        <Route path="/artist-tours/:tourId" element={<ArtistTourDetailPage />} />
+        {convertedStaticRoutes.map((route) => (
+          <Route key={route.path} path={route.path} element={route.element} />
+        ))}
         <Route path="/listing-details" element={<ListingDetailPage />} />
         <Route path="/listing/:listingId" element={<ListingDetailPage />} />
         <Route path="/event-details" element={<EventDetailPage />} />

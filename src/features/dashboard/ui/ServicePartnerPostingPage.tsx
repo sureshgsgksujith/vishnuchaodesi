@@ -2291,7 +2291,8 @@ function StepService({
           <div className={`spaw-field-block${errors.detailedServices ? " spaw-input-error" : ""}`} style={{ display: "block" }}>
             <label className="spaw-label">Select every service you provide. <span className="spaw-req">*</span></label>
             <div className="spaw-subcategory-groups">
-              {selectedCategory.subCategories.map((subCategory) => (
+              {/* A group with no detailed services has nothing to tick (e.g. "Visa"), so skip it. */}
+              {selectedCategory.subCategories.filter((subCategory) => subCategory.detailedCategories.length > 0).map((subCategory) => (
                 <section className="spaw-subcategory-group" key={subCategory.id}>
                   <div className="spaw-subcategory-head">
                     <h4>{subCategory.name}</h4>

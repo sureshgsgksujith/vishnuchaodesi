@@ -1,0 +1,58 @@
+.service-experts-page { min-height: 70vh; padding-top: 112px; background: #f3f7fc; color: #102b49; }
+.service-experts-page__container { width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
+
+.service-experts-page__hero { padding: 54px 0 46px; background: radial-gradient(circle at 88% 15%, rgba(50, 140, 226, .3), transparent 25%), linear-gradient(120deg, #071d35, #123b69); color: #fff; }
+.service-experts-page__hero span { color: #ffad61; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.service-experts-page__hero h1 { margin: 6px 0 10px; color: #fff; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; }
+.service-experts-page__hero p { max-width: 760px; margin: 0; color: #d9e7f6; font-size: 17px; line-height: 1.6; }
+
+.service-experts-page__search { display: flex; align-items: center; gap: 10px; max-width: 680px; margin-top: 26px; padding: 6px 6px 6px 16px; border-radius: 14px; background: #fff; box-shadow: 0 16px 34px rgba(0, 0, 0, .18); }
+.service-experts-page__search i { color: #6b7f96; }
+.service-experts-page__search input { flex: 1; min-width: 0; height: 44px; margin: 0; border: 0; outline: 0; background: transparent; color: #102b49; font-size: 16px; box-shadow: none; }
+.service-experts-page__search button { height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: linear-gradient(145deg, #ff9a31, #ff7000); color: #fff; font-weight: 800; cursor: pointer; }
+
+.service-experts-page__body { padding-top: 30px; padding-bottom: 52px; }
+.service-experts-page__filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+.service-experts-page__filters label { display: grid; gap: 6px; min-width: 220px; }
+.service-experts-page__filters label span { color: #4a5f78; font-size: 13px; font-weight: 700; }
+.service-experts-page__filters select,
+.service-experts-page__filters input { display: block; height: 44px; margin: 0; padding: 0 12px; border: 1px solid #cfdbe8; border-radius: 10px; background: #fff; color: #102b49; font-size: 15px; box-shadow: none; }
+.service-experts-page__count { flex: 1; margin: 0; color: #4a5f78; font-weight: 700; text-align: right; }
+.service-experts-page__count button { margin-left: 10px; border: 0; background: none; color: #1565c0; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.service-experts-page__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.service-experts-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dbe5f1; border-radius: 16px; background: #fff; box-shadow: 0 12px 28px rgba(15, 42, 72, .07); }
+.service-experts-card__media { position: relative; display: grid; overflow: hidden; height: 160px; place-items: center; background: linear-gradient(135deg, #e8f1fb, #d4e4f6); }
+.service-experts-card__media img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; }
+.service-experts-card__initial { color: #123b69; font-size: 54px; font-weight: 800; }
+.service-experts-card__category { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 4px 10px; overflow: hidden; border-radius: 999px; background: rgba(7, 29, 53, .82); color: #fff; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.service-experts-card__body { display: flex; flex: 1; flex-direction: column; padding: 16px 18px 18px; }
+.service-experts-card__body h3 { margin: 0 0 6px; color: #102b49; font-size: 18px; line-height: 1.3; }
+.service-experts-card__tagline { margin: 0 0 10px; color: #4a5f78; font-size: 14px; line-height: 1.5; }
+.service-experts-card__meta { display: grid; gap: 6px; margin: 0 0 14px; color: #4a5f78; font-size: 14px; }
+.service-experts-card__meta > div { display: flex; align-items: center; gap: 6px; }
+.service-experts-card__meta i { color: #ff7000; font-size: 18px; }
+.service-experts-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid #e5ebf3; }
+.service-experts-card__footer p { flex: 1; min-width: 0; margin: 0; color: #102b49; font-size: 14px; line-height: 1.4; }
+.service-experts-card__footer p span { color: #6b7f96; }
+.service-experts-card__footer a { flex: 0 0 auto; padding: 8px 14px; border-radius: 9px; background: #123b69; color: #fff; font-size: 14px; font-weight: 700; }
+
+.service-experts-page__empty { display: grid; justify-items: center; gap: 12px; padding: 48px 20px; border: 1px dashed #cfdbe8; border-radius: 16px; background: #fff; color: #4a5f78; font-weight: 700; text-align: center; }
+.service-experts-page__empty a { color: #1565c0; }
+
+.service-experts-page__pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 28px; color: #4a5f78; font-weight: 700; }
+.service-experts-page__pager button { height: 40px; padding: 0 18px; border: 1px solid #cfdbe8; border-radius: 10px; background: #fff; color: #123b69; font-weight: 700; cursor: pointer; }
+.service-experts-page__pager button:disabled { opacity: .45; cursor: default; }
+
+.service-experts-page__cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 36px; padding: 26px 30px; border-radius: 18px; background: linear-gradient(120deg, #071d35, #123b69); color: #fff; }
+.service-experts-page__cta h2 { margin: 0 0 6px; color: #fff; font-size: 24px; }
+.service-experts-page__cta p { margin: 0; color: #d9e7f6; }
+.service-experts-page__cta a { padding: 12px 22px; border-radius: 10px; background: linear-gradient(145deg, #ff9a31, #ff7000); color: #fff; font-weight: 800; }
+
+@media (max-width: 767px) {
+  .service-experts-page { padding-top: 76px; }
+  .service-experts-page__hero { padding: 34px 0 30px; }
+  .service-experts-page__filters label { flex: 1 1 100%; min-width: 0; }
+  .service-experts-page__count { flex-basis: 100%; text-align: left; }
+  .service-experts-page__search button { padding: 0 14px; }
+}
