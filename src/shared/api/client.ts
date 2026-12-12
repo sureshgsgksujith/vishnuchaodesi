@@ -32,6 +32,25 @@ apiClient.interceptors.response.use(
       redirectToCustomerHomeAfterSessionPopup();
     }
 
+    // Rate limited: reads are safe to repeat, so wait and retry a couple of times.
+    const config = axios.isAxiosError(error)
+      ? (error.config as (typeof error.config & { __rateLimitRetries?: number }) | undefined)
+      : undefined;
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 429 &&
+      config &&
+      (config.method ?? "get").toLowerCase() === "get" &&
+      (config.__rateLimitRetries ?? 0) < 2
+    ) {
+      config.__rateLimitRetries = (config.__rateLimitRetries ?? 0) + 1;
+      const retryAfterSeconds = Number(error.response.headers?.["retry-after"]);
+      const delay = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? Math.min(retryAfterSeconds * 1000, 10000)
+        : 1500 * config.__rateLimitRetries;
+      return new Promise((resolve) => window.setTimeout(resolve, delay)).then(() => apiClient.request(config));
+    }
+
     return Promise.reject(error);
   },
 );

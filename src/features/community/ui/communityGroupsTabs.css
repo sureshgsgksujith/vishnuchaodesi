@@ -1,6 +1,6 @@
 .community-workspace .community-group-view-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   overflow: visible;
   padding: 0;
@@ -113,4 +113,13 @@
   .community-group-invites article { flex-wrap: wrap; }
   .community-group-invite-actions { width: 100%; }
   .community-group-invite-actions button { flex: 1; }
+}
+
+/* Five categories (Group Invites added): icons for tabs 4-5 and phone-friendly grid. */
+.community-workspace .community-group-view-tabs button:nth-child(4)::before { content: "✉"; }
+.community-workspace .community-group-view-tabs button:nth-child(5)::before { content: "⌖"; }
+@media (max-width: 560px) {
+  .community-workspace .community-group-view-tabs { grid-template-columns: 1fr; gap: 8px; }
+  .community-workspace .community-group-view-tabs button { min-height: 48px; padding: 8px 46px 8px 56px; }
+  .community-workspace .community-group-view-tabs button::before { left: 10px; width: 32px; height: 32px; font-size: 17px; }
 }

@@ -1275,7 +1275,7 @@ function AdminPanel({
     return (
       <>
         <Heading
-          icon="manage_accounts"
+          icon="supervisor_account"
           title="Manage members"
           count={`${members.length} active`}
         />

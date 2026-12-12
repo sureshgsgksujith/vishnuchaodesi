@@ -189,8 +189,14 @@ function CommunitySection({ section }: { section: string }) {
           ...x.items.filter((group) => !mine.some((own) => own.id === group.id)),
         ];
         setGroups(feedGroups);
+        // One request per group: keep it to the user's own groups plus a few
+        // nearby ones so a large directory doesn't trip the API rate limit.
+        const sources = [
+          ...feedGroups.filter((group) => group.currentUserRole),
+          ...feedGroups.filter((group) => !group.currentUserRole && group.visibility === "PUBLIC").slice(0, 10),
+        ].slice(0, 30);
         const results = await Promise.allSettled(
-          feedGroups.map((group) => communityApi.posts(group.id)),
+          sources.map((group) => communityApi.posts(group.id)),
         );
         setPosts(
           results
@@ -248,9 +254,7 @@ function CommunitySection({ section }: { section: string }) {
         setItems(loaded.length ? loaded : portalDemoNotifications);
       }
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Unable to load Community data.",
-      );
+      setError(apiErrorMessage(e, "Unable to load Community data."));
     } finally {
       setBusy(false);
     }
@@ -289,15 +293,24 @@ function CommunitySection({ section }: { section: string }) {
     setReplyTo(undefined);
     setEditingMessage(undefined);
   }, [section]);
+  // Open a ?conversation= deep link exactly once. Opening a chat updates the
+  // conversation list, which must not re-trigger this effect (that looped forever).
+  const handledConversationRef = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (section !== "messages" || busy || !requestedConversation) return;
+    if (handledConversationRef.current === requestedConversation) return;
+    handledConversationRef.current = requestedConversation;
     if (conversations.some((conversation) => conversation.id === requestedConversation))
       void openConversation(requestedConversation);
     setSearchParams((params) => {
-      params.delete("conversation");
-      return params;
+      const next = new URLSearchParams(params);
+      next.delete("conversation");
+      return next;
     }, { replace: true });
   }, [section, busy, requestedConversation, conversations, openConversation, setSearchParams]);
+  useEffect(() => {
+    if (!requestedConversation) handledConversationRef.current = undefined;
+  }, [requestedConversation]);
   useEffect(() => {
     if (section !== "messages" && section !== "friends") return;
     // New chats, requests and unread counts for conversations that are not open.

@@ -27,6 +27,7 @@ export function apiErrorMessage(error: unknown, fallback: string) {
         : undefined;
       if (typeof firstValidation === "string") return firstValidation;
     }
+    if (error.response?.status === 429) return "Too many requests right now. Please wait a few seconds and try again.";
     if (error.response?.status === 403) return "You do not have permission to do this.";
     if (error.response?.status === 404) return "This item is no longer available.";
     if (!error.response) return "Network problem. Check your connection and try again.";

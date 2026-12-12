@@ -83,3 +83,17 @@ test("customers can block, unblock and report another customer", async () => {
   assert.match(page, /communityApi\.unblockUser\(profile\.id\)/);
   assert.match(page, /targetType: "USER"/);
 });
+
+test("a ?conversation= deep link opens the chat once instead of looping", async () => {
+  const portal = await read("features/community/ui/CommunityPortalPage.tsx");
+  assert.match(portal, /handledConversationRef\.current === requestedConversation\) return;/);
+  assert.match(portal, /handledConversationRef\.current = requestedConversation;/);
+});
+
+test("rate-limited reads are retried and explained to the customer", async () => {
+  const client = await read("shared/api/client.ts");
+  assert.match(client, /429/);
+  assert.match(client, /Retry-After|retry-after/);
+  const errors = await read("shared/api/apiError.ts");
+  assert.match(errors, /status === 429/);
+});
