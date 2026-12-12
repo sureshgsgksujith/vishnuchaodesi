@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createServicesPayment, verifyServicesRazorpayPayment, type ServicesPayment } from "../api/servicesMarketplaceApi";
+import { apiErrorMessage } from "../../../shared/api/apiError";
 
 type RazorpaySuccess = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
 type RazorpayOptions = {
@@ -47,6 +48,8 @@ export default function ServicesPaymentPanel({ bookingId, amount, currency, auto
 
   async function pay() {
     setBusy(true); setMessage("");
+    // Once the Razorpay window is open, its own callbacks clear the busy state.
+    let checkoutOpened = false;
     try {
       const initiated = await createServicesPayment(bookingId, crypto.randomUUID());
       setPayment(initiated);
@@ -73,10 +76,11 @@ export default function ServicesPaymentPanel({ bookingId, amount, currency, auto
       });
       checkout.on("payment.failed", (response) => { setBusy(false); setMessage(response.error?.description || "Payment failed. You can retry safely."); });
       checkout.open();
+      checkoutOpened = true;
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Payment failed. You can retry safely.");
+      setMessage(apiErrorMessage(error, "Payment could not be started. You can retry safely."));
     } finally {
-      if (!window.Razorpay) setBusy(false);
+      if (!checkoutOpened) setBusy(false);
     }
   }
 

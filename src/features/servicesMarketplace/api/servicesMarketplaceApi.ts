@@ -305,8 +305,8 @@ export async function getCustomerServiceReview(bookingId: string) {
 export async function requestWarrantyRevisit(bookingId: string, issueDescription: string, strategy = "SAME_PROVIDER") {
   return (await apiClient.post(`/services/v1/bookings/${bookingId}/warranty/revisit`, { issueDescription, strategy })).data;
 }
-export type SupportTicket = { publicId: string; category: string; reasonCode: string; priority: string; status: string; slaDueAtUtc?: string };
-export async function createServicesSupportTicket(payload: { category: string; reasonCode: string; message: string; priority?: string }) {
+export type SupportTicket = { publicId: string; category: string; reasonCode: string; priority: string; status: string; slaDueAtUtc?: string; createdAtUtc?: string; bookingPublicId?: string | null };
+export async function createServicesSupportTicket(payload: { category: string; reasonCode: string; message: string; priority?: string; bookingPublicId?: string }) {
   return (await apiClient.post<SupportTicket>("/services/v1/support/tickets", { bookingId: null, ...payload })).data;
 }
 export async function getServicesSupportTickets() {

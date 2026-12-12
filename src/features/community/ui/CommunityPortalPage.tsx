@@ -5,7 +5,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import UserHomeHeader from "../../home/ui/UserHomeHeader";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
@@ -13,7 +13,9 @@ import {
   communityApi,
   discoverCommunityWithFallback,
   enterCommunity,
+  loadMyAndDiscoverableGroups,
   type CommunityConversation,
+  type CommunityGroupInvitation,
   type CommunityComment,
   type CommunityUserSearchResult,
   type CommunityEvent,
@@ -27,6 +29,7 @@ import "./profilePrivacy.css";
 import "./communityFriends.css";
 import { getCustomerToken } from "../../auth/utils/customerSession";
 import { env } from "../../../app/config/env";
+import { apiErrorMessage } from "../../../shared/api/apiError";
 import {
   useHomeSelectedLocation,
   type HomeSelectedLocation,
@@ -171,16 +174,23 @@ function CommunitySection({ section }: { section: string }) {
               .items,
           );
       } else if (section === "groups") {
-        const x = await communityApi.groups({ pageSize: 100 });
-        setGroups(x.items);
+        setGroups(await loadMyAndDiscoverableGroups());
       } else if (section === "feed") {
         const me = await enterCommunity();
         setCurrentUserId(me.id);
         let x = await communityApi.groups({ pageSize: 100, ...locationParams });
         if (!x.items.length) x = await communityApi.groups({ pageSize: 100 });
-        setGroups(x.items);
+        const mine = await communityApi
+          .groups({ pageSize: 100, membership: "MINE" })
+          .then((page) => page.items.filter((group) => group.currentUserRole))
+          .catch(() => [] as CommunityGroup[]);
+        const feedGroups = [
+          ...mine,
+          ...x.items.filter((group) => !mine.some((own) => own.id === group.id)),
+        ];
+        setGroups(feedGroups);
         const results = await Promise.allSettled(
-          x.items.map((group) => communityApi.posts(group.id)),
+          feedGroups.map((group) => communityApi.posts(group.id)),
         );
         setPosts(
           results
@@ -202,11 +212,11 @@ function CommunitySection({ section }: { section: string }) {
         setConversations(conversationPage.items);
         if (section === "friends") return;
         try {
-          const groupPage = await communityApi.groups({ pageSize: 100 }),
+          const myGroups = await loadMyAndDiscoverableGroups(),
             me = await enterCommunity();
           setCurrentUserId(me.id);
           const memberResults = await Promise.allSettled(
-            groupPage.items
+            myGroups
               .filter((group) => group.currentUserRole)
               .map((group) => communityApi.groupMembers(group.id)),
           );
@@ -253,6 +263,25 @@ function CommunitySection({ section }: { section: string }) {
   useEffect(() => {
     void reload();
   }, [reload]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedConversation = Number(searchParams.get("conversation")) || undefined;
+  const openConversation = useCallback(async (id: number) => {
+    setSelected(id);
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === id ? { ...conversation, unreadCount: 0 } : conversation,
+      ),
+    );
+    setReplyTo(undefined);
+    setEditingMessage(undefined);
+    try {
+      const messagePage = await communityApi.messages(id);
+      setMessages(messagePage.items);
+      void communityApi.markConversationRead(id).catch(() => undefined);
+    } catch {
+      setMessages([]);
+    }
+  }, []);
   useEffect(() => {
     if (section !== "messages") return;
     setSelected(undefined);
@@ -260,6 +289,33 @@ function CommunitySection({ section }: { section: string }) {
     setReplyTo(undefined);
     setEditingMessage(undefined);
   }, [section]);
+  useEffect(() => {
+    if (section !== "messages" || busy || !requestedConversation) return;
+    if (conversations.some((conversation) => conversation.id === requestedConversation))
+      void openConversation(requestedConversation);
+    setSearchParams((params) => {
+      params.delete("conversation");
+      return params;
+    }, { replace: true });
+  }, [section, busy, requestedConversation, conversations, openConversation, setSearchParams]);
+  useEffect(() => {
+    if (section !== "messages" && section !== "friends") return;
+    // New chats, requests and unread counts for conversations that are not open.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      void communityApi
+        .conversations()
+        .then((page) =>
+          setConversations(
+            page.items.map((conversation) =>
+              conversation.id === selected ? { ...conversation, unreadCount: 0 } : conversation,
+            ),
+          ),
+        )
+        .catch(() => undefined);
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [section, selected]);
   useEffect(() => {
     if (section === "messages")
       void communityApi
@@ -434,29 +490,7 @@ function CommunitySection({ section }: { section: string }) {
                 className={`community-thread ${selected === c.id ? "active" : ""}`}
                 key={c.id}
               >
-                <button
-                  onClick={async () => {
-                    setSelected(c.id);
-                    setConversations((current) =>
-                      current.map((conversation) =>
-                        conversation.id === c.id
-                          ? { ...conversation, unreadCount: 0 }
-                          : conversation,
-                      ),
-                    );
-                    setReplyTo(undefined);
-                    setEditingMessage(undefined);
-                    try {
-                      const messagePage = await communityApi.messages(c.id);
-                      setMessages(messagePage.items);
-                      void communityApi
-                        .markConversationRead(c.id)
-                        .catch(() => undefined);
-                    } catch {
-                      setMessages([]);
-                    }
-                  }}
-                >
+                <button onClick={() => void openConversation(c.id)}>
                   <strong>{c.title || "Community member"}</strong>
                   <small>
                     {c.status === "REQUESTED"
@@ -470,8 +504,13 @@ function CommunitySection({ section }: { section: string }) {
                   <button
                     className="community-accept-chat"
                     onClick={async () => {
-                      await communityApi.acceptConversation(c.id);
-                      await reload();
+                      try {
+                        await communityApi.acceptConversation(c.id);
+                        await reload();
+                        void openConversation(c.id);
+                      } catch (acceptError) {
+                        setError(apiErrorMessage(acceptError, "This message request could not be accepted."));
+                      }
                     }}
                   >
                     Accept
@@ -740,6 +779,7 @@ function ConversationHeader({
   onNotice: (message: string) => void;
   onBack: () => void;
 }) {
+  const navigate = useNavigate();
   const [showMembers, setShowMembers] = useState(false);
   const [members, setMembers] = useState<CommunityGroupMember[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
@@ -776,10 +816,13 @@ function ConversationHeader({
         <button
           type="button"
           className="conversation-identity"
-          onClick={() => isGroup && void openMembers()}
+          onClick={() => {
+            if (isGroup) void openMembers();
+            else if (conversation?.otherUserId) navigate(`/community/friends/${conversation.otherUserId}`);
+          }}
         >
           <strong>{conversation?.title || "Community member"}</strong>
-          <small>{isGroup ? "Group chat · view members" : "Direct message"}</small>
+          <small>{isGroup ? "Group chat · view members" : conversation?.otherUserId ? "Direct message · view profile" : "Direct message"}</small>
         </button>
         <div className="conversation-tools">
           <CommunityCallControls
@@ -805,7 +848,7 @@ function ConversationHeader({
           {loadingMembers ? <p>Loading members…</p> : (
             <div className="conversation-member-list">
               {members.map((member) => (
-                <div key={member.id}>
+                <div key={member.userId}>
                   <span className="material-icons">account_circle</span>
                   <span><strong>{member.displayName}</strong><small>{member.role.toLowerCase()}</small></span>
                 </div>
@@ -864,11 +907,47 @@ function GroupsView({
   location: HomeSelectedLocation;
   locationLabel: string;
 }) {
+  const [viewParams] = useSearchParams();
   const [showCreate, setShowCreate] = useState(false),
     [page, setPage] = useState(1),
     [groupView, setGroupView] = useState<
-      "created" | "joined" | "pending" | "discover"
-    >("created");
+      "created" | "joined" | "pending" | "invites" | "discover"
+    >(viewParams.get("view") === "invites" ? "invites" : "created");
+  const [invitations, setInvitations] = useState<CommunityGroupInvitation[]>([]),
+    [invitationBusy, setInvitationBusy] = useState<number>(),
+    [invitationNotice, setInvitationNotice] = useState("");
+  const loadInvitations = useCallback(async () => {
+    try {
+      setInvitations((await communityApi.myGroupInvitations()).items);
+    } catch {
+      setInvitations([]);
+    }
+  }, []);
+  useEffect(() => {
+    void loadInvitations();
+  }, [loadInvitations]);
+  async function respondToInvitation(
+    invitation: CommunityGroupInvitation,
+    decision: "accept" | "decline",
+  ) {
+    setInvitationBusy(invitation.id);
+    setInvitationNotice("");
+    try {
+      await communityApi.respondGroupInvitation(invitation.id, decision);
+      setInvitations((current) => current.filter((item) => item.id !== invitation.id));
+      setInvitationNotice(
+        decision === "accept"
+          ? `You joined ${invitation.groupName}.`
+          : `Invitation to ${invitation.groupName} declined.`,
+      );
+      if (decision === "accept") await reload();
+    } catch (respondError) {
+      setInvitationNotice(apiErrorMessage(respondError, "This invitation could not be updated."));
+      await loadInvitations();
+    } finally {
+      setInvitationBusy(undefined);
+    }
+  }
   const views = [
     {
       key: "created" as const,
@@ -881,6 +960,7 @@ function GroupsView({
       label: "Awaiting Approval",
       icon: "hourglass_top",
     },
+    { key: "invites" as const, label: "Group Invites", icon: "mail" },
     { key: "discover" as const, label: "Find Groups", icon: "travel_explore" },
   ];
   const filtered = groups.filter((group) =>
@@ -891,8 +971,10 @@ function GroupsView({
         : groupView === "pending"
           ? !group.currentUserRole &&
             group.currentUserRequestStatus === "PENDING"
-          : !group.currentUserRole &&
-            group.currentUserRequestStatus !== "PENDING",
+          : groupView === "invites"
+            ? false
+            : !group.currentUserRole &&
+              group.currentUserRequestStatus !== "PENDING",
   );
   const pageSize = 6,
     totalPages = Math.max(1, Math.ceil(filtered.length / pageSize)),
@@ -932,7 +1014,7 @@ function GroupsView({
             <span className="material-icons">{view.icon}</span>
             {view.label}
             <b>
-              {
+              {view.key === "invites" ? invitations.length : 
                 groups.filter((group) =>
                   view.key === "created"
                     ? group.currentUserRole === "OWNER"
@@ -959,10 +1041,53 @@ function GroupsView({
               ? "Groups where your membership is approved."
               : groupView === "pending"
                 ? "Private groups waiting for an owner decision."
-                : "Public and private groups from all locations. Private groups require owner approval."}
+                : groupView === "invites"
+                  ? "Groups whose admins invited you. Accept to join straight away."
+                  : "Public and private groups from all locations. Private groups require owner approval."}
         </p>
       </div>
-      <GroupCards groups={visible} reload={reload} />
+      {invitationNotice ? (
+        <p className="community-invite-notice" role="status">{invitationNotice}</p>
+      ) : null}
+      {groupView === "invites" ? (
+        invitations.length ? (
+          <div className="community-group-invites">
+            {invitations.map((invitation) => (
+              <article key={invitation.id}>
+                <span className="material-icons" aria-hidden="true">mail</span>
+                <div>
+                  <strong>{invitation.groupName}</strong>
+                  {invitation.message ? <p>{invitation.message}</p> : null}
+                  <small>
+                    Expires {new Date(invitation.expiresAtUtc).toLocaleDateString()}
+                  </small>
+                </div>
+                <div className="community-group-invite-actions">
+                  <button
+                    type="button"
+                    disabled={invitationBusy === invitation.id}
+                    onClick={() => void respondToInvitation(invitation, "accept")}
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={invitationBusy === invitation.id}
+                    onClick={() => void respondToInvitation(invitation, "decline")}
+                  >
+                    Decline
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="community-state">You have no pending group invitations.</div>
+        )
+      ) : (
+        <GroupCards groups={visible} reload={reload} />
+      )}
       {totalPages > 1 && (
         <nav className="community-pagination" aria-label="Group pages">
           <button
@@ -1301,7 +1426,7 @@ function FeedView({
     </div>
   );
 }
-function PostCards({
+export function PostCards({
   posts,
   groups,
   currentUserId,
@@ -1906,7 +2031,7 @@ function CreateGroup({
     </Form>
   );
 }
-function CreatePost({
+export function CreatePost({
   groups,
   done,
 }: {
@@ -2115,14 +2240,18 @@ function FriendsView({
               <button
                 type="button"
                 onClick={async () => {
-                  await communityApi.acceptConversation(item.id);
+                  try {
+                    await communityApi.acceptConversation(item.id);
+                  } catch {
+                    // The list reload below shows the real state.
+                  }
                   await reload();
                 }}
               >
                 Accept
               </button>
             ) : item.status === "ACTIVE" ? (
-              <Link to="/community/messages">Message</Link>
+              <Link to={`/community/messages?conversation=${item.id}`}>Message</Link>
             ) : (
               <span className="friends-waiting">Pending</span>
             )}

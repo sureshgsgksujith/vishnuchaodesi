@@ -879,3 +879,10 @@
     flex-wrap: wrap;
   }
 }
+
+/* Group feed composer, read-only hint and non-text chat messages */
+.group-feed-composer { margin-bottom: 16px; }
+.group-feed-join-hint { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #f4f7fb; color: #435167; }
+.group-message-attachment { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.group-message-attachment .material-icons { font-size: 18px; }
+.group-message-attachment a { font-weight: 700; }

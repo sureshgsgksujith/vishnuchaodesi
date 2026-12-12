@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -6,12 +7,14 @@ import {
   type FormEvent,
   type SetStateAction,
 } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
 import UserHomeHeader from "../../home/ui/UserHomeHeader";
 import { getCustomerToken } from "../../auth/utils/customerSession";
 import { env } from "../../../app/config/env";
+import { apiErrorMessage } from "../../../shared/api/apiError";
+import { CreatePost, PostCards } from "./CommunityPortalPage";
 import {
   communityApi,
   enterCommunity,
@@ -54,14 +57,20 @@ const secondaryActions = [
   "Invite",
   "Share",
   "Message Admin",
-  "Mute",
   "Report",
 ] as const;
+const isGroupChat = (conversation: CommunityConversation, groupId: number) =>
+  conversation.groupId === groupId &&
+  (conversation.conversationType === "GROUP" ||
+    conversation.conversationType === "ANNOUNCEMENT");
 type MembershipState = "none" | "pending" | "active";
 
 export default function GroupDetailPage() {
   const { slug = "community-group" } = useParams();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [membershipBusy, setMembershipBusy] = useState(false);
+  const [showReport, setShowReport] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
   const [inviteSearch, setInviteSearch] = useState("");
@@ -71,6 +80,7 @@ export default function GroupDetailPage() {
   const [group, setGroup] = useState<CommunityGroup>();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [events, setEvents] = useState<CommunityEvent[]>([]);
+  const [eventsAreNearby, setEventsAreNearby] = useState(false);
   const [members, setMembers] = useState<CommunityGroupMember[]>([]);
   const [conversations, setConversations] = useState<CommunityConversation[]>(
     [],
@@ -105,23 +115,53 @@ export default function GroupDetailPage() {
     setShowActions(false);
   }
 
+  async function messageAdmin() {
+    if (!group) return;
+    setShowActions(false);
+    try {
+      const result = (await communityApi.startDirect(group.ownerUserId)) as {
+        id?: number;
+        requiresApproval?: boolean;
+      };
+      navigate(result.id ? `/community/messages?conversation=${result.id}` : "/community/messages");
+    } catch (messageError) {
+      setActionNotice(apiErrorMessage(messageError, "The group admin could not be messaged right now."));
+    }
+  }
+
   function runGroupAction(action: (typeof secondaryActions)[number]) {
     if (action === "Share") return void shareGroup();
     if (action === "Invite" && canManage) { setShowInvite(true); setShowActions(false); }
+    if (action === "Message Admin") return void messageAdmin();
+    if (action === "Report") { setShowReport(true); setShowActions(false); }
   }
 
-  useEffect(() => {
-    void enterCommunity().then((identity) => setCurrentUserId(identity.id));
-    communityApi
+  const loadGroup = useCallback(() => {
+    void enterCommunity().then((identity) => setCurrentUserId(identity.id)).catch(() => undefined);
+    return communityApi
       .groupBySlug(slug)
       .then(async (value) => {
+        setError("");
         setGroup(value);
-        setMembership(value.currentUserRole ? "active" : "none");
+        setMembership(
+          value.currentUserRole
+            ? "active"
+            : value.currentUserRequestStatus === "PENDING"
+              ? "pending"
+              : "none",
+        );
         const [postResult, memberResult, eventResult, conversationResult] =
           await Promise.allSettled([
             communityApi.posts(value.id),
             communityApi.groupMembers(value.id),
-            communityApi.events({ pageSize: 20 }),
+            communityApi
+              .events({ pageSize: 20, groupId: value.id })
+              .then(async (own) => {
+                setEventsAreNearby(!own.items.length);
+                return own.items.length || !value.city
+                  ? own
+                  : communityApi.events({ pageSize: 20, city: value.city });
+              }),
             communityApi.conversations(),
           ]);
         const postPage =
@@ -142,16 +182,17 @@ export default function GroupDetailPage() {
         setMembers(memberPage.items);
         setEvents(eventPage.items);
         setConversations(conversationPage.items);
-        const chat = conversationPage.items.find(
-          (conversation) =>
-            conversation.groupId === value.id &&
-            conversation.conversationType === "GROUP",
+        const chat = conversationPage.items.find((conversation) =>
+          isGroupChat(conversation, value.id),
         );
         setGroupConversation(chat);
-        if (chat) setMessages((await communityApi.messages(chat.id)).items);
+        setMessages(chat ? (await communityApi.messages(chat.id).catch(() => ({ items: [] }))).items : []);
       })
       .catch(() => setError("This group is unavailable or private."));
   }, [slug]);
+  useEffect(() => {
+    void loadGroup();
+  }, [loadGroup]);
 
   const visibleTabs = canManage ? [...memberTabs, ...adminTabs] : memberTabs;
   const requestedTab = params.get("tab") || "Home";
@@ -165,21 +206,40 @@ export default function GroupDetailPage() {
   const primaryAction =
     group?.currentUserRole === "OWNER"
       ? "Group owner"
-      : membership === "active"
-        ? "Leave group"
-        : membership === "pending"
-          ? "Request pending"
-          : "Request to join";
+      : membershipBusy
+        ? "Please wait…"
+        : membership === "active"
+          ? "Leave group"
+          : membership === "pending"
+            ? "Request pending"
+            : group?.visibility === "PUBLIC"
+              ? "Join group"
+              : "Request to join";
   async function changeMembership() {
-    if (!group || membership === "pending") return;
-    if (membership === "active") {
-      await communityApi.leaveGroup(group.id);
-      setMembership("none");
-    } else {
-      const result = (await communityApi.joinGroup(group.id)) as {
-        status?: string;
-      };
-      setMembership(result.status === "PENDING" ? "pending" : "active");
+    if (!group || membership === "pending" || membershipBusy) return;
+    if (membership === "active" && !window.confirm(`Leave ${group.name}? You will also leave its group chat.`)) return;
+    setMembershipBusy(true);
+    setActionNotice("");
+    try {
+      if (membership === "active") {
+        await communityApi.leaveGroup(group.id);
+        setActionNotice(`You left ${group.name}.`);
+      } else {
+        const result = (await communityApi.joinGroup(group.id)) as {
+          status?: string;
+        };
+        setActionNotice(
+          result.status === "PENDING"
+            ? "Your request was sent. The group admins will review it."
+            : `Welcome to ${group.name}!`,
+        );
+      }
+      // Role, members, feed and chat access all change with membership.
+      await loadGroup();
+    } catch (membershipError) {
+      setActionNotice(apiErrorMessage(membershipError, "Your membership could not be updated. Please try again."));
+    } finally {
+      setMembershipBusy(false);
     }
   }
 
@@ -253,6 +313,7 @@ export default function GroupDetailPage() {
               className="group-primary-action"
               disabled={
                 !group ||
+                membershipBusy ||
                 membership === "pending" ||
                 group.currentUserRole === "OWNER"
               }
@@ -282,7 +343,11 @@ export default function GroupDetailPage() {
               {showActions ? (
                 <div className="group-action-menu">
                   {secondaryActions.map((action) => {
-                    const enabled = action === "Share" || (action === "Invite" && canManage);
+                    const enabled =
+                      action === "Share" ||
+                      action === "Report" ||
+                      (action === "Invite" && canManage) ||
+                      (action === "Message Admin" && Boolean(group) && group?.ownerUserId !== currentUserId);
                     return <button key={action} disabled={!enabled} onClick={() => runGroupAction(action)}>
                       <span className="material-icons">
                         {actionIcon(action)}
@@ -300,15 +365,25 @@ export default function GroupDetailPage() {
           <div className="group-edit-modal" role="dialog" aria-modal="true" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowInvite(false); }}>
             <div className="group-edit-card group-invite-card">
               <header><div><span className="material-icons">person_add</span><h2>Invite to {group.name}</h2></div><button type="button" onClick={() => setShowInvite(false)}>×</button></header>
-              <form onSubmit={async (event) => { event.preventDefault(); if (inviteSearch.trim().length < 2) return; setInviteResults(await communityApi.searchUsers(inviteSearch.trim())); }}>
+              <form onSubmit={async (event) => { event.preventDefault(); if (inviteSearch.trim().length < 2) return; try { const found = (await communityApi.searchUsers(inviteSearch.trim())).filter((user) => !user.isCurrentUser && !members.some((member) => member.userId === user.id)); setInviteResults(found); if (!found.length) setActionNotice("No customers found who are not already members."); } catch { setActionNotice("Customers could not be searched right now."); } }}>
                 <label>Find customer<input value={inviteSearch} onChange={(event) => setInviteSearch(event.target.value)} placeholder="Name, email, mobile or Community ID" /></label>
                 <button type="submit">Search</button>
                 <div className="group-invite-results">
-                  {inviteResults.map((user) => <button type="button" key={user.id} onClick={async () => { try { await communityApi.inviteGroupMember(group.id, user.id); setActionNotice(`Invitation sent to ${user.displayName}.`); setShowInvite(false); setInviteResults([]); setInviteSearch(""); } catch { setActionNotice(`${user.displayName} could not be invited.`); } }}><span><strong>{user.displayName}</strong><small>{user.email || user.phone || "ChaoDesi customer"}</small></span><b>Invite</b></button>)}
+                  {inviteResults.map((user) => <button type="button" key={user.id} onClick={async () => { try { await communityApi.inviteGroupMember(group.id, user.id); setActionNotice(`Invitation sent to ${user.displayName}. They can accept it from My Groups → Group Invites.`); setShowInvite(false); setInviteResults([]); setInviteSearch(""); } catch (inviteError) { setActionNotice(apiErrorMessage(inviteError, `${user.displayName} could not be invited.`)); } }}><span><strong>{user.displayName}</strong><small>{user.email || user.phone || "ChaoDesi customer"}</small></span><b>Invite</b></button>)}
                 </div>
               </form>
             </div>
           </div>
+        ) : null}
+        {showReport && group ? (
+          <ReportGroupDialog
+            group={group}
+            onClose={() => setShowReport(false)}
+            onDone={(text) => {
+              setShowReport(false);
+              setActionNotice(text);
+            }}
+          />
         ) : null}
         <nav className="group-tabs" aria-label="Group sections">
           {visibleTabs.map((tab) => (
@@ -336,6 +411,8 @@ export default function GroupDetailPage() {
               setMessages,
               setGroupConversation,
               params.get("action"),
+              loadGroup,
+              eventsAreNearby,
             )}
           </div>
           <aside>
@@ -377,6 +454,71 @@ export default function GroupDetailPage() {
   );
 }
 
+function ReportGroupDialog({
+  group,
+  onClose,
+  onDone,
+}: {
+  group: CommunityGroup;
+  onClose: () => void;
+  onDone: (notice: string) => void;
+}) {
+  const [reason, setReason] = useState("SPAM"),
+    [details, setDetails] = useState(""),
+    [sending, setSending] = useState(false),
+    [reportError, setReportError] = useState("");
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSending(true);
+    setReportError("");
+    try {
+      await communityApi.report({
+        targetType: "GROUP",
+        targetId: group.id,
+        reasonCode: reason,
+        description: details.trim() || undefined,
+      });
+      onDone("Thanks. Our moderation team will review this group.");
+    } catch (submitError) {
+      setReportError(apiErrorMessage(submitError, "This report could not be sent."));
+    } finally {
+      setSending(false);
+    }
+  }
+  return (
+    <div className="group-edit-modal" role="dialog" aria-modal="true" aria-labelledby="report-group-title" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <form className="group-edit-card" onSubmit={submit}>
+        <header>
+          <div>
+            <span className="material-icons">flag</span>
+            <h2 id="report-group-title">Report {group.name}</h2>
+          </div>
+          <button type="button" aria-label="Close report" onClick={onClose}>×</button>
+        </header>
+        <label>
+          Reason
+          <select value={reason} onChange={(event) => setReason(event.target.value)}>
+            <option value="SPAM">Spam or scam</option>
+            <option value="HARASSMENT">Harassment or hate</option>
+            <option value="INAPPROPRIATE">Inappropriate content</option>
+            <option value="MISLEADING">Fake or misleading</option>
+            <option value="OTHER">Something else</option>
+          </select>
+        </label>
+        <label>
+          Details (optional)
+          <textarea value={details} maxLength={4000} rows={4} onChange={(event) => setDetails(event.target.value)} placeholder="Tell us what is wrong" />
+        </label>
+        {reportError ? <p className="community-error">{reportError}</p> : null}
+        <footer>
+          <button type="button" className="secondary" onClick={onClose}>Cancel</button>
+          <button type="submit" disabled={sending}>{sending ? "Sending…" : "Send report"}</button>
+        </footer>
+      </form>
+    </div>
+  );
+}
+
 function actionIcon(action: (typeof secondaryActions)[number]) {
   return action === "Invite"
     ? "person_add"
@@ -384,9 +526,7 @@ function actionIcon(action: (typeof secondaryActions)[number]) {
       ? "share"
       : action === "Message Admin"
         ? "mail"
-        : action === "Mute"
-          ? "notifications_off"
-          : "flag";
+        : "flag";
 }
 function tabIcon(tab: string) {
   if (tab === "Feed") return "dynamic_feed";
@@ -419,7 +559,33 @@ function renderTab(
   setMessages: Dispatch<SetStateAction<CommunityMessage[]>>,
   setGroupConversation: (conversation: CommunityConversation) => void,
   initialAction: string | null,
+  reload: () => Promise<void>,
+  eventsAreNearby: boolean,
 ) {
+  const isMember = Boolean(group?.currentUserRole);
+  if (tab === "Feed" && group)
+    return (
+      <>
+        <Heading icon="dynamic_feed" title="Community feed" count={`${posts.length} posts`} />
+        {isMember ? (
+          <div className="community-feed-composer group-feed-composer">
+            <div className="feed-avatar">{group.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <strong>Share something with {group.name}</strong>
+              <p>Ask a question, recommend a place or celebrate a moment.</p>
+            </div>
+            <CreatePost groups={[group]} done={reload} />
+          </div>
+        ) : (
+          <p className="group-feed-join-hint">Join this group to post, comment and react.</p>
+        )}
+        {posts.length ? (
+          <PostCards posts={posts} groups={[group]} currentUserId={currentUserId} reload={reload} />
+        ) : (
+          <Empty icon="dynamic_feed" title="Welcome to the feed" message={isMember ? "Be the first to share an update." : "Join the group and be the first to share an update."} />
+        )}
+      </>
+    );
   if (tab === "Feed" || tab === "Home")
     return (
       <>
@@ -460,7 +626,8 @@ function renderTab(
   if (tab === "Events")
     return (
       <>
-        <Heading icon="event" title="Upcoming near this community" />
+        <Heading icon="event" title={eventsAreNearby ? "Upcoming near this community" : `${group?.name || "Group"} events`} count={`${events.length} upcoming`} />
+        {!events.length ? <Empty icon="event" title="No upcoming events" message="Events for this community will appear here." /> : null}
         {events.slice(0, 6).map((event) => (
           <article className="group-event" key={event.id}>
             <div className="group-date">
@@ -497,7 +664,7 @@ function renderTab(
         />
         <div className="group-member-grid">
           {members.map((member) => (
-            <article key={member.id}>
+            <article key={member.userId}>
               <Avatar name={member.displayName} />
               <div>
                 <h3>{member.displayName || "Community member"}</h3>
@@ -545,6 +712,7 @@ function renderTab(
         group={group}
         members={members}
         initialAction={initialAction}
+        reload={reload}
       />
     );
   return (
@@ -685,10 +853,13 @@ function GroupChat({
     };
   }, [conversation?.id, isMember, setMessages]);
   useEffect(() => {
-    void communityApi.messagingSettings().then((settings) => {
-      setEditMinutes(settings.messageEditMinutes);
-      setDeleteMinutes(settings.messageDeleteMinutes);
-    });
+    void communityApi
+      .messagingSettings()
+      .then((settings) => {
+        setEditMinutes(settings.messageEditMinutes);
+        setDeleteMinutes(settings.messageDeleteMinutes);
+      })
+      .catch(() => undefined);
   }, []);
   async function createChat() {
     if (!group) return;
@@ -744,8 +915,8 @@ function GroupChat({
       setBody("");
       setReplyTo(undefined);
       setEditing(undefined);
-    } catch {
-      setChatError("Unable to send this message.");
+    } catch (sendError) {
+      setChatError(apiErrorMessage(sendError, "Unable to send this message."));
     } finally {
       setSending(false);
     }
@@ -766,8 +937,8 @@ function GroupChat({
       } else {
         window.location.reload();
       }
-    } catch {
-      setChatError("Unable to join this group right now.");
+    } catch (joinError) {
+      setChatError(apiErrorMessage(joinError, "Unable to join this group right now."));
     } finally {
       setJoining(false);
     }
@@ -816,7 +987,18 @@ function GroupChat({
                         {quoted.body}
                       </blockquote>
                     ) : null}
-                    <p>{message.body}</p>
+                    {message.messageType === "TEXT" || !message.messageType ? (
+                      <p>{message.body}</p>
+                    ) : (
+                      <p className="group-message-attachment">
+                        <span className="material-icons" aria-hidden="true">
+                          {message.messageType === "IMAGE" ? "image" : message.messageType === "AUDIO" ? "mic" : message.messageType === "LOCATION" ? "place" : "attach_file"}
+                        </span>
+                        {message.body ||
+                          (message.messageType === "IMAGE" ? "Photo" : message.messageType === "AUDIO" ? "Voice message" : message.messageType === "LOCATION" ? "Shared location" : "Attachment")}
+                        <Link to={`/community/messages?conversation=${message.conversationId}`}>Open</Link>
+                      </p>
+                    )}
                     <footer className="group-message-footer">
                       <time>
                         {new Date(message.sentAtUtc).toLocaleString()}
@@ -904,7 +1086,12 @@ function GroupChat({
               : "Join group to chat"}
         </button>
       ) : null}
-      {isMember && conversation ? (
+      {isMember && conversation && conversation.canSendMessages === false ? (
+        <p className="group-chat-notice">
+          Only the group owner, admins and moderators can send messages in this chat. You can still read all updates.
+        </p>
+      ) : null}
+      {isMember && conversation && conversation.canSendMessages !== false ? (
         <>
           {replyTo || editing ? (
             <div className="group-composer-context">
@@ -1015,14 +1202,37 @@ function AdminPanel({
   group,
   members,
   initialAction,
+  reload,
 }: {
   tab: string;
   group: CommunityGroup;
   members: CommunityGroupMember[];
   initialAction: string | null;
+  reload: () => Promise<void>;
 }) {
   const [rows, setRows] = useState<Record<string, unknown>[]>([]),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [busyMember, setBusyMember] = useState<number>();
+  const isOwner = group.currentUserRole === "OWNER";
+  async function memberAction(
+    member: CommunityGroupMember,
+    action: () => Promise<unknown>,
+    success: string,
+    confirmText?: string,
+  ) {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusyMember(member.userId);
+    setNotice("");
+    try {
+      await action();
+      setNotice(success);
+      await reload();
+    } catch (memberError) {
+      setNotice(apiErrorMessage(memberError, "This change could not be saved."));
+    } finally {
+      setBusyMember(undefined);
+    }
+  }
   const [visibility, setVisibility] = useState<"PUBLIC" | "PRIVATE">(
     group.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC",
   );
@@ -1043,10 +1253,18 @@ function AdminPanel({
     if (tab === "Requests")
       return communityApi
         .groupRequests(group.id)
-        .then((page) => setRows(page.items));
+        .then((page) => setRows(page.items))
+        .catch(() => setRows([]));
     if (tab === "Moderation")
-      return communityApi.reports().then((page) => setRows(page.items));
-    if (tab === "Analytics") return communityApi.analytics().then(setRows);
+      return communityApi
+        .reports()
+        .then((page) => setRows(page.items))
+        .catch(() => setRows([]));
+    if (tab === "Analytics")
+      return communityApi
+        .analytics()
+        .then(setRows)
+        .catch(() => setRows([]));
     setRows([]);
     return Promise.resolve();
   };
@@ -1063,47 +1281,54 @@ function AdminPanel({
         />
         <div className="group-admin-list">
           {members.map((member) => (
-            <article key={member.id}>
+            <article key={member.userId}>
               <Avatar name={member.displayName} />
               <div>
                 <strong>{member.displayName}</strong>
                 <small>{titleCase(member.role)}</small>
               </div>
-              {member.role !== "OWNER" && (
+              {member.role !== "OWNER" && (isOwner || member.role !== "ADMIN") && (
                 <div>
                   <select
                     value={member.role}
-                    onChange={async (e) => {
-                      await communityApi.setMemberRole(
-                        group.id,
-                        member.userId,
-                        e.target.value,
+                    disabled={busyMember === member.userId}
+                    onChange={(e) => {
+                      const role = e.target.value;
+                      void memberAction(
+                        member,
+                        () => communityApi.setMemberRole(group.id, member.userId, role),
+                        `${member.displayName} is now ${titleCase(role)}.`,
                       );
-                      setNotice("Member role updated.");
                     }}
                   >
-                    <option>MEMBER</option>
-                    <option>MODERATOR</option>
-                    <option>ADMIN</option>
+                    <option value="MEMBER">Member</option>
+                    <option value="MODERATOR">Moderator</option>
+                    <option value="ADMIN">Admin</option>
                   </select>
                   <button
-                    onClick={async () => {
-                      await communityApi.removeMember(group.id, member.userId);
-                      setNotice("Member removed.");
-                    }}
+                    disabled={busyMember === member.userId}
+                    onClick={() =>
+                      void memberAction(
+                        member,
+                        () => communityApi.removeMember(group.id, member.userId),
+                        `${member.displayName} was removed from the group.`,
+                        `Remove ${member.displayName} from ${group.name}? They can join again later.`,
+                      )
+                    }
                   >
                     Remove
                   </button>
                   <button
                     className="danger"
-                    onClick={async () => {
-                      await communityApi.banMember(
-                        group.id,
-                        member.userId,
-                        "Group guidelines violation",
-                      );
-                      setNotice("Member banned.");
-                    }}
+                    disabled={busyMember === member.userId}
+                    onClick={() =>
+                      void memberAction(
+                        member,
+                        () => communityApi.banMember(group.id, member.userId, "Group guidelines violation"),
+                        `${member.displayName} was banned from the group.`,
+                        `Ban ${member.displayName}? They will be removed and cannot rejoin ${group.name}.`,
+                      )
+                    }
                   >
                     Ban
                   </button>
@@ -1135,12 +1360,14 @@ function AdminPanel({
                 <div>
                   <button
                     onClick={async () => {
-                      await communityApi.reviewGroupRequest(
-                        group.id,
-                        Number(row.id),
-                        "approve",
-                      );
-                      await load();
+                      try {
+                        await communityApi.reviewGroupRequest(group.id, Number(row.id), "approve");
+                        setNotice(`${String(row.displayName || "Member")} was approved.`);
+                        await Promise.all([load(), reload()]);
+                      } catch (reviewError) {
+                        setNotice(apiErrorMessage(reviewError, "This request could not be approved."));
+                        await load();
+                      }
                     }}
                   >
                     Approve
@@ -1148,12 +1375,14 @@ function AdminPanel({
                   <button
                     className="danger"
                     onClick={async () => {
-                      await communityApi.reviewGroupRequest(
-                        group.id,
-                        Number(row.id),
-                        "reject",
-                      );
-                      await load();
+                      try {
+                        await communityApi.reviewGroupRequest(group.id, Number(row.id), "reject");
+                        setNotice(`${String(row.displayName || "Member")}'s request was declined.`);
+                        await load();
+                      } catch (reviewError) {
+                        setNotice(apiErrorMessage(reviewError, "This request could not be declined."));
+                        await load();
+                      }
                     }}
                   >
                     Decline
@@ -1170,6 +1399,7 @@ function AdminPanel({
             />
           )}
         </div>
+        {notice && <p className="group-admin-notice">{notice}</p>}
       </>
     );
   if (tab === "Moderation")

@@ -5,10 +5,15 @@ import {
   createServicesSupportTicket,
   getCustomerServiceReview,
   getServiceBookingHistory,
+  getServicesSupportTickets,
   requestWarrantyRevisit,
   type BookingLifecycle,
   type CustomerServiceReview,
+  type SupportTicket,
 } from "../api/servicesMarketplaceApi";
+import { apiErrorMessage } from "../../../shared/api/apiError";
+
+const supportTopicLabels: Record<string, string> = { SCHEDULE: "Schedule or provider", PAYMENT: "Payment", SERVICE_QUALITY: "Service quality", OTHER: "Something else" };
 
 const customerJourney = [
   { statuses: ["QUOTE_CALCULATED"], label: "Price calculated", detail: "Your selected service and final price were calculated.", owner: "Completed automatically" },
@@ -30,6 +35,12 @@ export default function BookingAftercarePanel({ bookingId, status, onChanged }: 
   const [dialogError, setDialogError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [journeyExpanded, setJourneyExpanded] = useState(false);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  async function loadTickets() {
+    try { setTickets((await getServicesSupportTickets()).filter((ticket) => ticket.bookingPublicId === bookingId)); }
+    catch { /* Keep the last list; support history is informational. */ }
+  }
+  useEffect(() => { void loadTickets(); }, [bookingId]);
   async function load() {
     try {
       const result = await getServiceBookingHistory(bookingId);
@@ -65,9 +76,9 @@ export default function BookingAftercarePanel({ bookingId, status, onChanged }: 
       }
       if (dialog === "review") await createServiceReview(bookingId, Number(data.get("rating")), String(data.get("note") || ""));
       if (dialog === "warranty") await requestWarrantyRevisit(bookingId, String(data.get("note") || ""));
-      if (dialog === "support") await createServicesSupportTicket({ category: "BOOKING", reasonCode: String(data.get("reason") || "OTHER"), message: String(data.get("note") || ""), priority: "NORMAL" });
-      setDialog(null); setMessage(dialog === "review" ? "Thank you. Your rating was submitted and cannot be submitted again." : dialog === "cancel" ? "Your booking was cancelled successfully." : "Your request was submitted successfully."); await load(); onChanged();
-    } catch (error) { setDialogError(error instanceof Error ? error.message : "This request could not be completed. Please try again."); }
+      if (dialog === "support") await createServicesSupportTicket({ category: "BOOKING", reasonCode: String(data.get("reason") || "OTHER"), message: String(data.get("note") || ""), priority: "NORMAL", bookingPublicId: bookingId });
+      setDialog(null); setMessage(dialog === "review" ? "Thank you. Your rating was submitted and cannot be submitted again." : dialog === "cancel" ? "Your booking was cancelled successfully." : "Your request was submitted successfully."); await load(); if (dialog === "support") await loadTickets(); onChanged();
+    } catch (error) { setDialogError(apiErrorMessage(error, "This request could not be completed. Please try again.")); }
     finally { setSubmitting(false); }
   }
   const finished = status === "COMPLETED";
@@ -96,6 +107,7 @@ export default function BookingAftercarePanel({ bookingId, status, onChanged }: 
       return <div className={`services-timeline-step is-${state}`} key={step.label}><i /><span><b>{state === "completed" ? "Completed" : state === "current" ? "Current step" : "Upcoming"}</b><strong>{label}</strong><p>{detail}</p><em>{step.owner}</em>{event ? <small>{new Date(event.transitionedAtUtc).toLocaleString()}</small> : null}</span></div>;
     })}{["CANCELLED", "FAILED", "MANUAL_REVIEW"].includes(currentStatus) ? <div className="services-timeline-exception"><strong>{currentStatus.replace(/_/g, " ")}</strong><p>Please use Get support if you need assistance with this booking.</p></div> : null}</div> : null}</div> : null}
     {message ? <p className="services-aftercare-message" role="status">{message}</p> : null}
+    {tickets.length ? <div className="services-support-history"><h4>Your support requests</h4><ul>{tickets.map((ticket) => <li key={ticket.publicId}><span className="material-icons" aria-hidden="true">support_agent</span><span><strong>{supportTopicLabels[ticket.reasonCode] || ticket.reasonCode.replace(/_/g, " ")}</strong><small>{ticket.createdAtUtc ? `Raised ${new Date(ticket.createdAtUtc).toLocaleString()}` : "Raised for this booking"}{ticket.status !== "RESOLVED" && ticket.slaDueAtUtc ? ` · Reply expected by ${new Date(ticket.slaDueAtUtc).toLocaleString()}` : ""}</small></span><b className={`is-${ticket.status.toLowerCase()}`}>{ticket.status.replace(/_/g, " ")}</b></li>)}</ul></div> : null}
     {dialog ? <div className="services-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDialog(null); }}><form className="services-action-modal" onSubmit={(event) => { event.preventDefault(); void submit(event.currentTarget); }}>
       <button className="services-modal-close" type="button" aria-label="Close" onClick={() => setDialog(null)}><span className="services-close-glyph" aria-hidden="true" /></button>
       <span className="material-icons">{dialog === "review" ? "star" : dialog === "warranty" ? "verified_user" : dialog === "support" ? "support_agent" : "event_busy"}</span>

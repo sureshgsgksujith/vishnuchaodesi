@@ -52,12 +52,23 @@ export type CommunityGroup = {
   currentUserRequestStatus?: string;
 };
 export type CommunityGroupMember = {
-  id: number;
+  /** The API sends this as membershipId; key lists by userId instead. */
+  membershipId?: number;
+  id?: number;
   userId: number;
   displayName: string;
   role: string;
   membershipStatus: string;
   joinedAtUtc: string;
+};
+export type CommunityGroupInvitation = {
+  id: number;
+  groupId: number;
+  groupName: string;
+  slug: string;
+  message?: string;
+  expiresAtUtc: string;
+  createdAtUtc: string;
 };
 export type CommunityPost = {
   id: number;
@@ -118,6 +129,7 @@ export type CommunityFriendProfile = {
   conversationId?: number;
   canAccept: boolean;
   mutualGroups: { id: number; name: string; slug: string }[];
+  isBlockedByMe?: boolean;
 };
 export type CommunityMessage = {
   id: number;
@@ -262,6 +274,22 @@ export const communityApi = {
         mutation(),
       )
     ).data,
+  myGroupInvitations: async () =>
+    (
+      await apiClient.get<Page<CommunityGroupInvitation>>(
+        "/community/groups/invitations/mine",
+        { params: { pageSize: 100 } },
+      )
+    ).data,
+  respondGroupInvitation: async (
+    invitationId: number,
+    decision: "accept" | "decline",
+  ) =>
+    apiClient.post(
+      `/community/groups/invitations/${invitationId}/${decision}`,
+      {},
+      mutation(),
+    ),
   groupRequests: async (id: number) =>
     (
       await apiClient.get<Page<Record<string, unknown>>>(
@@ -476,6 +504,10 @@ export const communityApi = {
         "/community/me/messaging-privacy",
       )
     ).data,
+  blockUser: async (userId: number, reason?: string) =>
+    apiClient.put(`/community/users/${userId}/block`, { reason }),
+  unblockUser: async (userId: number) =>
+    apiClient.delete(`/community/users/${userId}/block`),
   acceptConversation: async (id: number) =>
     apiClient.post(`/community/conversations/${id}/accept`, {}),
   events: async (params?: Record<string, unknown>) =>
@@ -734,6 +766,25 @@ export const communityApi = {
       }>("/community/discover", { params: location })
     ).data,
 };
+
+/**
+ * The user's own groups (owned, joined, pending) plus groups they can find.
+ * The general list is capped at 100 rows, so own groups are fetched
+ * separately to make sure they are never cut off.
+ */
+export async function loadMyAndDiscoverableGroups() {
+  const [mine, all] = await Promise.allSettled([
+    communityApi.groups({ pageSize: 100, membership: "MINE" }),
+    communityApi.groups({ pageSize: 100 }),
+  ]);
+  if (mine.status === "rejected" && all.status === "rejected") throw all.reason;
+  const merged = new Map<number, CommunityGroup>();
+  for (const result of [mine, all])
+    if (result.status === "fulfilled")
+      for (const group of result.value.items)
+        if (!merged.has(group.id)) merged.set(group.id, group);
+  return [...merged.values()];
+}
 
 export async function discoverCommunityWithFallback(location?: {
   city?: string;

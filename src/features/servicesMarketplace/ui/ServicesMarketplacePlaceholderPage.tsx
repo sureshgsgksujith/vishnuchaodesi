@@ -41,6 +41,7 @@ import "./customerBookingCompact.css";
 import ProviderWorkspace from "./ProviderWorkspace";
 import { CustomerAdditionalWork } from "./AdditionalWorkPanel";
 import ServicesPaymentPanel from "./ServicesPaymentPanel";
+import { apiErrorMessage } from "../../../shared/api/apiError";
 import { CustomerCompletion } from "./CompletionPanel";
 import BookingAftercarePanel from "./BookingAftercarePanel";
 import BookingStartOtpPanel from "./BookingStartOtpPanel";
@@ -954,9 +955,18 @@ export function MyBookings() {
   }, []);
   const visibleItems = items.filter((booking) => bookingMatchesFilter(booking, filter));
   async function viewProof(bookingId: string, proofId: string) {
-    const access = await getCustomerJobProofAccess(bookingId, proofId);
-    const blob = await downloadJobProof(access.token);
-    const url = URL.createObjectURL(blob); window.open(url, "_blank", "noopener,noreferrer"); window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    // Open the tab while the click is still a user gesture, or popup blockers stop it.
+    const tab = window.open("", "_blank");
+    try {
+      const access = await getCustomerJobProofAccess(bookingId, proofId);
+      const blob = await downloadJobProof(access.token);
+      const url = URL.createObjectURL(blob);
+      if (tab) { tab.opener = null; tab.location.href = url; } else window.location.assign(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (proofError) {
+      tab?.close();
+      setDetailError(apiErrorMessage(proofError, "This photo or document could not be opened. Please try again."));
+    }
   }
   async function openBooking(bookingId: string) {
     try {
@@ -1091,7 +1101,7 @@ export function MyBookings() {
           ) : null}
           {proofs.length ? <div><h4>Approved job proof</h4>{proofs.map((proof) => <p key={proof.publicId}>{proof.proofType.replace(/_/g, " ")} · {proof.fileName} <button onClick={() => void viewProof(selected.summary.id, proof.publicId)}>View</button></p>)}</div> : null}
           <CustomerAdditionalWork bookingId={selected.summary.id} />
-          {selected.summary.status === "PENDING_PAYMENT" ? <ServicesPaymentPanel bookingId={selected.summary.id} amount={selected.summary.totalAmount} currency={selected.summary.currencyCode} /> : null}
+          {selected.summary.status === "PENDING_PAYMENT" ? <ServicesPaymentPanel bookingId={selected.summary.id} amount={selected.summary.totalAmount} currency={selected.summary.currencyCode} onSuccess={() => { void load(); void openBooking(selected.summary.id); }} /> : null}
           {selected.summary.status === "COMPLETED" ? <CustomerCompletion bookingId={selected.summary.id} /> : null}
           <BookingAftercarePanel bookingId={selected.summary.id} status={selected.summary.status} onChanged={() => void load()} />
           <button type="button" className="services-close-details" onClick={closeDetails}>
@@ -1399,8 +1409,16 @@ function ServiceDetail({
       );
     }
   }
+  function chooseSlot(slot: ServiceSlot) {
+    if (slotHold && slotHold.startAtUtc !== slot.startAtUtc) {
+      setSlotHold(null);
+      setSlotMessage("Your previous time was released. Reserve the new time to continue.");
+    }
+    setSelectedSlot(slot);
+  }
   async function reserveSlot() {
     if (!selectedSlot || !slotAreaId) return;
+    if (slotHold?.startAtUtc === selectedSlot.startAtUtc) { setSlotPickerOpen(false); return; }
     try {
       const held = await holdServiceSlot({
         serviceId: detail.service.id,
@@ -1411,9 +1429,10 @@ function ServiceDetail({
         longitude,
       });
       setSlotHold(await confirmServiceSlot(held));
+      setSlotMessage("");
       setSlotPickerOpen(false);
-    } catch {
-      setSlotMessage("That slot is no longer available. Choose another time.");
+    } catch (holdError) {
+      setSlotMessage(apiErrorMessage(holdError, "That slot is no longer available. Choose another time."));
     }
   }
   async function createBooking(event: FormEvent<HTMLFormElement>) {
@@ -1426,7 +1445,7 @@ function ServiceDetail({
         slotHoldId: slotHold.holdId,
         idempotencyKey: bookingRequestKey,
         acceptCurrentPrice: form.get("acceptPrice") === "on",
-        customerNotes: String(form.get("customerNotes") || ""),
+        customerNotes: [`Service need: ${selectedRequirement}`, String(form.get("customerNotes") || "").trim()].filter(Boolean).join("\n"),
         address: {
           reference: null,
           line1: String(form.get("line1") || ""),
@@ -1453,7 +1472,7 @@ function ServiceDetail({
         }
       ).response?.data;
       if (data?.replacementQuote) setReplacementQuote(data.replacementQuote);
-      setBookingMessage(data?.reason || "Booking could not be created.");
+      setBookingMessage(data?.reason || apiErrorMessage(error, "Booking could not be created."));
     }
   }
   const parse = (value?: string | null) => {
@@ -1663,7 +1682,7 @@ function ServiceDetail({
                 type="button"
                 key={slot.startAtUtc}
                 aria-pressed={selectedSlot?.startAtUtc === slot.startAtUtc}
-                onClick={() => setSelectedSlot(slot)}
+                onClick={() => chooseSlot(slot)}
               >
                 {new Date(slot.startAtUtc).toLocaleTimeString([], {
                   hour: "2-digit",
@@ -1721,7 +1740,7 @@ function ServiceDetail({
                   <h3><span className="material-icons">{group.icon}</span>{group.label}<small>{groupSlots.length} available</small></h3>
                   <div>{groupSlots.map((slot) => {
                     const selected = selectedSlot?.startAtUtc === slot.startAtUtc;
-                    return <button type="button" className={selected ? "is-selected" : ""} key={slot.startAtUtc} aria-pressed={selected} onClick={() => setSelectedSlot(slot)}>
+                    return <button type="button" className={selected ? "is-selected" : ""} key={slot.startAtUtc} aria-pressed={selected} onClick={() => chooseSlot(slot)}>
                       <strong>{new Date(slot.startAtUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong>
                       <small>{slot.remainingCapacity} slot{slot.remainingCapacity === 1 ? "" : "s"} left</small>
                       {selected ? <span className="material-icons">check_circle</span> : null}
@@ -1805,7 +1824,7 @@ function ServiceDetail({
               <aside className="services-cart-summary">
                 <h3>{detail.service.name}</h3>
                 <p>{detail.service.subCategoryName}</p>
-                <div className="services-cart-item"><span>{detail.service.name}<small>Quantity 1</small></span><b>{quote.price.currencyCode} {quote.price.subtotalAmount.toFixed(2)}</b></div>
+                <div className="services-cart-item"><span>{detail.service.name}<small>{selectedRequirement}</small></span><b>{quote.price.currencyCode} {quote.price.subtotalAmount.toFixed(2)}</b></div>
               {replacementQuote ? (
                 <p>
                   <strong>
