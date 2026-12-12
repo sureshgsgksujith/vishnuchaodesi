@@ -85,7 +85,6 @@ export default function HomePlansSection() {
   const location = useLocation();
   const [apiPlans, setApiPlans] = useState<PricingPlan[]>([]);
   const [selectedPlanCode, setSelectedPlanCode] = useState<PlanCode | "">("");
-  const [showPaymentStep, setShowPaymentStep] = useState(false);
   const [isUpdatingPlan, setIsUpdatingPlan] = useState(false);
   const [planMessage, setPlanMessage] = useState("");
   const [activePlanSlide, setActivePlanSlide] = useState(0);
@@ -154,7 +153,6 @@ export default function HomePlansSection() {
     }
 
     setSelectedPlanCode(plan.code);
-    setShowPaymentStep(false);
     setPlanMessage("");
   }
 
@@ -164,7 +162,6 @@ export default function HomePlansSection() {
     }
 
     setSelectedPlanCode("");
-    setShowPaymentStep(false);
     setPlanMessage("");
   }
 
@@ -174,7 +171,6 @@ export default function HomePlansSection() {
 
     try {
       await selectPricingPlan(plan.code);
-      setShowPaymentStep(false);
       setPlanMessage(`${plan.title} updated successfully.`);
     } catch {
       setPlanMessage("Unable to update your plan. Please try again.");
@@ -184,9 +180,12 @@ export default function HomePlansSection() {
   }
 
   function handlePlanUpdate(plan: HomePlanView) {
-    if (plan.price > 0 && !showPaymentStep) {
-      setShowPaymentStep(true);
+    // Paid plans go through the real Razorpay checkout (the same one "Get
+    // Start" opens); the API refuses a paid plan without a verified payment.
+    if (plan.price > 0) {
+      setSelectedPlanCode("");
       setPlanMessage("");
+      startPlanCheckout(plan);
       return;
     }
 
@@ -283,48 +282,21 @@ export default function HomePlansSection() {
               <strong>{getPlanPriceLabel(selectedPlan, currentCountry)}</strong>
             </div>
 
-            {showPaymentStep ? (
-              <div className="home-plan-gateway">
-                <h4>Demo payment gateway</h4>
-                <p>This is a dummy payment screen for testing. No real card will be charged.</p>
-                <div className="home-plan-gateway-grid">
-                  <label>
-                    Card number
-                    <input value="4242 4242 4242 4242" readOnly />
-                  </label>
-                  <label>
-                    Name
-                    <input value="Demo Customer" readOnly />
-                  </label>
-                  <label>
-                    Expiry
-                    <input value="12/30" readOnly />
-                  </label>
-                  <label>
-                    CVV
-                    <input value="123" readOnly />
-                  </label>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="home-plan-limits">
-                  <span>Listings: {getPlanLimit(selectedPlan, "listingLimit")}</span>
-                  <span>Events: {getPlanLimit(selectedPlan, "eventLimit")}</span>
-                  <span>Jobs: {getPlanLimit(selectedPlan, "jobLimit")}</span>
-                  <span>Coupons: {getPlanLimit(selectedPlan, "couponLimit")}</span>
-                </div>
+            <div className="home-plan-limits">
+              <span>Listings: {getPlanLimit(selectedPlan, "listingLimit")}</span>
+              <span>Events: {getPlanLimit(selectedPlan, "eventLimit")}</span>
+              <span>Jobs: {getPlanLimit(selectedPlan, "jobLimit")}</span>
+              <span>Coupons: {getPlanLimit(selectedPlan, "couponLimit")}</span>
+            </div>
 
-                <ul className="home-plan-feature-list">
-                  {selectedPlan.features.map((feature) => (
-                    <li key={feature}>
-                      <i className="material-icons">check_circle</i>
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <ul className="home-plan-feature-list">
+              {selectedPlan.features.map((feature) => (
+                <li key={feature}>
+                  <i className="material-icons">check_circle</i>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
 
             {planMessage ? <div className="home-plan-message">{planMessage}</div> : null}
 
@@ -341,11 +313,9 @@ export default function HomePlansSection() {
                 >
                   {isUpdatingPlan
                     ? "Updating..."
-                    : showPaymentStep
-                      ? `Pay ${getPlanPriceLabel(selectedPlan, currentCountry)} and update`
-                      : selectedPlan.price > 0
-                        ? "Continue to payment"
-                        : "Update free plan"}
+                    : selectedPlan.price > 0
+                      ? "Continue to payment"
+                      : "Update free plan"}
                 </button>
               ) : null}
             </div>

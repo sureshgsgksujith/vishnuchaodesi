@@ -694,7 +694,8 @@ export default function AllListingPage({ lockedCategory, includeAllCountries = f
 
               {errorMessage ? <div className="alert alert-danger">{errorMessage}</div> : null}
               {isLoading ? <div className="alert alert-info">Loading listings...</div> : null}
-              {!isLoading && locationFallbackMessage ? <div className="alert alert-info">{locationFallbackMessage}</div> : null}
+              {/* When the city is in the URL it already shows as a filter chip above, so the note would repeat it. */}
+              {!isLoading && locationFallbackMessage && !city ? <div className="alert alert-info public-location-note">{locationFallbackMessage}</div> : null}
 
               {!isLoading && !sortedItems.length ? (
                 <div className="public-listing-empty">No approved listings found for this selection.</div>

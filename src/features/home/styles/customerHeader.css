@@ -972,3 +972,189 @@
     padding: 7px 8px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Header account menu (HeaderAccountMenu.tsx), every screen size.
+ * Signed in: round profile photo → My Profile / My Dashboard / Logout.
+ * Signed out: login icon (+ "Login" label on desktop).
+ * ------------------------------------------------------------------------ */
+.chaodesi-customer-header .cd-account {
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: 6px;
+}
+
+.chaodesi-customer-header .cd-account-avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.chaodesi-customer-header .cd-account-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chaodesi-customer-header .cd-account-avatar:focus-visible,
+.chaodesi-customer-header .cd-account-login:focus-visible {
+  outline: 3px solid #ffb400;
+  outline-offset: 2px;
+}
+
+.chaodesi-customer-header .cd-account-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 20px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chaodesi-customer-header .cd-account-login:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+}
+
+.chaodesi-customer-header .cd-account-login i {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.chaodesi-customer-header .cd-account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 6000;
+  width: 230px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(6, 16, 50, 0.22);
+}
+
+.chaodesi-customer-header .cd-account-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding: 8px 8px 10px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.chaodesi-customer-header .cd-account-head img {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.chaodesi-customer-header .cd-account-head div {
+  min-width: 0;
+}
+
+.chaodesi-customer-header .cd-account-head strong {
+  display: block;
+  overflow: hidden;
+  color: #101828;
+  font-size: 15px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chaodesi-customer-header .cd-account-head span {
+  display: block;
+  color: #667085;
+  font-size: 11px;
+}
+
+.chaodesi-customer-header .cd-account-menu a,
+.chaodesi-customer-header .cd-account-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #1d2939;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chaodesi-customer-header .cd-account-menu a:hover,
+.chaodesi-customer-header .cd-account-menu button:hover {
+  background: #f2f6fc;
+  color: #1d2939;
+  text-decoration: none;
+}
+
+.chaodesi-customer-header .cd-account-menu i {
+  color: #0b5ed7;
+  font-size: 20px;
+}
+
+.chaodesi-customer-header .cd-account-menu .is-logout,
+.chaodesi-customer-header .cd-account-menu .is-logout i {
+  color: #d92d20;
+}
+
+@media (max-width: 992px) {
+  /* Last item of the phone header row, pushed to the right edge. */
+  .chaodesi-customer-header .cd-account {
+    order: 4;
+    margin-left: auto;
+  }
+
+  .chaodesi-customer-header .chaodesi-mobile-search-toggle + .cd-account {
+    margin-left: 4px;
+  }
+
+  .chaodesi-customer-header .cd-account-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .chaodesi-customer-header .cd-account-login {
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+  }
+
+  .chaodesi-customer-header .cd-account-login span {
+    display: none;
+  }
+
+  .chaodesi-customer-header .cd-account-login i {
+    font-size: 30px;
+  }
+
+  .chaodesi-customer-header .cd-account-menu {
+    position: fixed;
+    top: 54px;
+    right: 8px;
+  }
+}

@@ -737,6 +737,7 @@ export default function ServicePartnerPostingPage() {
     }
 
     setIsProcessingPayment(true);
+    setNotice("");
     try {
       const verified = receipt.totalAmount > 0 ? await startRazorpayPayment({ amount: receipt.totalAmount, currency: receipt.currency, receipt: `SERVICE-${form.plan}-${Date.now()}`, description: "Chao Desi service provider plan" }) : undefined;
       setPaidPlan(form.plan);
@@ -749,7 +750,10 @@ export default function ServicePartnerPostingPage() {
         return next;
       });
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Payment could not be completed.");
+      // Prefer the API's own message (e.g. "Razorpay is not configured.") over axios's
+      // generic "Request failed with status code 400".
+      const apiMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setNotice(apiMessage || (error instanceof Error ? error.message : "Payment could not be completed."));
     } finally { setIsProcessingPayment(false); }
   }
 
@@ -1888,7 +1892,7 @@ function LocationFields({ title, location, index, error, onChange }: { title: st
               }}
               onFocus={() => suggestions.length && setIsOpen(true)}
             />
-            {isOpen ? (
+            {isOpen && suggestions.length ? (
               <ul className="spaw-suggest-list" style={{ display: "block" }}>
                 {suggestions.map((suggestion) => (
                   <li
@@ -2123,7 +2127,7 @@ function BranchLocationRow({
           onFocus={() => suggestions.length && setIsOpen(true)}
           placeholder="Branch location"
         />
-        {isOpen ? (
+        {isOpen && suggestions.length ? (
           <ul className="spaw-suggest-list" style={{ display: "block" }}>
             {suggestions.map((suggestion) => (
               <li
@@ -2271,7 +2275,7 @@ function StepService({
           <div className="spaw-selected-service" style={{ display: "block" }}>
             <div className="spaw-selected-head">
               <i className="material-icons">check_circle</i>
-              <div><strong>{selectedCategory.name}</strong><span>Parent category: {selectedCategory.code || selectedCategory.slug}</span></div>
+              <div><strong>{selectedCategory.name}</strong><span>{selectedCategory.subCategories.flatMap((sub) => sub.detailedCategories).length} services available</span></div>
               <button
                 type="button"
                 className="spaw-change-link"
@@ -2459,7 +2463,7 @@ function StepProfile({
     <div className="spaw-panel active">
       <div className="spaw-ai-helper">
         <div>
-          <span className="material-icons" aria-hidden="true">auto_awesome</span>
+          <span className="material-icons" aria-hidden="true">photo_filter</span>
           <strong>OpenAI service profile helper</strong>
           <small>Generate description and service pricing ideas from your selected service details.</small>
         </div>
@@ -2621,7 +2625,7 @@ function StepReview({
           <div className="plan-checkout-bar"><span><i className="material-icons">lock</i> Secure Razorpay checkout</span><span>SERVER VERIFIED</span></div>
           {selectedPlan ? (
             <>
-              <div className="plan-checkout-hero"><i className="material-icons">storefront</i><div><small>Local Service plan</small><h2>{selectedPlan.name}</h2><p>Complete your payment securely to submit this service listing.</p></div></div>
+              <div className="plan-checkout-hero"><i className="material-icons">store</i><div><small>Local Service plan</small><h2>{selectedPlan.name}</h2><p>Complete your payment securely to submit this service listing.</p></div></div>
               <div className="plan-checkout-layout plan-checkout-layout-single">
                 <div className="plan-checkout-steps">
                   <section className="plan-checkout-step is-open">
@@ -2703,6 +2707,7 @@ function BusinessImageUpload({
         }}
       >
         <div
+          className="spaw-image-upload__preview"
           style={{
             width: "120px",
             height: "92px",
@@ -2723,10 +2728,10 @@ function BusinessImageUpload({
             <i className="material-icons" aria-hidden="true">image</i>
           )}
         </div>
-        <div style={{ minWidth: 0, flex: "1 1 auto" }}>
+        <div className="spaw-image-upload__body" style={{ minWidth: 0, flex: "1 1 auto" }}>
           <div className="spaw-image-ai">
             <div className="spaw-image-ai__head">
-              <span className="material-icons" aria-hidden="true">auto_awesome</span>
+              <span className="material-icons" aria-hidden="true">photo_filter</span>
               <div>
                 <strong>Generate business image with OpenAI</strong>
                 <small>Uses your selected services and delivery method automatically, or follows your custom prompt.</small>

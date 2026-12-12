@@ -1499,3 +1499,494 @@
     width: 100%;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * "Post Your Business" wizard (/dashboard/services/new) on phones. The base
+ * styles live in public/template-17/css/style.css; `main.spa-biz-page` is
+ * more specific so these win whichever stylesheet loads last.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 680px) {
+  main.spa-biz-page .spaw-page-head {
+    padding: 12px 0 0;
+  }
+
+  main.spa-biz-page .spaw-crumb {
+    font-size: 11.5px;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  main.spa-biz-page .spaw-page-head h1 {
+    font-size: 20px;
+    line-height: 1.25;
+    margin: 0 0 4px;
+  }
+
+  main.spa-biz-page .spaw-page-head > .container > p {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin: 0 auto 10px;
+  }
+
+  /* Keeps room for the active circle's shadow (overflow-x clips it) but
+   * drops the extra 50px under the circles. */
+  main.spa-biz-page .spaw-stepper {
+    margin: 0 auto 4px;
+    padding: 6px 12px 14px;
+  }
+
+  main.spa-biz-page .spaw-step-circle {
+    font-size: 13px;
+    height: 32px;
+    width: 32px;
+  }
+
+  main.spa-biz-page .spaw-step-circle .material-icons {
+    font-size: 16px;
+  }
+
+  main.spa-biz-page .spaw-step-item.active .spaw-step-circle {
+    box-shadow: 0 4px 10px rgba(255, 122, 0, 0.3);
+  }
+
+  /* The card lines up with the page edges instead of sitting 35px in. */
+  main.spa-biz-page .spaw-wrap {
+    padding-bottom: 24px;
+  }
+
+  main.spa-biz-page .spaw-wrap > .container {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  main.spa-biz-page .spaw-layout {
+    gap: 12px;
+  }
+
+  main.spa-biz-page .spaw-main {
+    border-radius: 12px;
+    padding: 16px 14px;
+  }
+
+  main.spa-biz-page .spaw-field-block {
+    margin-bottom: 16px;
+  }
+
+  main.spa-biz-page .spaw-label {
+    font-size: 13px;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  main.spa-biz-page .spaw-label small {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  main.spa-biz-page .spaw-prof-grid {
+    gap: 8px;
+  }
+
+  main.spa-biz-page .spaw-prof-card {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  main.spa-biz-page .spaw-prof-radio {
+    height: 16px;
+    margin-top: 1px;
+    width: 16px;
+  }
+
+  main.spa-biz-page .spaw-prof-text strong {
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  main.spa-biz-page .spaw-prof-text em {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  main.spa-biz-page .spaw-input,
+  main.spa-biz-page select.spaw-input {
+    padding: 9px 11px;
+  }
+
+  main.spa-biz-page .spaw-actions {
+    margin-top: 6px;
+    padding-top: 14px;
+  }
+
+  main.spa-biz-page .spaw-btn {
+    padding: 10px 20px;
+  }
+
+  main.spa-biz-page .spaw-btn-back {
+    padding: 10px 4px;
+  }
+}
+
+/* Wizard steps 1-4 on phones: fields, verification, service picker,
+ * packages, days, plans, review and the side cards. Base styles are in
+ * public/template-17/css/style.css and custom.css. */
+@media (max-width: 680px) {
+  /* Step 1: location, phone and verification */
+  main.spa-biz-page .spaw-location-block {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  main.spa-biz-page .spaw-location-block input,
+  main.spa-biz-page .spaw-location-block select {
+    font-size: 14px;
+    height: 42px;
+    padding: 0 12px;
+  }
+
+  main.spa-biz-page .spaw-location-row {
+    gap: 8px;
+  }
+
+  main.spa-biz-page .spaw-location-branch-block .spaw-branch-remove {
+    height: 36px;
+  }
+
+  main.spa-biz-page .spaw-branch-wrap {
+    margin-bottom: 16px;
+    padding: 12px;
+  }
+
+  /* Country code stays beside the number instead of on its own row. */
+  main.spa-biz-page .spaw-phone-group {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  main.spa-biz-page .spaw-phone-code {
+    flex: 0 0 92px;
+    min-width: 0;
+    padding: 9px 6px;
+  }
+
+  main.spa-biz-page .spaw-phone-group .spaw-input {
+    min-width: 0;
+  }
+
+  main.spa-biz-page .spaw-phone-verify {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  main.spa-biz-page .spaw-verify-methods {
+    gap: 8px;
+  }
+
+  main.spa-biz-page .spaw-verify-methods label {
+    font-size: 13px;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+  }
+
+  main.spa-biz-page .spaw-otp-row {
+    gap: 8px;
+  }
+
+  main.spa-biz-page .spaw-otp-btn {
+    font-size: 13.5px;
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  main.spa-biz-page .spaw-demo-otp,
+  main.spa-biz-page .spaw-verify-success {
+    font-size: 12.5px;
+  }
+
+  main.spa-biz-page .spaw-demo-otp {
+    padding: 8px 10px;
+  }
+
+  main.spa-biz-page .spaw-email-verify {
+    padding: 12px;
+  }
+
+  main.spa-biz-page .spaw-checkbox {
+    font-size: 13px;
+  }
+
+  main.spa-biz-page .spaw-field-error {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+
+  /* Step 2: service picker */
+  main.spa-biz-page .spaw-selected-service {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+  }
+
+  main.spa-biz-page .spaw-selected-head {
+    gap: 8px;
+  }
+
+  main.spa-biz-page .spaw-selected-head > .material-icons {
+    font-size: 20px;
+  }
+
+  main.spa-biz-page .spaw-selected-head strong {
+    font-size: 14px;
+  }
+
+  main.spa-biz-page .spaw-change-link {
+    font-size: 13px;
+    padding-left: 8px;
+  }
+
+  main.spa-biz-page .spaw-suggest-list li {
+    padding: 8px 12px;
+  }
+
+  main.spa-biz-page .spaw-subcategory-groups {
+    gap: 10px;
+  }
+
+  main.spa-biz-page .spaw-subcategory-group {
+    padding: 12px;
+  }
+
+  main.spa-biz-page .spaw-subcategory-head {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  main.spa-biz-page .spaw-subcategory-head h4 {
+    font-size: 15px;
+  }
+
+  main.spa-biz-page .spaw-check-grid,
+  main.spa-biz-page .spaw-days-grid,
+  main.spa-biz-page .spaw-tag-chips {
+    gap: 6px;
+  }
+
+  main.spa-biz-page .spaw-check-pill span,
+  main.spa-biz-page .spaw-day-chip span {
+    font-size: 12.5px;
+    padding: 6px 12px;
+  }
+
+  main.spa-biz-page .spaw-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+
+  /* The city picker's 240px minimum overflowed the field on narrow phones. */
+  main.spa-biz-page .spaw-city-picker {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  main.spa-biz-page .spaw-city-picker-trigger {
+    font-size: 14px;
+    min-height: 38px;
+  }
+
+  /* Step 3: profile, packages, AI helpers */
+  main.spa-biz-page textarea.spaw-textarea {
+    min-height: 110px;
+    padding: 10px 12px;
+  }
+
+  main.spa-biz-page .spaw-service-package-row,
+  main.spa-biz-page .spaw-ai-helper,
+  main.spa-biz-page .spaw-image-ai {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  main.spa-biz-page .spaw-service-package-row .spaw-field-block {
+    margin-bottom: 0;
+  }
+
+  /* Step 4: plans and review */
+  main.spa-biz-page .spaw-plan-grid {
+    gap: 10px;
+  }
+
+  main.spa-biz-page .spaw-plan-card {
+    padding: 14px;
+  }
+
+  main.spa-biz-page .spaw-plan-card strong {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  main.spa-biz-page .spaw-plan-card > p {
+    font-size: 12.5px;
+    margin-bottom: 8px;
+  }
+
+  main.spa-biz-page .spaw-review-intro {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  main.spa-biz-page .spaw-review-card {
+    margin-bottom: 12px;
+    padding: 12px;
+  }
+
+  main.spa-biz-page .spaw-review-card h4 {
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+
+  /* The label was a fixed 180px, leaving ~120px for the value. */
+  main.spa-biz-page .spaw-review-row {
+    font-size: 12.5px;
+    gap: 10px;
+    padding: 6px 0;
+  }
+
+  main.spa-biz-page .spaw-review-row span:first-child {
+    flex: 0 0 38%;
+    width: auto;
+  }
+
+  main.spa-biz-page .spaw-review-row span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Side cards under the form */
+  main.spa-biz-page .spaw-side {
+    gap: 12px;
+  }
+
+  main.spa-biz-page .spaw-side-card {
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  main.spa-biz-page .spaw-tip-card .spaw-tip-head {
+    height: 36px;
+    margin-bottom: 8px;
+    width: 36px;
+  }
+
+  main.spa-biz-page .spaw-tip-card h4 {
+    font-size: 14.5px;
+  }
+
+  main.spa-biz-page .spaw-tip-card h5 {
+    margin-top: 10px;
+  }
+
+  main.spa-biz-page .spaw-tip-card p,
+  main.spa-biz-page .spaw-tip-list li {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+}
+
+/* Back and Next share one row on phones. On step 1 the Back button is only
+ * `visibility: hidden`, and with wrapping it kept a whole empty row above
+ * Next, so it is taken out of the layout there. */
+@media (max-width: 767px) {
+  main.spa-biz-page .spaw-actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  main.spa-biz-page .spaw-actions .spaw-btn-back[style*="hidden"] {
+    display: none;
+  }
+
+  main.spa-biz-page .spaw-actions-right {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}
+
+/* Single-column layout: "1fr" lets the column grow to its widest content
+   (plan cards, review rows), which pushed the card past the phone's right edge
+   once a plan was picked. minmax(0, 1fr) keeps it to the screen width. */
+@media (max-width: 991px) {
+  main.spa-biz-page .spaw-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  main.spa-biz-page .spaw-main,
+  main.spa-biz-page .spaw-side {
+    min-width: 0;
+  }
+}
+
+/* Business image on phones: the preview and the OpenAI/upload column sat side by
+   side, squeezing the text to one word per line. Stack them instead. The base
+   layout is inline styles, hence !important. */
+@media (max-width: 767px) {
+  main.spa-biz-page .spaw-image-upload {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    padding: 12px !important;
+  }
+
+  main.spa-biz-page .spaw-image-upload__preview {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    max-height: 220px;
+  }
+
+  main.spa-biz-page .spaw-image-upload__body {
+    width: 100%;
+  }
+
+  main.spa-biz-page .spaw-image-upload__body > input[type="file"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* The prompt box inherited a 12px line-height, so its two placeholder lines overlapped. */
+main.spa-biz-page .spaw-image-ai__prompt {
+  line-height: 1.4;
+}
+
+/* "Which cities do you serve?" box: the desktop min-height left a large empty
+   area around the chips and the search field on phones. */
+@media (max-width: 767px) {
+  main.spa-biz-page .spaw-tag-input {
+    min-height: 0;
+    padding: 8px 10px;
+  }
+}
+
+/* Two-field rows stack on phones; the row gap already spaces them, so the inner
+   fields' own bottom margin only doubled the gap (e.g. Opening / Closing time). */
+@media (max-width: 767px) {
+  main.spa-biz-page .spaw-row-2 > .spaw-field-block {
+    margin-bottom: 0;
+  }
+}
+
+/* Checkout hero: keep the icon a fixed square so an icon name missing from the
+   bundled Material Icons font can't render as wide text and push the plan
+   title off a phone screen. */
+.plan-checkout-hero > i,
+.plan-checkout-hero > .material-icons {
+  flex: 0 0 42px;
+  width: 42px;
+  overflow: hidden;
+}
+
+.plan-checkout-hero > div {
+  min-width: 0;
+}

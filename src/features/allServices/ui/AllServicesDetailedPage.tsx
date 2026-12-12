@@ -242,7 +242,7 @@ export default function AllServicesDetailedPage() {
     : explorerGroups.find((group) => group.options.some((option) => option.key === matched.detail.key))?.key || explorerGroups[0]?.key || "";
   const currentExplorerGroup = explorerGroups.find((group) => group.key === currentExplorerGroupKey) || explorerGroups[0];
   const explorerOptions = currentExplorerGroup?.options.slice(0, 12) || matched.options.slice(0, 12);
-  const pageTitle = matched.category ? `${matched.category.name} Services` : `${matched.detail.name} Services`;
+  const pageTitle = withServicesSuffix(matched.category ? matched.category.name : matched.detail.name);
 
   const providerPageCount = Math.max(1, Math.ceil(providerTotalCount / providerPageSize));
 
@@ -446,9 +446,6 @@ export default function AllServicesDetailedPage() {
       <main className="service-quote-react-page" data-theme={getCategoryTheme(matched.category?.name || requestedCategory)}>
         <nav className="sq-subnav-react" aria-label="Related services">
           <div className="all-services-container sq-subnav-react-inner">
-            <Link to="/all-services" className="sq-subnav-home" title="All Services">
-              <i className="material-icons">home</i>
-            </Link>
             <div className="sq-subnav-links-react">
               {matched.options.slice(0, 10).map((option) => (
                 <Link
@@ -460,7 +457,10 @@ export default function AllServicesDetailedPage() {
                 </Link>
               ))}
             </div>
-            <Link to="/dashboard/services/new" className="sq-list-biz-btn-react">List Your Business</Link>
+            <Link to="/dashboard/services/new" className="sq-list-biz-btn-react" aria-label="List Your Business">
+              <span className="sq-list-biz-label-full">List Your Business</span>
+              <span className="sq-list-biz-label-short" aria-hidden="true">+ List</span>
+            </Link>
           </div>
         </nav>
 
@@ -714,7 +714,7 @@ function ProviderCard({
         <div className="sq-provider-title-row-react">
           <h4>{provider.businessName}</h4>
           <span className="sq-provider-verified-react">
-            <i className="material-icons">verified</i>
+            <i className="material-icons">verified_user</i>
             Verified
           </span>
         </div>
@@ -790,6 +790,11 @@ function MatchedQuoteModal({
       </div>
     </div>
   );
+}
+
+/** "Financial & Legal Services" stays as is; "Plumbing" becomes "Plumbing Services". */
+function withServicesSuffix(name: string) {
+  return /\bservices?\s*$/i.test(name.trim()) ? name.trim() : `${name.trim()} Services`;
 }
 
 function getProviderServiceNames(provider: PublicAllServicePosting) {

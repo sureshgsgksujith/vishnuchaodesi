@@ -197,7 +197,7 @@ export default function GroupDetailPage() {
           <div className="group-cover-pattern" />
           <div className="group-cover-content">
             <span>
-              <i className="material-icons">verified</i>ChaoDesi Community
+              <i className="material-icons">verified_user</i>ChaoDesi Community
             </span>
             <h2>Connect locally. Belong deeply.</h2>
             <p>

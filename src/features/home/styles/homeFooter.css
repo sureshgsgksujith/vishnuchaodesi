@@ -48,3 +48,169 @@
     border-bottom: 0;
   }
 }
+
+/* Phones: the footer is shared by most pages. The three category lists and
+ * the policy links go into two columns with smaller text, so the footer is
+ * about half as long. */
+@media (max-width: 767px) {
+  html body .wed-hom-footer .wed-foot-link > [class*="col-"] {
+    margin-bottom: 14px;
+  }
+
+  html body .wed-hom-footer .wed-foot-link ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+
+  html body .wed-hom-footer .wed-foot-link ul li {
+    float: none;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  html body .wed-hom-footer .wed-foot-link ul li a {
+    font-size: 13px;
+  }
+
+  html body .wed-hom-footer .wed-foot-link h4 {
+    margin-bottom: 8px;
+  }
+
+  html body .wed-hom-footer .wed-foot-link-1 {
+    padding-top: 16px;
+  }
+
+  html body .wed-hom-footer .wed-foot-link-1 > [class*="col-"] {
+    margin-bottom: 14px;
+  }
+
+  html body .wed-hom-footer .wed-foot-link-1 p {
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  html body .wed-hom-footer .footer-policy-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    margin: 12px 0 4px;
+    padding: 8px 0;
+  }
+
+  html body .wed-hom-footer .footer-policy-links a {
+    padding: 9px 0;
+    font-size: 13px;
+  }
+
+  html body .wed-hom-footer .footer-policy-links a:nth-last-child(2) {
+    border-bottom: 0;
+  }
+
+  /* One even rhythm: every block is full width, left padding from the
+   * template is dropped, and blocks are split by the same thin rule. */
+  html body .wed-hom-footer {
+    padding: 28px 0 12px;
+  }
+
+  html body .wed-hom-footer .foot-supp h2 {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  html body .wed-hom-footer .wed-foot-link {
+    padding: 4px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+  }
+
+  html body .wed-hom-footer :is(.wed-foot-link, .wed-foot-link-1) > [class*="col-"] {
+    width: 100%;
+    margin: 0;
+    padding: 16px 0;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+  }
+
+  html body .wed-hom-footer .wed-foot-link h4,
+  html body .wed-hom-footer .wed-foot-link-1 h4 {
+    margin: 0 0 10px;
+    padding: 0;
+    color: #ffb35c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+
+  html body .wed-hom-footer .wed-foot-link ul {
+    gap: 8px 14px;
+    margin: 0;
+  }
+
+  html body .wed-hom-footer .wed-foot-link .footer-category-all-link {
+    color: #ffb35c;
+    font-weight: 700;
+  }
+
+  html body .wed-hom-footer .wed-foot-link-1 {
+    padding-top: 0;
+    text-align: left;
+  }
+
+  html body .wed-hom-footer .wed-foot-link-1 p {
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  html body .wed-hom-footer .wed-foot-link-1 p a {
+    margin-left: 4px;
+    font-size: 13px;
+  }
+
+  html body .wed-hom-footer :is(.fot-app, .fot-soc) ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+
+  html body .wed-hom-footer :is(.fot-app, .fot-soc) ul li {
+    float: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  html body .wed-hom-footer .fot-app ul li img {
+    display: block;
+    width: auto;
+    height: 38px;
+  }
+
+  html body .wed-hom-footer .fot-soc ul li img {
+    display: block;
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Not inside a .row, so offset it to line up with the blocks above. */
+  html body .wed-hom-footer .footer-policy-links {
+    margin: 4px -12px 0;
+    border-top: 0;
+  }
+
+  html body .wed-hom-footer .foot-count:not(:has(li)) {
+    display: none;
+  }
+
+  html body .wed-hom-footer .foot-count ul {
+    margin: 0;
+  }
+
+  html body .wed-hom-footer .foot-count ul li:first-child a {
+    padding-left: 0;
+  }
+}

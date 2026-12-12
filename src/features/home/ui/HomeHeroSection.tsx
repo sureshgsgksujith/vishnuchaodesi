@@ -17,6 +17,7 @@ import {
   useHomeSelectedLocation,
 } from "../hooks/useHomeSelectedLocation";
 import { getChaoServicesExperienceSettings } from "../../servicesMarketplace/api/servicesMarketplaceApi";
+import SearchableSelect from "../../../shared/components/SearchableSelect";
 
 type HomeCategorySlug = NonNullable<PublicListingQuery["category"]>;
 type HomeSearchScope = "" | `yellow:${HomeCategorySlug | "all"}` | `classified:${string}`;
@@ -238,6 +239,14 @@ export default function HomeHeroSection() {
       pendingCityName,
     ]),
     [cities, cityOptions, draftCityName, pendingCityName],
+  );
+  const stateSelectOptions = useMemo(
+    () => states.map((state) => ({ value: String(state.id), label: state.name })),
+    [states],
+  );
+  const citySelectOptions = useMemo(
+    () => modalCityOptions.map((city) => ({ value: city, label: city })),
+    [modalCityOptions],
   );
   const heroLocationText =
     activeLocationLabel
@@ -720,32 +729,30 @@ export default function HomeHeroSection() {
 
                   <label htmlFor="home-location-state">
                     State
-                    <select
+                    <SearchableSelect
                       id="home-location-state"
                       value={draftStateId}
-                      onChange={(event) => handleStateChange(event.target.value)}
+                      options={stateSelectOptions}
+                      onChange={handleStateChange}
                       disabled={!draftCountryId || isLoadingStates}
-                    >
-                      <option value="">{isLoadingStates ? "Loading states" : "Select State"}</option>
-                      {states.map((state) => (
-                        <option value={state.id} key={state.id}>{state.name}</option>
-                      ))}
-                    </select>
+                      placeholder={isLoadingStates ? "Loading states" : "Select State"}
+                      searchPlaceholder="Search state"
+                      emptyText="No state matches"
+                    />
                   </label>
 
                   <label htmlFor="home-location-city">
                     City
-                    <select
+                    <SearchableSelect
                       id="home-location-city"
                       value={draftCityName}
-                      onChange={(event) => setDraftCityName(event.target.value)}
+                      options={citySelectOptions}
+                      onChange={setDraftCityName}
                       disabled={!draftStateId || isLoadingCities}
-                    >
-                      <option value="">{isLoadingCities ? "Loading cities" : "Select City"}</option>
-                      {modalCityOptions.map((city) => (
-                        <option value={city} key={city}>{city}</option>
-                      ))}
-                    </select>
+                      placeholder={isLoadingCities ? "Loading cities" : "Select City"}
+                      searchPlaceholder="Search city"
+                      emptyText="No city matches"
+                    />
                   </label>
                 </div>
 

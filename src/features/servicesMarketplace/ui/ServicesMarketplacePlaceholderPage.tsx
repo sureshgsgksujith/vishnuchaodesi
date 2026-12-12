@@ -745,7 +745,7 @@ export default function ServicesMarketplacePlaceholderPage({
               <article className="services-spotlight-card"><img src="/services-marketplace/categories/cleaning.png" alt="" /><div><small>HOME CARE</small><h3>Fresh spaces, less effort</h3><a href="#services-categories">Explore cleaning services</a></div></article>
             </section>
             <section className="services-trust-strip" aria-label="Why book with Chao Desi">
-              <div><span className="material-icons">verified</span><strong>Verified professionals</strong><small>Eligibility checked before matching</small></div>
+              <div><span className="material-icons">verified_user</span><strong>Verified professionals</strong><small>Eligibility checked before matching</small></div>
               <div><span className="material-icons">payments</span><strong>Clear pricing</strong><small>Server-calculated quote before booking</small></div>
               <div><span className="material-icons">schedule</span><strong>Flexible slots</strong><small>Choose a time that suits your day</small></div>
               <div><span className="material-icons">support_agent</span><strong>Support when needed</strong><small>Help throughout your booking</small></div>

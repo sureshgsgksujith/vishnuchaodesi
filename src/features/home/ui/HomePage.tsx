@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import CustomerHeader from "./CustomerHeader";
 import HomeHeroSection from "./HomeHeroSection";
 import "../styles/home.css";
+import "../styles/homeMobile.css";
 
 const HomePromoCards = lazy(() => import("./HomePromoCards"));
 const HomeChaoTvSection = lazy(() => import("./HomeChaoTvSection"));
@@ -144,6 +145,7 @@ export default function HomePage() {
       <ViewportDeferredSection minHeight={360}>
         <HomeFooterSection />
       </ViewportDeferredSection>
+      {/* Not deferred with the footer, so the bar shows as soon as the page opens. */}
     </div>
   );
 }

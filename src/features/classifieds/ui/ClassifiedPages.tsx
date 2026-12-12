@@ -21,6 +21,7 @@ import { isCustomerAuthenticated } from "../../auth/utils/customerSession";
 import { getPageBanners, type PageBanner } from "../../auth/api/pageBannersApi";
 import { formatCurrencyAmount } from "../../../shared/utils/currency";
 import { useHomeSelectedLocation } from "../../home/hooks/useHomeSelectedLocation";
+import { useAutoScrollRow } from "../../../shared/hooks/useAutoScrollRow";
 import "../../listing/styles/publicListings.css";
 import "../styles/classifieds.css";
 
@@ -856,6 +857,8 @@ function ClassifiedLoginRequiredPrompt({
 }
 
 function ClassifiedDetail({ listing, relatedListings }: { listing: ListingSummary; relatedListings: ListingSummary[] }) {
+  // Related posts are a swipeable row on phones; move it along automatically.
+  const relatedRowRef = useAutoScrollRow<HTMLUListElement>([relatedListings.length]);
   const images = getListingImages(listing);
   const rows = getClassifiedDetailRows(listing);
   const address = buildLocationText(listing);
@@ -875,15 +878,15 @@ function ClassifiedDetail({ listing, relatedListings }: { listing: ListingSummar
   const mediaRows = buildClassifiedMediaRows(listing);
   const detailTabs = useMemo(() => [
     { id: "contact", title: "Contact", icon: "contact_phone", rows: contactRows },
-    { id: "location", title: "Location", icon: "location_on", rows: locationRows },
+    { id: "location", title: "Location", icon: "location_on", rows: locationRows, mapQuery: buildClassifiedMapQuery(listing) },
     { id: "overview", title: "Overview", icon: "assignment", rows: overviewRows },
     { id: "price", title: "Price", icon: "payments", rows: pricingRows },
-    { id: "details", title: "Details", icon: "fact_check", rows },
+    { id: "details", title: "Details", icon: "assignment_turned_in", rows },
     { id: "seller", title: "Seller", icon: "person", rows: sellerRows },
     { id: "amenities", title: "Amenities", icon: "check_circle", rows: amenityRows },
     { id: "media", title: "Media", icon: "perm_media", rows: mediaRows },
     { id: "settings", title: "Settings", icon: "settings", rows: settingRows },
-  ].filter((tab) => tab.rows.length), [amenityRows, contactRows, locationRows, mediaRows, overviewRows, pricingRows, rows, sellerRows, settingRows]);
+  ].filter((tab) => tab.rows.length), [amenityRows, contactRows, listing, locationRows, mediaRows, overviewRows, pricingRows, rows, sellerRows, settingRows]);
   const companyRows: ClassifiedDetailRow[] = [
     phoneRow,
     emailRow,
@@ -992,7 +995,7 @@ function ClassifiedDetail({ listing, relatedListings }: { listing: ListingSummar
                 <div className="list-sh classified-detail-actions">
                   <button type="button" className="share-new" onClick={handleShare}><i className="material-icons">share</i> Share now</button>
                   <button type="button" className={`classified-save-action${isLiked ? " is-active" : ""}`} onClick={() => setIsLiked((current) => !current)}>
-                    <i className="material-icons">{isLiked ? "thumb_up" : "thumb_up_off_alt"}</i>
+                    <i className="material-icons">{isLiked ? "favorite" : "favorite_border"}</i>
                     {isLiked ? "Saved" : "Save"}
                   </button>
                   {shareStatus ? <span className="classified-action-status">{shareStatus}</span> : null}
@@ -1015,7 +1018,7 @@ function ClassifiedDetail({ listing, relatedListings }: { listing: ListingSummar
               <div className="share">
                 <button type="button" className="share-ic" onClick={handleShare} aria-label="Share classified ad"><i className="material-icons">share</i></button>
                 <button type="button" className={`share-ic${isLiked ? " is-active" : ""}`} onClick={() => setIsLiked((current) => !current)} aria-label="Save classified ad">
-                  <i className="material-icons">{isLiked ? "thumb_up" : "thumb_up_off_alt"}</i>
+                  <i className="material-icons">{isLiked ? "favorite" : "favorite_border"}</i>
                 </button>
               </div>
               <p>{listing.title}</p>
@@ -1100,7 +1103,7 @@ function ClassifiedDetail({ listing, relatedListings }: { listing: ListingSummar
         <div className="pro-rel-posts classified-related-posts">
           <h4>Related Posts</h4>
           <div className="plac-hom-all-pla plac-det-eve">
-            <ul className="multiple-items1 classified-card-row">
+            <ul ref={relatedRowRef} className="multiple-items1 classified-card-row">
               {relatedListings.slice(0, 4).map((related) => (
                 <li key={related.id}>
                   <ClassifiedRelatedCard listing={related} />
@@ -1126,6 +1129,8 @@ type ClassifiedDetailTab = {
   title: string;
   icon: string;
   rows: ClassifiedDetailRow[];
+  /** When set, the tab shows a Google map for this place under its rows. */
+  mapQuery?: string;
 };
 
 function ClassifiedTabbedDetails({
@@ -1176,6 +1181,24 @@ function ClassifiedTabbedDetails({
             </div>
           ))}
         </dl>
+        {activeTab.mapQuery ? (
+          <div className="classified-location-map">
+            <iframe
+              title="Ad location map"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(activeTab.mapQuery)}&z=14&output=embed`}
+            />
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeTab.mapQuery)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i className="material-icons" aria-hidden="true">directions</i>
+              Open in Google Maps
+            </a>
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -1340,6 +1363,39 @@ function buildClassifiedLocationRows(listing: ListingSummary): ClassifiedDetailR
   ];
 
   return rows.filter((row) => row.value.trim());
+}
+
+/** Exact coordinates when the ad has them, otherwise its address parts. */
+function buildClassifiedMapQuery(listing: ListingSummary) {
+  const location = listing.locationDetails || {};
+  const latitude = Number(getRecordString(location, "latitude"));
+  const longitude = Number(getRecordString(location, "longitude"));
+
+  if (
+    getRecordString(location, "latitude").trim() &&
+    getRecordString(location, "longitude").trim() &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    !(latitude === 0 && longitude === 0)
+  ) {
+    return `${latitude},${longitude}`;
+  }
+
+  const parts = [
+    getRecordString(location, "landmark"),
+    getRecordString(location, "locality") || listing.locality || "",
+    getRecordString(location, "city") || listing.city || "",
+    getRecordString(location, "state"),
+    getRecordString(location, "pincode"),
+    getRecordString(location, "country"),
+  ]
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  // "Novi, Michigan" + "Novi" + "Michigan" → drop repeated words like the
+  // locality already containing the city.
+  const unique = parts.filter((part, index) => !parts.slice(0, index).some((earlier) => earlier.toLowerCase().includes(part.toLowerCase())));
+  return unique.join(", ");
 }
 
 function buildClassifiedOverviewRows(listing: ListingSummary, postedDate: string): ClassifiedDetailRow[] {

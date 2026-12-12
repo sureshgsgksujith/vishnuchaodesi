@@ -1,0 +1,209 @@
+/*
+ * SearchableSelect. Selectors use a doubled class so the location dialogs'
+ * own `input` / `label` rules (for example `.chao-home-page .home-location-modal input`)
+ * do not restyle the search box or the list.
+ */
+
+.cd-search-select.cd-search-select {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 8px 0 12px;
+  color: #1e2433;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #d5dbe8;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-placeholder {
+  color: #4b5468;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-trigger > i {
+  flex: none;
+  color: #5b6478;
+  font-size: 22px;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-trigger:focus-visible,
+.cd-search-select.cd-search-select.is-open .cd-search-select-trigger {
+  border-color: #086fdc;
+  box-shadow: 0 0 0 3px rgba(8, 111, 220, 0.14);
+}
+
+.cd-search-select.cd-search-select .cd-search-select-trigger:disabled {
+  color: #778095;
+  background: #f4f6fb;
+  cursor: not-allowed;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-trigger:disabled .cd-search-select-placeholder,
+.cd-search-select.cd-search-select .cd-search-select-trigger:disabled > i {
+  color: #9aa2b4;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d5dbe8;
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+}
+
+.cd-search-select.cd-search-select .cd-search-select-panel.is-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.cd-search-select.cd-search-select .cd-search-select-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin: 8px;
+  padding: 0 10px;
+  background: #f4f6fb;
+  border: 1px solid #e1e6f0;
+  border-radius: 6px;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-search:focus-within {
+  border-color: #086fdc;
+  background: #fff;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-search > i {
+  color: #6b7488;
+  font-size: 20px;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  color: #1e2433;
+  /* 16px stops iOS Safari zooming the page when the field is focused. */
+  font-size: 16px;
+  font-weight: 500;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 10px;
+  color: #1e2433;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-list li.is-active {
+  background: #eef4ff;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-list li.is-selected {
+  color: #086fdc;
+  font-weight: 700;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-list li > i {
+  flex: none;
+  color: #086fdc;
+  font-size: 18px;
+}
+
+.cd-search-select.cd-search-select .cd-search-select-empty {
+  margin: 0;
+  padding: 4px 14px 14px;
+  color: #6b7488;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  .cd-search-select.cd-search-select {
+    margin-top: 4px;
+  }
+
+  .cd-search-select.cd-search-select .cd-search-select-trigger {
+    height: 38px;
+  }
+
+  /*
+   * On phones the location dialogs scroll (mobile-layout.css), which would
+   * clip a floating list. The list sits in the dialog's flow instead, so the
+   * dialog grows and scrolls. !important wins over the inline max-height the
+   * component computes for the floating desktop list.
+   */
+  .cd-search-select.cd-search-select .cd-search-select-panel,
+  .cd-search-select.cd-search-select .cd-search-select-panel.is-up {
+    position: static;
+    margin-top: 4px;
+    max-height: min(320px, 55dvh) !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  }
+
+  /* Bigger touch targets on phones. */
+  .cd-search-select.cd-search-select .cd-search-select-list li {
+    min-height: 44px;
+  }
+}

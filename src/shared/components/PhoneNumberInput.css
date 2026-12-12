@@ -21,6 +21,17 @@
   width: 100%;
 }
 
+/* The country code always matches the number field's height. Some forms
+ * give selects a taller min-height than inputs (the listing form: 54px vs
+ * 39px on phones), which left the two boxes misaligned. The select drops its
+ * own height and stretches to the row, which the input sets. */
+div.phone-number-input > select,
+div.phone-number-input > select.form-control:not([multiple]) {
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+}
+
 @media (max-width: 480px) {
   .phone-number-input {
     flex-direction: row;

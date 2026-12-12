@@ -2333,6 +2333,18 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [editLockedMessage, setEditLockedMessage] = useState("");
+
+  // A server-side error (no field marked invalid) only shows in the alert at the
+  // top of the step. On a phone the user is down at the Finish button, so bring
+  // the alert into view; field errors are scrolled to by scrollToFirstValidationError.
+  useEffect(() => {
+    if (!errorMessage) return;
+    const timer = window.setTimeout(() => {
+      if (document.querySelector(".login-main .is-invalid, .login-main .listing-field-error")) return;
+      document.querySelector<HTMLElement>(".listing-form-alert")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [errorMessage]);
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<GalleryUploadFile[]>([]);
@@ -4626,7 +4638,7 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
       <div className={`listing-ai-helper${isAiSuggestionApplied ? " is-applied" : ""}`}>
         <div className="listing-ai-helper__header">
           <div className="listing-ai-helper__title">
-            <i className="material-icons" aria-hidden="true">auto_awesome</i>
+            <i className="material-icons" aria-hidden="true">photo_filter</i>
             <span>AI Listing Helper</span>
           </div>
           <div className="listing-ai-helper__actions">
@@ -5547,6 +5559,8 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
         : await createListing(payload, uploadFiles);
       setSavedListingId(savedListing.id);
       setCurrentStep(doneStepIndex);
+      // The success card is short; without this a phone stays scrolled down at the footer.
+      scrollToWizardTop();
       return true;
     } catch (error) {
       if (isListingUpgradeRequired(error)) {
@@ -10611,7 +10625,7 @@ function PlansSelectionModal({
         {checkoutPlan ? (
           <div className="plan-checkout" style={{ margin: 0 }}>
             <div className="plan-checkout-bar"><span><i className="material-icons">lock</i> Secure Razorpay checkout</span><span>SERVER VERIFIED</span></div>
-            <div className="plan-checkout-hero"><span className="material-icons">storefront</span><div><small>YELLOW PAGES PLAN</small><h2>{checkoutPlan.name}</h2><p>Complete payment securely to activate this listing plan.</p></div></div>
+            <div className="plan-checkout-hero"><span className="material-icons">store</span><div><small>YELLOW PAGES PLAN</small><h2>{checkoutPlan.name}</h2><p>Complete payment securely to activate this listing plan.</p></div></div>
             <div className="plan-checkout-layout plan-checkout-layout-single">
               <div className="plan-checkout-steps">
                 <section className="plan-checkout-step is-open"><div className="plan-checkout-step-head"><span>1</span><b>Terms &amp; Conditions</b><i className="material-icons">expand_less</i></div><div className="plan-checkout-step-body"><label className="plan-checkout-terms"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} /> I agree to the Terms of Service, Privacy Policy and Refund Policy of Chao Desi.</label></div></section>

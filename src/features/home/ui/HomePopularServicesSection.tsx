@@ -244,7 +244,7 @@ export default function HomePopularServicesSection() {
                 providers.map((provider) => <ProviderRow provider={provider} key={provider.id} fallbackServiceName={activeTab?.name || activeCategory?.name || "Service"} />)
               ) : (
                 <div className="popular-services-empty">
-                  <i className="material-icons">storefront</i>
+                  <i className="material-icons">store</i>
                   <p>No providers posted in this category yet.</p>
                   <Link to="/dashboard/services/new">Post your service</Link>
                 </div>

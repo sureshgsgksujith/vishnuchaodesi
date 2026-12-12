@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import GlobalBackButton from "../../../shared/components/GlobalBackButton";
+import SearchableSelect from "../../../shared/components/SearchableSelect";
 import {
   dashboardPrimaryNavItem as dashboardItem,
   type DashboardNavItem as MenuItem,
@@ -23,6 +25,7 @@ import { useLogoNavigationTarget } from "../../../shared/navigation/logoTarget";
 import { categoryLinks, useExploreCategories } from "./exploreMenuData";
 import { useHomeSelectedLocation } from "../hooks/useHomeSelectedLocation";
 import HeaderSearchSuggestions from "./HeaderSearchSuggestions";
+import HeaderAccountMenu from "./HeaderAccountMenu";
 import {
   getLocationCities,
   getLocationCountries,
@@ -101,7 +104,6 @@ export default function UserHomeHeader({ hideAddAction = false }: UserHomeHeader
 
   const [showExplore, setShowExplore] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showMarketplaceLocation, setShowMarketplaceLocation] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -196,7 +198,6 @@ export default function UserHomeHeader({ hideAddAction = false }: UserHomeHeader
   const closeAllPopups = () => {
     setShowExplore(false);
     setShowNotifications(false);
-    setShowProfileMenu(false);
     setShowMobileMenu(false);
   };
 
@@ -350,6 +351,7 @@ export default function UserHomeHeader({ hideAddAction = false }: UserHomeHeader
       <div className="container">
         <div className="row">
           <div className="hom-nav db-open">
+            <GlobalBackButton variant="header" />
             <Link to={logoTarget} className="top-log">
               <img
                 src="/template-17/images/home/logo-white.png"
@@ -364,7 +366,6 @@ export default function UserHomeHeader({ hideAddAction = false }: UserHomeHeader
               onClick={() => {
                 setShowExplore((prev) => !prev);
                 setShowNotifications(false);
-                setShowProfileMenu(false);
               }}
               style={{ cursor: "pointer" }}
             >
@@ -541,7 +542,6 @@ export default function UserHomeHeader({ hideAddAction = false }: UserHomeHeader
                       return nextValue;
                     });
                     setShowExplore(false);
-                    setShowProfileMenu(false);
                   }}
                   style={{ cursor: "pointer" }}
                 >
@@ -620,77 +620,10 @@ export default function UserHomeHeader({ hideAddAction = false }: UserHomeHeader
                 </div>
               </div>
 
-              <div className="al">
-                <div
-                  className="head-pro"
-                  onClick={() => {
-                    setShowProfileMenu(true);
-                    setShowExplore(false);
-                    setShowNotifications(false);
-                  }}
-                  style={{ cursor: "pointer" }}
-                >
-                  <img
-                    src={profileImageUrl}
-                    alt="User"
-                    loading="lazy"
-                    title="Go to dashboard"
-                  />
-                  <span className="fclick near-pro-cta"></span>
-                </div>
-              </div>
             </div>
 
-            <div
-              className="db-menu"
-              style={{
-                display: showProfileMenu ? "block" : "none",
-                position: "fixed",
-                top: 74,
-                right: 18,
-                bottom: "auto",
-                width: "300px",
-                maxWidth: "calc(100vw - 24px)",
-                height: "auto",
-                maxHeight: "calc(100vh - 92px)",
-                overflowY: "auto",
-                zIndex: 99999,
-                background: "#fff",
-                borderRadius: 12,
-                boxShadow: "0 16px 40px rgba(0,0,0,0.16)",
-              }}
-            >
-              <span
-                className="material-icons db-menu-clo"
-                onClick={() => setShowProfileMenu(false)}
-                style={{ cursor: "pointer" }}
-              >
-                close
-              </span>
-
-              <div className="ud-lhs-s1" style={{ marginBottom: 8, padding: 8 }}>
-                <img
-                  src={profileImageUrl}
-                  alt=""
-                  loading="lazy"
-                  style={{ width: 42, height: 42 }}
-                />
-                <div className="ud-lhs-pro-bio">
-                  <h4 style={{ fontSize: 18, lineHeight: "20px", marginBottom: 2 }}>{fullName}</h4>
-                  <b style={{ fontSize: 11, lineHeight: "14px" }}>{joinDate}</b>
-                </div>
-              </div>
-
-              <div className="ud-menu-sec" style={{ marginTop: 0 }}>
-                <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-                  {profileMenuItems.map((item) => (
-                    <li key={item.label} style={{ marginBottom: 4 }}>
-                      {renderMenuLink(item)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            {/* Account button (photo + My Profile / My Dashboard / Logout), all screen sizes. */}
+            <HeaderAccountMenu />
 
             <div className="mob-menu">
               <div
@@ -922,16 +855,26 @@ function MarketplaceLocationDialog({
             </select>
           </label>
           <label>State
-            <select value={state?.id || ""} onChange={(event) => void changeState(Number(event.target.value))} disabled={!country || Boolean(loading)}>
-              <option value="">Select state</option>
-              {states.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <SearchableSelect
+              value={state ? String(state.id) : ""}
+              options={states.map((item) => ({ value: String(item.id), label: item.name }))}
+              onChange={(value) => void changeState(Number(value))}
+              disabled={!country || Boolean(loading)}
+              placeholder="Select state"
+              searchPlaceholder="Search state"
+              emptyText="No state matches"
+            />
           </label>
           <label>City
-            <select value={city?.id || ""} onChange={(event) => setCity(cities.find((item) => item.id === Number(event.target.value)))} disabled={!state || Boolean(loading)}>
-              <option value="">Select city</option>
-              {cities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <SearchableSelect
+              value={city ? String(city.id) : ""}
+              options={cities.map((item) => ({ value: String(item.id), label: item.name }))}
+              onChange={(value) => setCity(cities.find((item) => item.id === Number(value)))}
+              disabled={!state || Boolean(loading)}
+              placeholder="Select city"
+              searchPlaceholder="Search city"
+              emptyText="No city matches"
+            />
           </label>
         </div>
         {loading ? <p className="marketplace-location-status"><span />{loading}</p> : null}

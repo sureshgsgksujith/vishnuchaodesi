@@ -87,7 +87,7 @@ export default function HeaderSearchSuggestions({
 
       <SuggestionGroup
         title="Yellow Pages"
-        icon="storefront"
+        icon="store"
         items={yellowPages.map((item) => ({
           id: `yellow-${item.id}`,
           title: item.title,

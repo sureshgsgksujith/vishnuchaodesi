@@ -213,9 +213,9 @@ function EventDetail({ listing }: { listing: ListingSummary }) {
           <span className="event-detail-badge">{listing.subCategory || "Events & Tickets"}</span>
           <h1>{event.title}</h1>
           <div className="event-detail-meta">
-            <span><i className="material-icons">event</i>{event.date}</span>
-            <span><i className="material-icons">schedule</i>{event.time}</span>
-            <span><i className="material-icons">place</i>{event.location}</span>
+            {event.date ? <span><i className="material-icons">event</i>{event.date}</span> : null}
+            {event.time ? <span><i className="material-icons">schedule</i>{event.time}</span> : null}
+            {event.location ? <span><i className="material-icons">place</i>{event.location}</span> : null}
           </div>
         </div>
       </section>
@@ -385,7 +385,7 @@ function buildEventView(listing: ListingSummary, attrs: LooseRecord) {
     time: timeValue,
     venue,
     address,
-    location: [venue, locality, city].filter(Boolean).join(", "),
+    location: joinUniqueParts([venue, locality, city]),
     mapQuery: mapLatLong || (latitude && longitude ? `${latitude},${longitude}` : [address, locality, city].filter(Boolean).join(", ")),
     ticketType,
     capacity,
@@ -755,7 +755,24 @@ function getCategoryAttributes(listing: ListingSummary): LooseRecord {
     : {};
 }
 
-function firstValue(records: Array<Record<string, LooseValue> | undefined | ListingSummary>, keys: string[]) {
+// "Novi, Michigan" + "Novi, Michigan" + "Novi" -> "Novi, Michigan"
+function joinUniqueParts(values: Array<string | undefined>) {
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const value of values) {
+    for (const part of String(value || "").split(",")) {
+      const trimmed = part.trim();
+      const key = trimmed.toLowerCase();
+      if (trimmed && !seen.has(key)) {
+        seen.add(key);
+        parts.push(trimmed);
+      }
+    }
+  }
+  return parts.join(", ");
+}
+
+function firstValue(records:Array<Record<string, LooseValue> | undefined | ListingSummary>, keys: string[]) {
   for (const record of records) {
     if (!record) continue;
     for (const key of keys) {

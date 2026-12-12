@@ -248,7 +248,7 @@ export default function DashboardPage() {
         <div className="cd-cen-intr">
           <div className="cd-cen-intr-inn">
             <h2>
-              Welcom back, <b>{fullName}</b>
+              Welcome back, <b>{fullName}</b>
             </h2>
             <p>
               Stay up to date reports in your listing, products, events and blog

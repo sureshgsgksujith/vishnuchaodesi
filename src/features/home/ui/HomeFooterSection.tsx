@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import MobileBottomNav from "../../../shared/components/MobileBottomNav";
 import {
   getAllServiceDirectoryTree,
   type AllServiceCategoryOption,
@@ -57,13 +56,37 @@ function loadFooterLocalServiceCategories() {
   return localServiceCategoriesRequest;
 }
 
+const fallbackSlugByName = new Map(
+  fallbackListingCategoryTree.map((category) => [category.name, category.slug]),
+);
+
+/**
+ * The category tree can hold two categories with the same name (the live
+ * data has "Events & Tickets" twice), which showed the link twice. Keep one
+ * per name: the one whose slug matches the app's built-in tree, else the first.
+ */
+function uniqueCategoriesByName(categories: ListingCategoryOption[]) {
+  const byName = new Map<string, ListingCategoryOption>();
+
+  for (const category of categories) {
+    const kept = byName.get(category.name);
+    if (!kept || (kept.slug !== fallbackSlugByName.get(category.name) && category.slug === fallbackSlugByName.get(category.name))) {
+      byName.set(category.name, category);
+    }
+  }
+
+  return categories.filter((category) => byName.get(category.name) === category);
+}
+
 function loadFooterClassifiedCategories() {
   if (cachedClassifiedCategories && Date.now() - classifiedCategoriesCachedAt < FOOTER_CACHE_TTL_MS) {
     return Promise.resolve(cachedClassifiedCategories);
   }
   classifiedCategoriesRequest ??= getListingCategoryTree()
     .then((items) => {
-      cachedClassifiedCategories = (items || []).filter((category) => classifiedCategoryNames.has(category.name));
+      cachedClassifiedCategories = uniqueCategoriesByName(
+        (items || []).filter((category) => classifiedCategoryNames.has(category.name)),
+      );
       classifiedCategoriesCachedAt = Date.now();
       return cachedClassifiedCategories;
     })
@@ -72,6 +95,7 @@ function loadFooterClassifiedCategories() {
   return classifiedCategoriesRequest;
 }
 
+/** The phone bottom bar is rendered once for every screen in AppRouter. */
 export default function HomeFooterSection() {
   const { activeCity } = useHomeSelectedLocation();
   const [localServiceCategories, setLocalServiceCategories] = useState<AllServiceCategoryOption[]>(cachedLocalServiceCategories || []);
@@ -151,11 +175,11 @@ export default function HomeFooterSection() {
               <h4>Get In Touch</h4>
               <p>Address: 39555 Orchard Hill Place, Suite 203, Novi, MI 48375.</p>
               <p>
-                Phone:
+                Phone:{" "}
                 <a href="tel:+12484304014">+1 248 430 4014</a>
               </p>
               <p>
-                Email:
+                Email:{" "}
                 <a href="mailto:info@chaodesi.com">info@chaodesi.com</a>
               </p>
             </div>
@@ -236,7 +260,6 @@ export default function HomeFooterSection() {
         </div>
       </section>
 
-      <MobileBottomNav />
     </>
   );
 }

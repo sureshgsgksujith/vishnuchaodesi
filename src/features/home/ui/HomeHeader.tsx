@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { OPEN_MOBILE_MENU_EVENT } from "../../../shared/components/MobileBottomNav";
+import GlobalBackButton from "../../../shared/components/GlobalBackButton";
+import HeaderAccountMenu from "./HeaderAccountMenu";
 import { useLogoNavigationTarget } from "../../../shared/navigation/logoTarget";
 import { categoryLinks, useExploreCategories } from "./exploreMenuData";
 import { useHomeSelectedLocation } from "../hooks/useHomeSelectedLocation";
@@ -58,6 +60,7 @@ export default function HomeHeader() {
       <div className="container">
         <div className="row">
           <div className="hom-nav db-open">
+            <GlobalBackButton variant="header" />
             <Link to={logoTarget} className="top-log">
               <img
                 src="/template-17/images/home/logo-white.png"
@@ -156,10 +159,8 @@ export default function HomeHeader() {
             </div>
 
             <div className="chaodesi-header-actions">
+              {/* "Sign in" now lives in the account button (HeaderAccountMenu). */}
               <ul className="bl">
-                <li>
-                  <Link to="/login">Sign in</Link>
-                </li>
                 <li>
                   <Link to={addActionHref}>{addActionLabel}</Link>
                 </li>
@@ -179,6 +180,8 @@ export default function HomeHeader() {
             >
               <i className="material-icons" aria-hidden="true">search</i>
             </button>
+
+            <HeaderAccountMenu />
 
             <div className="mob-menu">
               <div className="mob-me-ic" onClick={() => setShowMobileMenu(true)} role="button" aria-label="Open menu" tabIndex={0}>

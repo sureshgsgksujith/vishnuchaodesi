@@ -2253,3 +2253,601 @@
     font-size: 21px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Phones: classifieds landing page (/classifieds/index)
+ * - Category cards two per row, compact, equal height.
+ * - Hero text gets a soft panel so it stays readable over any uploaded
+ *   banner image (some admin banners have their own text baked in).
+ * ------------------------------------------------------------------------ */
+@media (max-width: 575px) {
+  .classified-hero .modu-hom-ban-inn .row {
+    margin: 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(2px);
+  }
+
+  .classified-hero h1 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .classified-hero p {
+    margin-top: 4px;
+    margin-bottom: 0;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .classified-hero-dots {
+    bottom: 5px;
+  }
+
+  .classified-category-section {
+    padding: 18px 0 26px;
+  }
+
+  .classified-category-section .container {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .classified-section-title {
+    margin-bottom: 14px;
+  }
+
+  .classified-section-title h2 {
+    font-size: 20px;
+  }
+
+  .classified-category-grid ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .classified-category-grid li {
+    display: flex;
+  }
+
+  .classified-category-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .classified-category-card .plac-hom-box-im {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .classified-category-card .ad-box-txt {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 8px 12px;
+  }
+
+  /* Long names ("Electronics & Appliances") wrap instead of being cut. */
+  .classified-category-card .ad-box-txt h3 {
+    overflow: visible;
+    font-size: 14px;
+    line-height: 1.25;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .classified-category-card .ad-box-txt span {
+    margin-top: 4px;
+    font-size: 11px;
+  }
+
+  /* No lift-on-hover on touch screens; it sticks after a tap. */
+  .classified-category-card:hover {
+    transform: none;
+  }
+}
+
+/* Phones: "Today Popular Ads" shows about two cards at a time, and the
+ * "Submit a Post" call-to-action stacks its button under the text. */
+@media (max-width: 575px) {
+  .classified-popular-section {
+    padding: 26px 0 30px;
+  }
+
+  /* The template's negative .row margins plus width:100% pushed this row
+   * 12px to the left; keep it centred inside the container. */
+  .classified-popular-section .row {
+    width: auto;
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  /* Same left/right edges as the category grid above (32px each side). */
+  .classified-popular-head,
+  .classified-popular-scroll {
+    width: calc(100vw - 64px);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .classified-popular-head {
+    margin-bottom: 14px;
+  }
+
+  .classified-popular-head .plac-det-tit-inn h2 {
+    font-size: 20px;
+  }
+
+  .classified-popular-row {
+    gap: 12px;
+  }
+
+  .classified-popular-row > li {
+    flex: 0 0 calc((100vw - 76px) / 2);
+    width: calc((100vw - 76px) / 2);
+    min-width: 0;
+  }
+
+  .classified-popular-row .classified-ad-card {
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .classified-popular-row .classified-ad-card .plac-hom-box-im {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .classified-popular-row .classified-ad-card .ad-box-txt {
+    min-height: 0;
+    padding: 10px 10px 12px;
+  }
+
+  .classified-popular-row .classified-ad-card .ad-box-txt h3 {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  @keyframes classifiedPopularMarquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+
+    to {
+      transform: translate3d(calc(-50% - 6px), 0, 0);
+    }
+  }
+
+  .classified-submit-block.plac-hom-tit-ic-sugg {
+    /* The template gives this box a fixed width that overflows on phones;
+     * size it to the category grid's edges instead. */
+    width: calc(100vw - 64px);
+    max-width: none;
+    margin: 20px auto 26px;
+    padding: 16px 16px 16px 70px;
+  }
+
+  .classified-submit-block.plac-hom-tit-ic-sugg::before {
+    left: 16px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .classified-submit-block.plac-hom-tit-ic-sugg a {
+    position: static;
+    display: inline-block;
+    margin-top: 10px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phones: classified ads list (/classifieds/ads-all)
+ * Two compact ad cards per row, title up to two lines, location and age on
+ * their own lines, same edges as the heading/filters above.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 575px) {
+  .classified-list-results {
+    margin: 0 -6px;
+  }
+
+  .classified-list-results > li {
+    display: flex;
+    width: 50% !important;
+    padding: 0 6px 12px !important;
+  }
+
+  .classified-list-results .classified-ad-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .classified-list-results .classified-ad-card .plac-hom-box-im {
+    position: relative;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .classified-list-results .classified-ad-card .plac-hom-box-im h4 {
+    left: 8px;
+    bottom: 8px;
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .classified-list-results .classified-ad-card .ad-box-txt {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 9px 10px 10px;
+  }
+
+  .classified-list-results .classified-ad-card .ad-box-txt h3 {
+    display: -webkit-box;
+    padding: 0 0 6px;
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .classified-list-results .classified-ad-card .loc,
+  .classified-list-results .classified-ad-card .dat {
+    display: block;
+    width: 100%;
+  }
+
+  .classified-list-results .classified-ad-card .loc {
+    color: #4b5565;
+    font-size: 11px;
+  }
+
+  .classified-list-results .classified-ad-card .dat {
+    margin-top: auto;
+    padding-top: 4px;
+    color: #6b7280;
+    font-size: 10px;
+  }
+
+  .classified-pagination {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .classified-pagination button {
+    min-width: 96px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 575px) {
+  /* 12px page gutters (the shell had 9px) and an even 10px grid. */
+  .classified-list-page .classified-public-shell {
+    width: auto;
+    max-width: none;
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .classified-list-page .classified-list-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+
+  .classified-list-page .classified-list-results > li {
+    width: auto !important;
+    padding: 0 !important;
+  }
+
+  .classified-list-page .classified-list-results .classified-ad-card {
+    margin: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phones: classified ad details (/classifieds/ads-details)
+ * No empty band under the header, a 4:3 photo instead of a full-screen one,
+ * one 12px gutter instead of cards nested in padded cards, and related
+ * posts two per row.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 575px) {
+  .classified-detail-page {
+    padding-top: 12px;
+  }
+
+  .classified-detail-page > .container {
+    width: auto;
+    margin: 0 12px;
+    padding: 0;
+  }
+
+  .classified-detail-page .classified-detail-shell .ad-post-detai-ban {
+    padding: 8px;
+  }
+
+  .classified-detail-page .classified-detail-images img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+  }
+
+  .classified-detail-page .classified-gallery-dots {
+    padding: 10px 0 4px;
+  }
+
+  .classified-detail-page .classified-detail-shell .eve-deta-body {
+    margin-top: 12px;
+    padding: 16px 14px 20px;
+  }
+
+  .classified-detail-page .eve-deta-body-main {
+    margin: 0;
+    padding: 0;
+  }
+
+  .classified-detail-page .eve-deta-body-main > .lhs {
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  .classified-detail-page .classified-detail-shell > .rhs {
+    margin-top: 12px;
+  }
+
+  .classified-detail-page .classified-detail-side-stats,
+  .classified-detail-page .classified-company-info,
+  .classified-detail-page .classified-detail-shell .list-rhs-form {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+
+  .classified-detail-page .classified-detail-actions {
+    margin: 20px 0 24px;
+  }
+
+  .classified-detail-page .classified-related-posts {
+    margin-top: 24px;
+    padding: 22px 0 28px;
+  }
+
+  .classified-detail-page .classified-related-posts h4 {
+    margin-bottom: 14px;
+    font-size: 20px;
+  }
+
+  /* One row you swipe sideways; about two cards visible, the next one
+   * peeking in so it's obvious there are more. */
+  .classified-detail-page .classified-related-posts .classified-card-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .classified-detail-page .classified-related-posts .classified-card-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .classified-detail-page .classified-related-posts .classified-card-row > li {
+    flex: 0 0 44%;
+    scroll-snap-align: start;
+  }
+
+  .classified-detail-page .classified-related-card {
+    border-radius: 12px;
+  }
+
+  .classified-detail-page .classified-related-card .all-pro-img {
+    padding: 0;
+  }
+
+  .classified-detail-page .classified-related-card .all-pro-img img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+
+  .classified-detail-page .classified-related-card .all-pro-txt {
+    padding: 9px 10px 12px;
+  }
+
+  .classified-detail-page .classified-related-card .all-pro-txt h4 {
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .classified-detail-page .classified-related-card .pri {
+    text-align: left;
+  }
+
+  .classified-detail-page .classified-related-card .pro-off {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 575px) {
+  /* .head is a template .row with -12px margins: keep the title and
+   * breadcrumb inside the card padding like the rest of the text. */
+  .classified-detail-page .eve-deta-body-main .head {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .classified-detail-page .eve-deta-body-main .a_name {
+    margin: 10px 0 12px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+}
+
+/* Date / views badges: the template positions the icon absolutely over the
+ * text ("Aug 24" and the view count were hidden under it). Let the icon sit
+ * in the flex row instead, before the text. */
+.classified-detail-shell .blog-bred-post-date span::before {
+  position: static;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.classified-detail-shell .blog-bred-post-date span {
+  padding: 4px 10px;
+}
+
+@media (max-width: 575px) {
+  .classified-detail-page .classified-detail-shell .blog-bred-post-date {
+    margin-bottom: 16px;
+    padding: 0 0 4px;
+  }
+
+  .classified-detail-page .eve-bred-crum {
+    padding: 0;
+  }
+
+  .classified-detail-page .classified-detail-shell .as-details .desc {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 575px) {
+  /* "Share now" and "Save" as two equal buttons side by side. The icon in
+   * Save was a full-width block, which pushed the label to the far right. */
+  .classified-detail-page .classified-detail-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .classified-detail-page .classified-detail-shell .share-new,
+  .classified-detail-page .classified-save-action {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+
+  .classified-detail-page .classified-save-action i,
+  .classified-detail-page .classified-detail-shell .share-new i {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+  }
+
+  .classified-detail-page .classified-action-status {
+    grid-column: 1 / -1;
+  }
+
+  /* Location line: pin icon right next to the address. */
+  .classified-detail-page .adost-bio-2 {
+    padding: 18px 16px 8px;
+  }
+
+  .classified-detail-page .adost-bio-2 .a_addr {
+    padding-left: 24px;
+  }
+}
+
+/* The template's `.addr:before { margin: -3px 0 0 -28px }` pulled the pin
+ * outside the card; this block positions it itself. */
+.classified-detail-shell .adost-bio-2 p.addr::before {
+  margin: 0;
+}
+
+@media (max-width: 575px) {
+  .classified-detail-page .adost-bio-2 p.addr::before {
+    top: 0;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 575px) {
+  /* Related post titles: up to two lines, same left edge as the price. */
+  .classified-detail-page .classified-related-card .all-pro-txt h4 {
+    display: -webkit-box;
+    min-height: calc(2 * 1.3em);
+    padding: 0;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* Map under the Location tab's details. */
+.classified-location-map {
+  margin-top: 18px;
+}
+
+.classified-location-map iframe {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 1px solid #dfe6f0;
+  border-radius: 12px;
+  background: #eef2f7;
+}
+
+.classified-location-map a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #0d6efd;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.classified-location-map a:hover {
+  background: #0b5ed7;
+  color: #fff;
+  text-decoration: none;
+}
+
+.classified-location-map a i {
+  font-size: 18px;
+}
+
+@media (max-width: 575px) {
+  .classified-location-map {
+    margin-top: 14px;
+  }
+
+  .classified-location-map iframe {
+    height: 220px;
+    border-radius: 10px;
+  }
+
+  .classified-location-map a {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+}

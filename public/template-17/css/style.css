@@ -29935,10 +29935,16 @@ select.ls-input {
         display: none;
     }
 
+    /* overflow-x clips the active circle's shadow, so pad the scroll box
+       enough to hold it; the negative top margin and smaller bottom margin
+       keep the stepper where it was. */
     .spa-biz-page .spaw-stepper {
+        box-sizing: border-box;
         max-width: 100%;
         overflow-x: auto;
-        padding-bottom: 6px;
+        padding: 10px 18px 26px;
+        margin-top: -10px;
+        margin-bottom: 26px;
     }
     .spa-biz-page .spaw-form-card {
         padding: 18px 16px;

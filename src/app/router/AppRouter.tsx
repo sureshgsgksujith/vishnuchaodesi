@@ -8,6 +8,8 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { customerTemplateRoutes } from "./customerTemplateRoutes";
+import MobileBottomNav from "../../shared/components/MobileBottomNav";
+import GlobalBackButton from "../../shared/components/GlobalBackButton";
 import {
   clearCustomerSession,
   isCustomerAuthenticated,
@@ -414,6 +416,7 @@ export function AppRouter() {
   ];
 
   return (
+    <>
     <RouteSuspense>
       <ScrollToTop />
       <CustomerLinkBridge />
@@ -1122,5 +1125,11 @@ export function AppRouter() {
         />
       </Routes>
     </RouteSuspense>
+    {/* One bottom bar for every screen (shown at <=992px by mobile-layout.css),
+        outside the Suspense so it stays put while a lazy page loads. */}
+    <MobileBottomNav />
+    {/* Back arrow on every page except Home (see GlobalBackButton.tsx). */}
+    <GlobalBackButton />
+    </>
   );
 }

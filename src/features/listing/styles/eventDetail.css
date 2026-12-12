@@ -432,8 +432,9 @@
 }
 
 @media (max-width: 991px) {
+  /* minmax(0, 1fr) so wide children (tabs, data rows) can't push cards past the screen edge */
   .event-detail-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .event-detail-side {
@@ -451,8 +452,65 @@
     padding-top: 72px;
   }
 
+  .event-detail-wrap {
+    padding: 0 12px;
+  }
+
+  .event-detail-hero {
+    padding: 20px 0 22px;
+  }
+
+  .event-detail-crumb {
+    margin-bottom: 10px;
+  }
+
+  /* The event title is the h1 right below; show it once. */
+  .event-detail-crumb span {
+    display: none;
+  }
+
+  .event-detail-crumb a:nth-last-of-type(1)::after {
+    content: none;
+  }
+
+  .event-detail-badge {
+    font-size: 11px;
+    margin-bottom: 10px;
+    padding: 5px 11px;
+  }
+
   .event-detail-hero h1 {
-    font-size: 28px;
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .event-detail-meta {
+    gap: 8px 18px;
+  }
+
+  .event-detail-meta span {
+    font-size: 14px;
+  }
+
+  .event-detail-body {
+    padding: 16px 0 32px;
+  }
+
+  .event-detail-section,
+  .event-ticket-panel {
+    margin-bottom: 14px;
+    padding: 16px;
+  }
+
+  .event-detail-section h2,
+  .event-ticket-panel h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .event-detail-section p {
+    font-size: 14px;
+    line-height: 1.6;
   }
 
   .event-detail-info-grid,

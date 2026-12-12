@@ -548,7 +548,8 @@ $("#top-select-search").on('click', function () {
 });
 $(".hom-top").mouseleave(function () {
     $(".tser-res2").removeClass("act");
-});if ($(".chosen-select").length > 0) {
+});
+if ($.fn && $.fn.chosen && $(".chosen-select").length > 0) {
     $(function () {
         $('.chosen-select').chosen();
     });

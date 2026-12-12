@@ -400,7 +400,7 @@ export default function InvitationManagePage() {
                               </small>
                             </span>
                             {customer.isVerified && (
-                              <span className="material-icons">verified</span>
+                              <span className="material-icons">verified_user</span>
                             )}
                           </button>
                         ))}

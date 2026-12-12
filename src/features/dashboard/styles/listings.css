@@ -2017,6 +2017,85 @@ body:has(.login-reg) .chaodesi-chatbot {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
+/* Uploaded-photo tiles. The template's ".log div button.btn" rule would turn
+   the remove button into a full-width blue pill, so these selectors are
+   deliberately more specific. */
+.listing-gallery-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  text-align: left;
+  width: 100%;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview {
+  position: relative;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #f6f6f6;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview button.btn.btn-danger {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  line-height: 1;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview button.btn.btn-danger .material-icons {
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview-meta {
+  padding: 8px 10px;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview-meta span,
+.listing-gallery-preview-grid .listing-gallery-preview-meta small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview-meta span {
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.listing-gallery-preview-grid .listing-gallery-preview-meta small {
+  color: #777;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
 .classified-form-card > .btn.btn-primary,
 .classified-form-card .classified-step-actions .btn,
 .classified-form-card .row > .col-md-12 > .btn.btn-primary {
@@ -2425,14 +2504,20 @@ body:has(.login-reg) .chaodesi-chatbot {
   .listing-menu-grid-cell::before,
   .listing-menu-list-actions::before {
     content: attr(data-label);
+    /* The legacy template (template-17/css/style.css) gives every :before
+       position:absolute and the Material Icons font, which made these labels
+       overlap the values. Keep them in the first grid column as text. */
+    position: static;
+    font-family: inherit;
     color: #17233f;
     font-size: 13px;
     font-weight: 900;
   }
 
   .listing-menu-list-actions {
-    grid-template-columns: 120px minmax(0, 1fr);
-    justify-content: stretch;
+    /* Label, then the Edit and Delete buttons side by side. */
+    grid-template-columns: 120px auto auto;
+    justify-content: start;
   }
 
   .listing-menu-list-actions .listing-menu-icon-btn {
@@ -2632,7 +2717,7 @@ body:has(.login-reg) .chaodesi-chatbot {
   }
 
   .listing-menu-list-actions {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 96px auto auto;
   }
 
   .listing-plan-modal-backdrop {

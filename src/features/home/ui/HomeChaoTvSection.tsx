@@ -131,7 +131,16 @@ function ChaoTvCard({
   const videoSource = getChaoTvVideoSource(item);
   const preview = (
     <>
-      <img src={getChaoTvThumbnail(item)} alt={item.title} loading="lazy" />
+      {/* Decorative: the title is shown below. A broken thumbnail is hidden
+          so the card's dark background shows instead of the alt text. */}
+      <img
+        src={getChaoTvThumbnail(item)}
+        alt=""
+        loading="lazy"
+        onError={(event) => {
+          event.currentTarget.style.visibility = "hidden";
+        }}
+      />
       <span className="home-chao-tv-shade" />
       <span className="home-chao-tv-play"><i className="material-icons">play_arrow</i></span>
       <strong>{item.title}</strong>

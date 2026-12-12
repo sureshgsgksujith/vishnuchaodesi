@@ -16,6 +16,9 @@ export default function ListingStartPage() {
           setUsage(data);
         }
       })
+      .catch(() => {
+        // Usage is optional here: without it the page shows the default listing choices.
+      })
       .finally(() => {
         if (isActive) {
           setIsLoadingUsage(false);

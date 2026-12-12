@@ -1212,8 +1212,63 @@ img.astrology-profile-avatar {
     width: min(100% - 20px, 1180px);
   }
 
+  .astrology-hero,
   .astrology-hero--profile {
-    padding: 26px 0;
+    padding: 18px 0 20px;
+  }
+
+  .astrology-hero-grid {
+    position: relative;
+    gap: 0;
+  }
+
+  .astrology-hero h1,
+  .astrology-hero--profile h1 {
+    margin: 10px 0 6px;
+    padding-right: 84px;
+    font-size: 26px;
+  }
+
+  .astrology-hero p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .astrology-hero .astrology-kicker {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+
+  .astrology-hero-actions {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .astrology-hero-actions a {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 0 14px;
+  }
+
+  .astrology-hero img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 76px;
+    margin: 0;
+  }
+
+  .astrology-hero--profile .astrology-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .astrology-hero--profile h1 {
+    padding-right: 0;
+  }
+
+  .astrology-section {
+    padding: 20px 0;
   }
 
   .astrology-hero--profile img {
@@ -1221,11 +1276,49 @@ img.astrology-profile-avatar {
   }
 
   .astrology-form-grid,
-  .astrology-expert-card,
-  .astrology-price-row {
+  .astrology-expert-card {
     align-items: flex-start;
     grid-template-columns: 1fr;
     flex-direction: column;
+  }
+
+  /* The hero already says "Astrology Reports"; show the title once on phones. */
+  .astrology-section-head--reports {
+    display: none;
+  }
+
+  .astrology-report-grid {
+    gap: 12px;
+  }
+
+  .astrology-report-card {
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .astrology-report-card h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .astrology-report-card p {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .astrology-price-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .astrology-report-card a {
+    min-height: 38px;
   }
 
   .astrology-expert-actions {

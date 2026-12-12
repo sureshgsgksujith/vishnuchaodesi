@@ -1955,25 +1955,15 @@
   align-items: center;
   display: grid;
   gap: 14px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-height: 58px;
 }
 
-.sq-subnav-home,
 .sq-list-biz-btn-react {
   align-items: center;
   display: inline-flex;
   justify-content: center;
   text-decoration: none;
-}
-
-.sq-subnav-home {
-  background: #f3f6fb;
-  border: 1px solid #dbe5f1;
-  border-radius: 8px;
-  color: #071b3a;
-  height: 38px;
-  width: 42px;
 }
 
 .sq-subnav-links-react {
@@ -2065,6 +2055,168 @@
   gap: 14px;
   margin-top: 28px;
   max-width: 660px;
+}
+
+/* Category explorer under the hero text: group tabs, then the services in
+ * the chosen group. These had no styles, so the links ran together. */
+.sq-category-explorer-react {
+  margin-top: 18px;
+  max-width: 700px;
+}
+
+.sq-category-tabs-react {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.sq-category-tabs-react::-webkit-scrollbar {
+  display: none;
+}
+
+.sq-category-tabs-react a {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  color: #ffffff;
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 6px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sq-category-tabs-react a.active,
+.sq-category-tabs-react a:hover {
+  background: #ff8311;
+  border-color: #ff8311;
+  color: #ffffff;
+}
+
+.sq-category-links-react {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sq-category-links-react a {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  font-size: 12.5px;
+  font-weight: 700;
+  gap: 4px;
+  padding: 6px 10px;
+  text-decoration: none;
+}
+
+.sq-category-links-react a.active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b195d;
+}
+
+.sq-category-links-react a .material-icons {
+  color: #16a34a;
+  font-size: 15px;
+}
+
+.sq-list-biz-label-short {
+  display: none;
+}
+
+/* Phones: the related-services bar is one compact row that scrolls with the
+ * page. As a sticky bar it sat a header-height too low on signed-in pages
+ * (leaving a grey band) and, at two rows, covered the top of the screen. */
+@media (max-width: 767px) {
+  .sq-subnav-react {
+    position: static;
+  }
+
+  .service-quote-react-page .sq-subnav-react-inner {
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding-bottom: 8px;
+    padding-top: 8px;
+  }
+
+  .service-quote-react-page .sq-list-biz-btn-react {
+    grid-column: auto;
+    justify-self: end;
+  }
+
+  .sq-list-biz-label-full {
+    display: none;
+  }
+
+  .sq-list-biz-label-short {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .sq-subnav-links-react {
+    scrollbar-width: none;
+  }
+
+  .sq-subnav-links-react a {
+    font-size: 12px;
+    padding: 7px 11px;
+  }
+
+  .sq-list-biz-btn-react {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 0 12px;
+  }
+
+  .service-quote-react-page .sq-hero-react {
+    padding: 18px 0 28px;
+  }
+
+  .sq-detail-crumb {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .service-quote-react-page .sq-hero-left-react h1 {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .sq-hero-left-react > p {
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .sq-category-explorer-react {
+    margin-top: 14px;
+  }
+
+  .sq-category-tabs-react a {
+    font-size: 12px;
+    padding: 5px 11px;
+  }
+
+  .sq-category-links-react {
+    gap: 5px;
+  }
+
+  .sq-category-links-react a {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+
+  .sq-hero-providers-react {
+    margin-top: 18px;
+  }
 }
 
 .sq-hero-provider-card-react {
@@ -2901,7 +3053,7 @@
   }
 
   .sq-subnav-react-inner {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sq-list-biz-btn-react {
@@ -3803,5 +3955,882 @@
 
   .service-profile-info-list span {
     text-align: left;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Service detail page (/all-services-detailed) on phones. Last in the file so
+ * it wins over the older 980/680px rules above. Every block is tighter:
+ * provider cards, the "What ... are you looking for?" card, the "Compare ...
+ * providers" / "Selected services" cards and the quote pop-ups.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  /* Order on phones: heading and service tabs, then the "What ... are you
+   * looking for?" checklist, then the providers. Ticking a service reloads
+   * the providers directly below the checklist instead of above it, out of
+   * view. (.sq-hero-left-react's children join the column via contents.) */
+  .service-quote-react-page .sq-hero-grid-react {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .service-quote-react-page .sq-hero-left-react {
+    display: contents;
+  }
+
+  /* One list of services on phones, not three. The checklist below lists
+   * every service (with search and multi-select), so hide the copies:
+   * the tabs bar at the top, the service boxes under the group tabs, and
+   * the "Selected services" card (the ticks already show the selection).
+   * Group tabs stay: they are the only way to switch sub-category. The
+   * tabs bar's "List Your Business" is in the side menu (Add Business). */
+  .service-quote-react-page .sq-subnav-react,
+  .service-quote-react-page .sq-category-links-react,
+  .service-quote-react-page .sq-detail-support-grid > article:nth-child(2) {
+    display: none;
+  }
+
+  .service-quote-react-page .sq-category-tabs-react {
+    margin-bottom: 0;
+  }
+
+  /* Every block on the same left and right edges. */
+  .service-quote-react-page .sq-hero-grid-react > *,
+  .service-quote-react-page .sq-hero-left-react > *,
+  .service-quote-react-page .sq-hero-providers-react > * {
+    max-width: none;
+    width: 100%;
+  }
+
+  .service-quote-react-page .sq-quote-card-react {
+    margin-top: 16px;
+    order: 1;
+  }
+
+  .service-quote-react-page .sq-hero-providers-react {
+    order: 2;
+    scroll-margin-top: calc(var(--cd-header-h, 47px) + 8px);
+  }
+
+  /* Provider cards */
+  .service-quote-react-page .sq-hero-provider-card-react,
+  .service-quote-react-page .sq-hero-provider-card-react.drift-left {
+    gap: 10px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    margin-left: 0;
+    min-height: 0;
+    padding: 10px 12px 10px 10px;
+    width: 100%;
+  }
+
+  .service-quote-react-page .sq-hero-provider-card-react:hover {
+    transform: none;
+  }
+
+  /* Photo + category label stay their own size at the top; they stretched
+   * to the card's height, turning the label into a tall empty pill. */
+  .service-quote-react-page .sq-provider-media-react {
+    align-self: start;
+    gap: 5px;
+    grid-template-rows: 72px auto;
+  }
+
+  .service-quote-react-page .sq-provider-media-react > span {
+    align-self: start;
+    border-radius: 6px;
+    height: auto;
+  }
+
+  .service-quote-react-page .sq-hero-provider-avatar-react,
+  .service-quote-react-page .sq-hero-provider-image-react {
+    font-size: 22px;
+    min-height: 72px;
+  }
+
+  .service-quote-react-page .sq-provider-media-react > span {
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+
+  .service-quote-react-page .sq-provider-title-row-react {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .service-quote-react-page .sq-hero-provider-card-react h4 {
+    font-size: 14px;
+  }
+
+  /* Small tag sized to its text, at the left under the name (it was
+   * stretching across the card with the word pushed to the right). */
+  .service-quote-react-page .sq-provider-title-row-react .sq-provider-verified-react {
+    align-self: flex-start;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 9px;
+    gap: 3px;
+    justify-content: flex-start;
+    max-width: max-content;
+    padding: 2px 7px 2px 5px;
+    width: fit-content;
+  }
+
+  .service-quote-react-page .sq-provider-title-row-react .sq-provider-verified-react .material-icons {
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1;
+    width: auto;
+  }
+
+  .service-quote-react-page .sq-provider-title-row-react h4 {
+    flex: 1 1 100%;
+  }
+
+  .service-quote-react-page .sq-provider-tagline-react {
+    margin: 3px 0 6px !important;
+  }
+
+  .service-quote-react-page .sq-hero-provider-meta-react {
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  /* Location and phone: stacked, same width, so the card's right edge is even. */
+  .service-quote-react-page .sq-hero-provider-meta-react {
+    flex-direction: column;
+  }
+
+  .service-quote-react-page .sq-hero-provider-meta-react span {
+    align-items: flex-start;
+    font-size: 10.5px;
+    padding: 4px 6px;
+    width: 100%;
+  }
+
+  .service-quote-react-page .sq-provider-card-footer-react {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  /* "View details" spans the text column instead of floating on its own. */
+  .service-quote-react-page .sq-provider-card-footer-react a {
+    min-height: 34px;
+    width: 100%;
+  }
+
+  .service-quote-react-page .sq-provider-status-react {
+    font-size: 13px;
+    min-height: 0;
+    padding: 12px 14px;
+    width: 100%;
+  }
+
+  /* "What ... are you looking for?" card */
+  .service-quote-react-page .sq-quote-card-react {
+    padding: 14px;
+  }
+
+  .service-quote-react-page .sq-quote-card-react h2 {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .service-quote-react-page .sq-check-list-react {
+    gap: 6px;
+    margin: 10px 0;
+    max-height: 240px;
+  }
+
+  .service-quote-react-page .sq-check-list-react label {
+    min-height: 36px;
+  }
+
+  .service-quote-react-page .sq-btn-get-started-react {
+    font-size: 13px;
+    min-height: 40px;
+  }
+
+  /* "Compare ... providers near ..." and "Selected services" */
+  .service-quote-react-page .sq-detail-support {
+    padding: 20px 0 28px;
+  }
+
+  .service-quote-react-page .sq-detail-support-grid {
+    gap: 12px;
+  }
+
+  .service-quote-react-page .sq-detail-support-grid article {
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .service-quote-react-page .sq-detail-support-grid h2,
+  .service-quote-react-page .sq-detail-support-grid h3 {
+    font-size: 17px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .service-quote-react-page .sq-detail-support-grid p {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .service-quote-react-page .sq-selected-tags {
+    gap: 6px;
+  }
+
+  .service-quote-react-page .sq-selected-tags span {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
+  /* Quote pop-ups: readable text, and the form scrolls inside the screen. */
+  .sq-modal-backdrop-react {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .sq-modal-react {
+    gap: 8px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 16px;
+    width: 100%;
+  }
+
+  .sq-modal-react h4 {
+    font-size: 16px;
+  }
+
+  .sq-modal-react p {
+    font-size: 12px;
+  }
+
+  .sq-modal-react label {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  /* 16px stops iPhones zooming the page when a field is tapped. */
+  .sq-modal-react input:not([type="checkbox"]):not([type="radio"]),
+  .sq-modal-react select,
+  .sq-modal-react textarea {
+    font-size: 16px;
+    min-height: 38px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Provider profile page (/local-service-details/:id) on phones. Last in the
+ * file so it wins over the desktop-sized tabs, hero and buttons above.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .service-profile-page .service-profile-tabs {
+    min-height: 38px;
+    padding: 0 6px;
+    scrollbar-width: none;
+  }
+
+  .service-profile-page .service-profile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .service-profile-page .service-profile-tabs a {
+    font-size: 12px;
+    font-weight: 600;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 10px;
+  }
+
+  .service-profile-page .service-profile-tabs .material-icons {
+    font-size: 16px;
+  }
+
+  .service-profile-page .service-profile-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .service-profile-page .service-profile-hero {
+    padding: 12px 0 16px;
+  }
+
+  .service-profile-page .service-profile-hero-grid {
+    gap: 14px;
+  }
+
+  /* Heading and category chip already show the name and category, so the
+   * breadcrumb keeps only "Home / Local Services". */
+  .service-profile-page .service-profile-crumb {
+    font-size: 12px;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .service-profile-page .service-profile-crumb > :nth-child(n + 4) {
+    display: none;
+  }
+
+  .service-profile-page .service-profile-hero h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .service-profile-page .service-profile-meta {
+    gap: 6px 12px;
+    margin-top: 10px;
+  }
+
+  .service-profile-page .service-profile-meta span {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .service-profile-page .service-profile-meta span:first-child {
+    padding: 4px 10px;
+  }
+
+  .service-profile-page .service-profile-meta .material-icons,
+  .service-profile-page .service-profile-actions .material-icons {
+    font-size: 15px;
+  }
+
+  .service-profile-page .service-profile-actions {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .service-profile-page .service-profile-actions a {
+    flex: 1 1 0;
+    font-size: 13px;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+
+  /* Photo becomes a small thumbnail with the service name beside it,
+   * instead of a card that fills the screen. */
+  .service-profile-page .service-profile-photo-card {
+    align-items: center;
+    border-radius: 12px;
+    box-shadow: none;
+    display: flex;
+    gap: 10px;
+    max-width: none;
+    padding: 6px;
+  }
+
+  .service-profile-page .service-profile-photo-card img,
+  .service-profile-page .service-profile-photo-card > div {
+    border-radius: 8px;
+    flex: 0 0 52px;
+    font-size: 24px;
+    height: 52px;
+    width: 52px;
+  }
+
+  .service-profile-page .service-profile-photo-card span {
+    background: transparent;
+    font-size: 13px;
+    margin-top: 0;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+  }
+}
+
+/* Feature items on the provider profile are links, so the box styles for
+ * `.service-profile-feature-grid div` never reached them: they showed as
+ * bare underlined links. */
+.service-profile-page .service-profile-feature-link {
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #dce6f2;
+  border-radius: 10px;
+  color: #102033;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+.service-profile-page .service-profile-feature-link:hover {
+  border-color: #ff9d4d;
+}
+
+.service-profile-page .service-profile-feature-link .material-icons {
+  color: #ff7a14;
+  flex: 0 0 auto;
+}
+
+.service-profile-page .service-profile-feature-link h4 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The country code select in the contact form gets the same box as the
+ * other fields. */
+.service-profile-contact-card .phone-number-input select {
+  background: #ffffff;
+  border: 1px solid #d7e1ee;
+  border-radius: 8px;
+  color: #102033;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 0 8px;
+}
+
+/* Provider profile body (About, Information, Features, Pricing, Service
+ * Areas, Contact Provider) on phones. */
+@media (max-width: 640px) {
+  .service-profile-page .service-profile-body {
+    gap: 12px;
+    padding-bottom: 24px;
+    padding-top: 12px;
+  }
+
+  .service-profile-page .service-profile-main {
+    gap: 12px;
+  }
+
+  .service-profile-page .service-profile-panel,
+  .service-profile-page .service-profile-contact-card {
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    padding: 14px;
+  }
+
+  .service-profile-page .service-profile-panel h2,
+  .service-profile-page .service-profile-contact-card h3 {
+    font-size: 17px;
+    margin: 0 0 10px;
+  }
+
+  .service-profile-page .service-profile-panel p,
+  .service-profile-page .service-profile-contact-card p {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+
+  /* Label left, value right, on one row; long values wrap under. */
+  .service-profile-page .service-profile-info-list li {
+    align-items: flex-start;
+    flex-direction: row;
+    font-size: 12px;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .service-profile-page .service-profile-info-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .service-profile-page .service-profile-info-list span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .service-profile-page .service-profile-feature-grid,
+  .service-profile-page .service-profile-pricing {
+    gap: 8px;
+  }
+
+  .service-profile-page .service-profile-feature-link {
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  .service-profile-page .service-profile-feature-link h4 {
+    font-size: 13px;
+  }
+
+  .service-profile-page .service-profile-pricing > div {
+    padding: 12px;
+  }
+
+  .service-profile-page .service-profile-pricing b {
+    font-size: 17px;
+  }
+
+  .service-profile-page .service-profile-location-box {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .service-profile-page .service-profile-location-box > i {
+    font-size: 18px;
+    padding: 7px;
+  }
+
+  .service-profile-page .service-profile-location-box h4 {
+    font-size: 14px;
+    margin: 2px 0 4px;
+  }
+
+  .service-profile-page .service-profile-location-box p,
+  .service-profile-page .service-profile-location-box ul {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .service-profile-page .service-profile-contact-lines {
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+
+  .service-profile-page .service-profile-contact-lines span {
+    font-size: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 8px 10px;
+  }
+
+  .service-profile-page .service-profile-contact-card form {
+    gap: 8px;
+  }
+
+  /* 16px stops iPhones zooming the page when a field is tapped. */
+  .service-profile-page .service-profile-contact-card input,
+  .service-profile-page .service-profile-contact-card select,
+  .service-profile-page .service-profile-contact-card textarea {
+    font-size: 16px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .service-profile-page .service-profile-contact-card textarea {
+    min-height: 84px;
+  }
+
+  .service-profile-page .service-profile-contact-card button {
+    font-size: 14px;
+    min-height: 42px;
+    width: 100%;
+  }
+}
+
+/* Map under the provider's service areas. */
+.service-profile-page .service-profile-map {
+  border: 1px solid #dce6f2;
+  border-radius: 10px;
+  height: 280px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.service-profile-page .service-profile-map iframe {
+  border: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .service-profile-page .service-profile-map {
+    height: 190px;
+    margin-top: 10px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * /all-services hero on phones: same compact layout as /local-services.
+ * Removes the 92px gap above the heading, separates the search fields, and
+ * turns the category tiles (two tall columns) into one swipeable row.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 680px) {
+  .all-services-page .all-services-hero {
+    min-height: 0;
+    padding: 16px 0 14px;
+  }
+
+  .all-services-page .all-services-hero-inner {
+    padding: 0 14px;
+  }
+
+  .all-services-page .all-services-kicker {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    margin-bottom: 6px;
+  }
+
+  .all-services-page .all-services-hero h1 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .all-services-page .all-services-copy {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin: 6px auto 0;
+  }
+
+  .all-services-page .all-services-local-search {
+    gap: 6px;
+    margin-top: 12px;
+    overflow: visible;
+  }
+
+  .all-services-page .all-services-local-location,
+  .all-services-page .all-services-local-search label,
+  .all-services-page .all-services-local-search label:first-of-type,
+  .all-services-page .all-services-local-search label:nth-of-type(1),
+  .all-services-page .all-services-local-search label:nth-of-type(2),
+  .all-services-page .all-services-local-search > button[type="submit"] {
+    border-radius: 7px;
+    border-right: 0;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 12px;
+  }
+
+  .all-services-page .all-services-local-search label {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .all-services-page .all-services-local-location {
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+  }
+
+  .all-services-page .all-services-local-location span,
+  .all-services-page .all-services-local-search select,
+  .all-services-page .all-services-local-search input {
+    font-size: 13px;
+  }
+
+  .all-services-page .all-services-local-search .material-icons {
+    font-size: 18px;
+  }
+
+  /* Same chevron and text start as the location field. */
+  .all-services-page .all-services-local-search select {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath fill='%238392c7' d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/%3E%3C/svg%3E") no-repeat right center / 18px;
+    cursor: pointer;
+    height: 36px;
+    overflow: hidden;
+    padding: 0 22px 0 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .all-services-page .all-services-local-search > button[type="submit"] {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+  }
+
+  .all-services-page .all-services-shortcuts {
+    display: flex;
+    gap: 8px;
+    margin: 12px -14px 0;
+    overflow-x: auto;
+    padding: 2px 14px 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .all-services-page .all-services-shortcuts::-webkit-scrollbar {
+    display: none;
+  }
+
+  .all-services-page .all-services-shortcuts button {
+    flex: 0 0 88px;
+    gap: 5px;
+    min-height: 74px;
+    padding: 8px 5px;
+    scroll-snap-align: start;
+  }
+
+  .all-services-page .all-services-shortcuts button:hover,
+  .all-services-page .all-services-shortcuts button:focus,
+  .all-services-page .all-services-shortcuts .all-services-shortcut-featured {
+    transform: none;
+  }
+
+  .all-services-page .all-services-shortcuts img,
+  .all-services-page .all-services-shortcuts .material-icons {
+    font-size: 22px;
+    height: 22px;
+    width: 22px;
+  }
+
+  .all-services-page .all-services-shortcuts span {
+    display: -webkit-box;
+    font-size: 10.5px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* /all-services directory below the hero on phones: counts two per row
+ * instead of four stacked boxes, and the service lists lose two of their
+ * three nested 16px paddings. */
+@media (max-width: 680px) {
+  .all-services-page .all-services-directory {
+    padding: 14px 0 28px;
+  }
+
+  .all-services-page .all-services-container {
+    padding: 0 10px;
+  }
+
+  .all-services-page .all-services-stat-grid {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .all-services-page .all-services-stat {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .all-services-page .all-services-layout,
+  .all-services-page .all-services-sections {
+    gap: 12px;
+  }
+
+  .all-services-page .all-services-section-card header {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .all-services-page .all-services-section-card h3 {
+    font-size: 15px;
+  }
+
+  .all-services-page .all-services-section-card header a {
+    font-size: 12.5px;
+  }
+
+  .all-services-page .all-services-group-grid {
+    gap: 8px;
+    padding: 0 8px 8px;
+  }
+
+  .all-services-page .all-services-group {
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .all-services-page .all-services-group h4 {
+    font-size: 14.5px;
+    margin-bottom: 8px;
+  }
+
+  .all-services-page .all-services-link-list {
+    gap: 6px 8px;
+  }
+
+  .all-services-page .all-services-group a {
+    font-size: 12.5px;
+  }
+
+  .all-services-page .all-services-provider-cta {
+    padding: 14px;
+  }
+}
+
+/* /all-services on phones, part 3.
+ * - Category tiles line up with the search fields instead of the screen edge.
+ * - Counts: one compact line of text each instead of 3-4 wrapped lines.
+ * - The hero tiles, the filter chips and the "Browse Categories" list all
+ *   offered the same categories; phones keep only the tiles (which filter
+ *   the same way, and the dropdown lists every category). The "Add your
+ *   service" box moves below the services instead of above them. */
+@media (max-width: 680px) {
+  .all-services-page .all-services-shortcuts {
+    margin: 12px 0 0;
+    padding: 2px 0 6px;
+  }
+
+  .all-services-page .all-services-stat {
+    align-items: center;
+    border-radius: 10px;
+    box-shadow: none;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .all-services-page .all-services-stat .material-icons {
+    border-radius: 8px;
+    font-size: 16px;
+    height: 28px;
+    width: 28px;
+  }
+
+  .all-services-page .all-services-stat > div {
+    min-width: 0;
+  }
+
+  .all-services-page .all-services-stat strong {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .all-services-page .all-services-stat span {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .all-services-page .all-services-stat-grid {
+    margin-bottom: 10px;
+  }
+
+  .all-services-page .all-services-filter-row,
+  .all-services-page .all-services-side > h3,
+  .all-services-page .all-services-side > nav {
+    display: none;
+  }
+
+  .all-services-page .all-services-directory-search {
+    margin-bottom: 12px;
+    padding: 0 12px;
+  }
+
+  .all-services-page .all-services-directory-search input {
+    font-size: 14px;
+    min-height: 40px;
+  }
+
+  .all-services-page .all-services-side {
+    border: 0;
+    box-shadow: none;
+    order: 2;
+  }
+
+  .all-services-page .all-services-sections {
+    order: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .all-services-page .all-services-provider-cta {
+    border-radius: 12px;
+    margin: 0;
+  }
+
+  .all-services-page .all-services-provider-cta h3 {
+    font-size: 16px;
+  }
+
+  .all-services-page .all-services-provider-cta p {
+    font-size: 12.5px;
   }
 }

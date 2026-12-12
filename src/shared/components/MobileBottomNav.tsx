@@ -16,7 +16,8 @@ const MAIN_LINKS: NavLink[] = [
   { label: "Home", href: "/home", icon: "/template-17/images/icon/home.png", match: ["/", "/home"] },
   { label: "Search", href: "/search-results", icon: "/template-17/images/icon/search1.png", match: ["/search-results"] },
   {
-    label: "All Services",
+    // Short label so all six tabs fit on one line on narrow phones.
+    label: "Services",
     href: "/all-services",
     icon: "/template-17/images/icon/shop.png",
     match: ["/all-services", "/local-services", "/all-services-detailed"],

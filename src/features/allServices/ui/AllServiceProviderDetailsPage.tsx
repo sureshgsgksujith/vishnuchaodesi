@@ -74,6 +74,8 @@ export default function AllServiceProviderDetailsPage() {
   const serviceNames = useMemo(() => getServiceNames(posting, requestedServiceName), [posting, requestedServiceName]);
   const primaryLocation = useMemo(() => getPrimaryLocation(posting), [posting]);
   const pricingPackages = useMemo(() => getPricingPackages(posting), [posting]);
+  const otherServiceAreas = useMemo(() => getOtherServiceAreas(posting), [posting]);
+  const mapUrl = useMemo(() => buildMapEmbedUrl(primaryLocation, posting?.primaryServiceLocation || ""), [primaryLocation, posting]);
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -242,15 +244,25 @@ export default function AllServiceProviderDetailsPage() {
                 <div>
                   <h4>{formatShortLocation(primaryLocation, posting.primaryServiceLocation)}</h4>
                   <p>{posting.primaryServiceLocation}</p>
-                  {posting.serviceLocations?.length ? (
+                  {otherServiceAreas.length ? (
                     <ul>
-                      {posting.serviceLocations.slice(0, 4).map((location, index) => (
-                        <li key={`${location.formattedAddress}-${index}`}>{location.formattedAddress || `${location.city || ""} ${location.state || ""}`}</li>
+                      {otherServiceAreas.map((area) => (
+                        <li key={area}>{area}</li>
                       ))}
                     </ul>
                   ) : null}
                 </div>
               </div>
+              {mapUrl ? (
+                <div className="service-profile-map">
+                  <iframe
+                    src={mapUrl}
+                    title={`${posting.businessName} location map`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+              ) : null}
             </ServicePanel>
 
           </div>
@@ -310,6 +322,36 @@ function getPricingPackages(posting: PublicAllServicePosting | null) {
 function getPrimaryLocation(posting: PublicAllServicePosting | null) {
   const primary = posting?.serviceLocations?.find((location) => location.isPrimary) || posting?.serviceLocations?.[0];
   return primary || {};
+}
+
+/** Service areas other than the primary address, without repeats. */
+function getOtherServiceAreas(posting: PublicAllServicePosting | null) {
+  if (!posting) return [];
+  const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const seen = new Set([normalize(posting.primaryServiceLocation || "")]);
+  const areas: string[] = [];
+
+  for (const location of posting.serviceLocations || []) {
+    const text = (location.formattedAddress || [location.city, location.state].filter(Boolean).join(", ")).trim();
+    const key = normalize(text);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    areas.push(text);
+  }
+
+  return areas.slice(0, 4);
+}
+
+/** Google Maps embed (no API key): exact pin from coordinates when present, else the address. */
+function buildMapEmbedUrl(location: ReturnType<typeof getPrimaryLocation>, fallbackAddress: string) {
+  const latitude = Number.parseFloat(location.latitude || "");
+  const longitude = Number.parseFloat(location.longitude || "");
+  const hasCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude) && !(latitude === 0 && longitude === 0);
+  const query = hasCoordinates
+    ? `${latitude},${longitude}`
+    : (location.formattedAddress || fallbackAddress || [location.city, location.state].filter(Boolean).join(", ")).trim();
+
+  return query ? `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=14&output=embed` : "";
 }
 
 function formatShortLocation(location: ReturnType<typeof getPrimaryLocation>, fallback: string) {

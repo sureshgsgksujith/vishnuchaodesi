@@ -3536,3 +3536,1013 @@
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * /all-listing (and the other public listing grids) on phones. Last in the
+ * file so it wins over the 1400/991/767px rules above.
+ * - Less space above the title and between blocks.
+ * - Filter chips: one swipeable row instead of wrapping onto several lines.
+ * - Two compact cards per row instead of one card with a 250px photo.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .public-listing-page .public-listing-content {
+    padding-bottom: 20px;
+    padding-top: 6px;
+  }
+
+  .public-listing-page .public-listing-shell {
+    gap: 10px;
+    width: calc(100% - 20px);
+  }
+
+  .public-listing-page .public-filter-title {
+    padding-top: 6px;
+  }
+
+  .public-listing-page .public-filter-title h1 {
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+
+  .public-listing-page .public-filter-title nav a,
+  .public-listing-page .public-filter-title nav span {
+    font-size: 11px;
+  }
+
+  .public-listing-page .public-wide-ad {
+    height: 64px;
+    margin-bottom: 12px;
+  }
+
+  .public-listing-page .public-wide-ad img {
+    height: 64px;
+  }
+
+  .public-listing-page .public-listing-toolbar {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .public-listing-page .public-listing-toolbar > div:first-child {
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+
+  .public-listing-page .public-filter-tags {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-right: -10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    padding-right: 10px;
+    scrollbar-width: none;
+  }
+
+  .public-listing-page .public-filter-tags::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-listing-page .public-filter-tags span {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    gap: 5px;
+    padding: 4px 7px;
+    white-space: nowrap;
+  }
+
+  .public-listing-page .public-filter-tags button {
+    font-size: 11px;
+    height: 16px;
+    width: 16px;
+  }
+
+  .public-listing-page .public-location-note {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+  }
+
+  .public-listing-page .public-listing-grid {
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-listing-page .public-listing-card {
+    border-radius: 10px;
+    min-height: 0;
+  }
+
+  .public-listing-page .public-listing-image {
+    height: 118px;
+  }
+
+  .public-listing-page .public-card-badges {
+    gap: 3px;
+    left: 6px;
+    top: 6px;
+  }
+
+  .public-listing-page .public-open-stat {
+    font-size: 10px;
+    line-height: 15px;
+    min-height: 15px;
+  }
+
+  .public-listing-page .public-stars-badge {
+    font-size: 10px;
+    line-height: 15px;
+    min-height: 15px;
+  }
+
+  .public-listing-page .public-verify-badge,
+  .public-listing-page .public-like-badge {
+    height: 17px;
+    width: 17px;
+  }
+
+  .public-listing-page .public-verify-badge img,
+  .public-listing-page .public-like-badge img {
+    height: 11px;
+    width: 11px;
+  }
+
+  .public-listing-page .public-listing-card-body {
+    min-height: 0;
+    padding: 18px 10px 10px;
+  }
+
+  .public-listing-page .public-owner-avatar {
+    border-width: 3px;
+    height: 32px;
+    left: 10px;
+    top: -18px;
+    width: 32px;
+  }
+
+  .public-listing-page .public-listing-card h2 {
+    font-size: 12.5px;
+    line-height: 17px;
+    margin: 4px 0 8px;
+    min-height: 34px;
+  }
+
+  .public-listing-page .public-listing-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .public-listing-page .public-listing-actions button {
+    font-size: 11.5px;
+    min-height: 30px;
+    padding: 4px;
+  }
+
+  .public-listing-page .public-listing-pagination {
+    margin-top: 14px;
+  }
+}
+
+/* Very narrow phones: back to one card per row. */
+@media (max-width: 340px) {
+  .public-listing-page .public-listing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .public-listing-page .public-listing-image {
+    height: 160px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Local service listing detail (/listing-details?id=...) on phones.
+ * The hero showed a 9-line description, a breadcrumb repeating the title and
+ * 31px headings; the body was inset twice (container + layout width).
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .public-local-service-detail .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .public-local-service-detail .public-local-service-hero {
+    padding: 16px 0 18px;
+  }
+
+  /* "Home / <title>" only repeated the heading below it. */
+  .public-local-service-detail .public-local-service-crumb {
+    display: none;
+  }
+
+  .public-local-service-detail .public-local-service-hero-grid {
+    gap: 14px;
+  }
+
+  .public-local-service-detail .public-local-service-hero h1 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  /* Full text is in "About This Service" below; three lines here. */
+  .public-local-service-detail .public-local-service-hero p {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    font-size: 13px;
+    -webkit-line-clamp: 3;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .public-local-service-detail .public-local-service-meta {
+    gap: 6px 12px;
+    margin-bottom: 14px;
+  }
+
+  .public-local-service-detail .public-local-service-meta span {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .public-local-service-detail .public-local-service-meta i {
+    font-size: 15px;
+  }
+
+  .public-local-service-detail .public-local-service-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .public-local-service-detail .public-local-service-actions .public-local-service-btn {
+    flex: 1 1 0;
+    font-size: 13.5px;
+    min-height: 40px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+
+  .public-local-service-detail .public-local-service-hero-card {
+    max-width: none;
+  }
+
+  .public-local-service-detail .public-local-service-hero-card img {
+    aspect-ratio: auto;
+    height: 170px;
+  }
+
+  .public-local-service-detail .public-local-service-hero-card div {
+    padding: 10px 12px;
+  }
+
+  .public-local-service-detail .public-local-service-hero-card strong {
+    font-size: 17px;
+  }
+
+  /* Bar under the hero: thumbnail, name and quote button on one row. */
+  .public-local-service-detail .public-local-service-sticky .container {
+    gap: 4px 10px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    min-height: 0;
+    padding-bottom: 8px;
+    padding-top: 8px;
+  }
+
+  .public-local-service-detail .public-local-service-sticky img {
+    height: 40px;
+    width: 40px;
+  }
+
+  .public-local-service-detail .public-local-service-sticky strong {
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .public-local-service-detail .public-local-service-sticky span {
+    font-size: 11.5px;
+  }
+
+  .public-local-service-detail .public-local-service-sticky .public-stars {
+    display: none;
+  }
+
+  .public-local-service-detail .public-local-service-sticky button {
+    font-size: 12px;
+    grid-column: auto;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+
+  .public-local-service-detail .public-local-service-body {
+    padding: 12px 0 24px;
+  }
+
+  .public-local-service-detail .public-local-service-layout {
+    gap: 12px;
+    width: 100%;
+  }
+
+  .public-local-service-detail .public-local-service-main,
+  .public-local-service-detail .public-local-service-side {
+    gap: 12px;
+  }
+
+  .public-local-service-detail .public-local-service-card,
+  .public-local-service-detail .public-local-service-side-card,
+  .public-local-service-detail .public-local-service-related {
+    box-shadow: 0 4px 14px rgba(18, 31, 67, 0.06);
+    padding: 14px;
+  }
+
+  .public-local-service-detail .public-local-service-title {
+    margin-bottom: 10px;
+  }
+
+  .public-local-service-detail .public-local-service-title h2 {
+    font-size: 17px;
+  }
+
+  .public-local-service-detail .public-local-service-side-card h3 {
+    font-size: 15px;
+  }
+
+  .public-local-service-detail .public-local-service-copy {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .public-local-service-detail .public-local-service-highlights {
+    gap: 8px;
+    grid-template-columns: 1fr;
+    margin-top: 12px;
+  }
+
+  .public-local-service-detail .public-local-service-features,
+  .public-local-service-detail .public-local-service-items,
+  .public-local-service-detail .public-local-service-packages,
+  .public-local-service-detail .public-local-service-gallery,
+  .public-local-service-detail .public-local-service-related > div {
+    gap: 8px;
+  }
+
+  .public-local-service-detail .public-local-service-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-local-service-detail .public-local-service-gallery img {
+    height: 120px;
+  }
+
+  .public-local-service-detail .public-local-service-map iframe {
+    height: 200px;
+  }
+
+  .public-local-service-detail .public-local-service-contact-list li {
+    font-size: 13px;
+    gap: 4px 8px;
+    padding: 8px 0;
+  }
+
+  .public-local-service-detail .public-local-service-review-form textarea {
+    min-height: 90px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Local service listing detail on phones: section order.
+ * The two desktop columns used to stack (all of the main column, then the
+ * side column), which put the call/WhatsApp card and today's opening hours at
+ * the very bottom. On phones both columns become one list, ordered by what a
+ * customer looks for first, and the repeats are dropped.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .public-local-service-detail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .public-local-service-detail > .public-local-service-hero { order: 1; }
+  .public-local-service-detail > .public-local-service-quick { order: 2; }
+  .public-local-service-detail > .public-local-service-body { order: 3; }
+
+  /* Section tabs: shown again, under the site header, so customers can jump
+   * to Pricing, Location, Contact or Reviews. */
+  .public-local-service-detail .public-local-service-quick {
+    display: block;
+    top: var(--cd-header-h, 47px);
+  }
+
+  .public-local-service-detail .public-local-service-quick ul {
+    scrollbar-width: none;
+  }
+
+  .public-local-service-detail .public-local-service-quick ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-local-service-detail .public-local-service-quick a {
+    font-size: 12.5px;
+    gap: 5px;
+    min-height: 40px;
+    padding: 8px 10px 6px;
+  }
+
+  .public-local-service-detail .public-local-service-quick i {
+    font-size: 16px;
+  }
+
+  /* Tab jumps land below the site header and the tabs. */
+  .public-local-service-detail .public-local-service-card,
+  .public-local-service-detail .public-local-service-side-card {
+    scroll-margin-top: calc(var(--cd-header-h, 47px) + 52px);
+  }
+
+  /* Repeats on phones: the bar under the hero (title + quote button again),
+   * the About highlights (first rows of Service Information) and Quick Info
+   * (Service Information a third time). */
+  .public-local-service-detail .public-local-service-sticky,
+  .public-local-service-detail #lsd-about .public-local-service-highlights,
+  .public-local-service-detail .lsd-side-quick {
+    display: none;
+  }
+
+  .public-local-service-detail .public-local-service-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .public-local-service-detail .public-local-service-main,
+  .public-local-service-detail .public-local-service-side {
+    display: contents;
+  }
+
+  .public-local-service-detail #lsd-about { order: 1; }
+  .public-local-service-detail #lsd-pricing { order: 2; }
+  .public-local-service-detail .lsd-side-hours { order: 3; }
+  .public-local-service-detail .lsd-card-services { order: 4; }
+  .public-local-service-detail #lsd-features { order: 5; }
+  .public-local-service-detail .lsd-card-info { order: 6; }
+  .public-local-service-detail .lsd-card-gallery { order: 7; }
+  .public-local-service-detail #lsd-location { order: 8; }
+  .public-local-service-detail .lsd-side-provider { order: 9; }
+  .public-local-service-detail #lsd-contact { order: 10; }
+  .public-local-service-detail #lsd-reviews { order: 11; }
+  .public-local-service-detail #lsd-posted { order: 12; }
+
+  /* Reviews: read what others wrote first, then the form to add one. */
+  .public-local-service-detail #lsd-reviews {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .public-local-service-detail #lsd-reviews .public-user-review-list {
+    margin-bottom: 12px;
+    order: 1;
+  }
+
+  .public-local-service-detail #lsd-reviews .public-local-service-review-form {
+    order: 2;
+  }
+
+  /* Provider card: quote, call and WhatsApp side by side. */
+  .public-local-service-detail .lsd-side-provider {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .public-local-service-detail .lsd-side-provider .public-local-service-provider {
+    flex: 1 1 100%;
+    margin-bottom: 2px;
+  }
+
+  .public-local-service-detail .lsd-side-provider .public-local-service-btn {
+    flex: 1 1 0;
+    font-size: 12.5px;
+    margin: 0;
+    min-height: 38px;
+    min-width: 0;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  .public-local-service-detail .lsd-side-hours .public-local-service-hours li {
+    font-size: 12.5px;
+    padding: 5px 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .public-local-service-detail .lsd-side-provider .public-local-service-btn {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * "Posted Details" (tabs + label/value rows) on phones.
+ * - Tabs: one swipeable row of pills instead of a tall two-column grid.
+ * - The coloured header repeated the selected tab's name, so it is hidden.
+ * - Rows: label and value side by side instead of on two lines.
+ * - Inside the service listing card the inner "Posted Details" title repeated
+ *   the card's own title, and its template padding doubled the inset.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .public-local-service-card .public-posted-details-section {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .public-local-service-card .public-posted-details-section > .pglist-p-com-ti {
+    display: none;
+  }
+
+  .public-local-service-card .public-posted-details-section .list-pg-inn-sp {
+    margin: 0;
+    padding: 0;
+  }
+
+  .public-posted-detail-group {
+    margin-bottom: 14px;
+  }
+
+  .public-posted-detail-tabs {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .public-posted-detail-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-posted-detail-tabs button {
+    border-radius: 999px;
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 32px;
+    padding: 5px 12px;
+    white-space: nowrap;
+  }
+
+  .public-posted-detail-card {
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  .public-posted-detail-card h4 {
+    display: none;
+  }
+
+  .public-posted-detail-card dl > div {
+    align-items: baseline;
+    gap: 10px;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    padding: 8px 12px;
+  }
+
+  .public-posted-detail-card dt {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .public-posted-detail-card dd {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+}
+
+/* Posted Details on phones, part 2: the media list's three fixed 160px
+ * columns (~500px) stretched the rows' auto-sized column, so every row ran
+ * past the right edge of the screen. Columns are now bounded by the card,
+ * photos sit two per row, and labels line up with the top of the value. */
+@media (max-width: 767px) {
+  .public-posted-detail-card,
+  .public-posted-detail-group {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .public-posted-detail-card dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-posted-detail-card dl > div {
+    align-items: start;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  }
+
+  .public-posted-detail-card dd {
+    min-width: 0;
+  }
+
+  .public-posted-media-list {
+    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-posted-media-list img,
+  .public-posted-media-list video {
+    max-width: 100%;
+  }
+}
+
+/* The desktop layout sets `align-items: start`; in the phone's one-column
+ * flex list that sized every section to its own content (Reviews shrank to
+ * ~230px, Posted Details grew past the screen and its tabs could not scroll).
+ * Sections now always take the full width and never more. */
+@media (max-width: 767px) {
+  .public-local-service-detail .public-local-service-layout {
+    align-items: stretch;
+  }
+
+  .public-local-service-detail .public-local-service-layout > *,
+  .public-local-service-detail .public-local-service-main > *,
+  .public-local-service-detail .public-local-service-side > * {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* The template caps `.container` at 90% width, which added ~20px on each
+ * side on top of the padding. */
+@media (max-width: 767px) {
+  .public-local-service-detail .container {
+    max-width: 100%;
+  }
+}
+
+/* Service listing detail on phones, checked in a 393px render:
+ * - "Business hours are not listed" no longer takes a whole card.
+ * - Services Offered: two small tiles per row instead of a 250px photo each.
+ * - Features: compact rows. */
+@media (max-width: 767px) {
+  .public-local-service-detail .lsd-side-hours:not(:has(ul)):not(:has(.public-local-service-open)) {
+    display: none;
+  }
+
+  .public-local-service-detail .public-local-service-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-local-service-detail .public-local-service-items img {
+    aspect-ratio: auto;
+    height: 90px;
+  }
+
+  .public-local-service-detail .public-local-service-items strong {
+    font-size: 12.5px;
+    line-height: 1.3;
+    padding: 8px 10px;
+  }
+
+  .public-local-service-detail .public-local-service-features {
+    grid-template-columns: 1fr;
+  }
+
+  .public-local-service-detail .public-local-service-features > div {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .public-local-service-detail .public-local-service-features span {
+    height: 32px;
+    width: 32px;
+  }
+
+  .public-local-service-detail .public-local-service-features h4 {
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+
+  .public-local-service-detail .public-local-service-features p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .public-local-service-detail .public-local-service-packages > div {
+    padding: 12px;
+  }
+
+  .public-local-service-detail .public-local-service-packages button {
+    min-height: 36px;
+    width: 100%;
+  }
+}
+
+/* Provider card and Contact Provider on phones. */
+@media (max-width: 767px) {
+  /* "Call +91…" did not fit a third of the row; the number is in Contact below. */
+  .public-local-service-detail .lsd-side-provider .lsd-call-number {
+    display: none;
+  }
+
+  .public-local-service-detail .lsd-side-provider .public-local-service-btn-light {
+    border-color: #dbe4f0;
+  }
+
+  .public-local-service-detail .lsd-side-provider .public-local-service-provider img,
+  .public-local-service-detail .lsd-side-provider .public-local-service-provider span {
+    height: 44px;
+    width: 44px;
+  }
+
+  .public-local-service-detail .lsd-side-provider h3 {
+    font-size: 15px;
+  }
+
+  /* Label and value on one row instead of two. */
+  .public-local-service-detail .public-local-service-contact-list li {
+    align-items: center;
+    grid-template-columns: 20px 74px minmax(0, 1fr);
+  }
+
+  .public-local-service-detail .public-local-service-contact-list i {
+    font-size: 18px;
+  }
+
+  .public-local-service-detail .public-local-service-contact-list span {
+    font-size: 12px;
+  }
+
+  .public-local-service-detail .public-local-service-contact-list b {
+    font-size: 13px;
+    grid-column: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .public-local-service-detail .lsd-side-provider .public-local-service-provider {
+    gap: 10px;
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+}
+
+/* Phones: Contact Provider and Reviews come last, after Posted Details. */
+@media (max-width: 767px) {
+  .public-local-service-detail #lsd-posted { order: 10; }
+  .public-local-service-detail #lsd-contact { order: 11; }
+  .public-local-service-detail #lsd-reviews { order: 12; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phones: listing details (/listing-details)
+ * One 12px gutter on every block, a shorter banner photo, a compact profile
+ * card, a swipeable gallery row and section tabs that scroll sideways.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 575px) {
+  /* Section tabs (About / Details / Location / …): tight, swipeable. */
+  .public-detail-template .public-detail-quick .container {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .public-detail-template .public-detail-quick .row,
+  .public-detail-template .public-detail-quick .v3-list-ql-inn {
+    margin: 0;
+    padding: 0;
+  }
+
+  .public-detail-template .public-detail-quick-tabs {
+    gap: 4px;
+    padding: 0 8px;
+    scrollbar-width: none;
+  }
+
+  .public-detail-template .public-detail-quick-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-detail-template .public-detail-quick-tabs li {
+    width: auto !important;
+    min-width: 0;
+  }
+
+  .public-detail-template .public-detail-quick-tabs a {
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  /* Banner photo: a strip, not most of the screen. */
+  .public-detail-banner-single .list-ban-sli-25 img {
+    height: 200px !important;
+  }
+
+  /* One gutter: 12px from the screen edge for every card. */
+  .public-detail-template .list-pg-bg {
+    padding: 8px 0 40px;
+  }
+
+  .public-detail-template .list-pg-bg > .container {
+    width: auto;
+    max-width: none;
+    margin: 0 12px;
+    padding: 0;
+  }
+
+  .public-detail-template .list-pg-bg .com-padd.row {
+    margin: 0;
+  }
+
+  .public-detail-template .list-pg-lt,
+  .public-detail-template .list-pg-rt {
+    width: 100%;
+    padding: 0;
+  }
+
+  .public-detail-template .eve-bred-crum {
+    padding: 6px 2px 12px;
+  }
+
+  .public-detail-template .pglist-p-com,
+  .public-detail-template .list-pg-rt .pglist-p-com {
+    margin: 0 0 12px;
+    border-radius: 12px;
+  }
+
+  .public-detail-template .spa-first-review {
+    margin: 0 0 12px;
+  }
+
+  /* Profile card */
+  .public-detail-template .pg-list-ban-info-23 {
+    padding: 14px 14px 0;
+  }
+
+  .public-detail-template .pg-list-1-pro img {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .public-detail-template .pg-list-1-left h1 {
+    padding-top: 18px;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .public-detail-template .public-profile-rating {
+    margin: 14px 0 16px;
+  }
+
+  .public-detail-template .public-profile-rating-main {
+    padding: 8px 10px;
+  }
+
+  .public-detail-template .public-profile-rating-main strong {
+    font-size: 34px;
+    line-height: 1.1;
+  }
+
+  .public-detail-template .public-profile-rating-main .public-stars {
+    margin-top: 4px;
+  }
+
+  .public-detail-template .public-profile-rating > p {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  .public-detail-template .list-number.pag-p1-phone {
+    margin-bottom: 12px;
+    padding: 14px 0 6px;
+  }
+
+  .public-detail-template .list-ban-btn ul.row {
+    margin: 0;
+  }
+
+  .public-detail-template .list-ban-btn li {
+    padding: 0;
+  }
+
+  .public-detail-template .pg-list-oths {
+    margin-top: 12px;
+    padding-top: 14px;
+  }
+
+  /* Section headings and bodies inside the cards */
+  .public-detail-template .pglist-p-com-ti h3 {
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+
+  .public-detail-template .list-pg-inn-sp {
+    padding: 14px 14px 0;
+  }
+
+  .public-detail-template .pglist-p-com {
+    padding-bottom: 16px;
+  }
+
+  /* Gallery: one swipeable row instead of three stacked photos. */
+  .public-detail-gallery-grid {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .public-detail-gallery-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-detail-gallery-grid img {
+    flex: 0 0 78%;
+    height: auto;
+    scroll-snap-align: start;
+    border-radius: 10px;
+  }
+
+  .public-detail-template .list-pg-map iframe {
+    height: 220px;
+    border-radius: 10px;
+  }
+
+  /* Related listings: keep the sliding row inside the page edges. */
+  .public-detail-template .list-det-rel-pre {
+    overflow: hidden;
+    padding-top: 8px;
+  }
+
+  .public-detail-template .list-det-rel-pre h2 {
+    padding: 16px 0 6px;
+    font-size: 20px;
+  }
+
+  .public-related-template-list li {
+    flex: 0 0 calc((100vw - 34px) / 2);
+    width: calc((100vw - 34px) / 2);
+    padding: 0;
+  }
+
+  .public-detail-template .public-related-template-list {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 575px) {
+  /* Banner photo is the same as the profile card photo right below it:
+   * show it once (in the profile card, next to the title). */
+  .public-detail-banner-strip.is-same-as-profile {
+    display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  /* Rating summary: score and stars on one line, a short box. */
+  .public-detail-template .public-profile-rating .public-profile-rating-main {
+    flex-direction: row;
+    gap: 12px;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+
+  .public-detail-template .public-profile-rating .public-profile-rating-main .public-stars {
+    margin-top: 0;
+    font-size: 20px;
+  }
+
+  .public-detail-template .public-profile-rating .public-profile-rating-bars {
+    gap: 6px;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 575px) {
+  /* Address / phone / email / website: full card width, icon at the left. */
+  .public-detail-template .list-number.pag-p1-phone ul {
+    width: auto;
+    margin: 0;
+  }
+
+  .public-detail-template .list-number.pag-p1-phone ul li {
+    position: relative;
+    margin: 0 0 8px;
+    padding: 0 0 0 30px;
+    text-align: left;
+  }
+
+  .public-detail-template .list-number.pag-p1-phone ul li::before {
+    left: 0;
+    top: 0;
+    margin: 0;
+  }
+}

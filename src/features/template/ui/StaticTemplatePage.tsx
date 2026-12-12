@@ -21,6 +21,29 @@ const templateRouteBySrc = customerTemplateRoutes.reduce((routeMap, route) => {
   return routeMap;
 }, new Map<string, string>());
 
+/**
+ * Styles added to every legacy template page shown in the frame.
+ * - The template header is hidden because the app shell draws its own, so
+ *   the space the checkout page reserves for it is dropped as well.
+ * - Phones: the posting card (.login-main.add-list) is sized to the screen
+ *   instead of 100% plus its margins, and wide tables (fixed 120px cells)
+ *   scroll inside their own box instead of stretching the whole page (the
+ *   dashboard wrapper is a table with a floated column, which would grow to
+ *   the table's full width, so it becomes a plain block).
+ */
+const templateFrameStyles = [
+  ".hom-top{display:none!important;}",
+  ".btn-ser-need-ani,.ani-quo-form{display:none!important;}",
+  ".event-checkout-page{padding-top:0!important;}",
+  "@media (max-width:767px){",
+  ".login-main.add-list{display:flow-root!important;box-sizing:border-box;width:calc(100% - 20px)!important;min-width:0!important;max-width:none!important;margin-left:10px!important;margin-right:10px!important;}",
+  "section.ud{width:100%!important;}",
+  ".ud-main-inn{display:block!important;}",
+  ".ud-main-inn>.ud-cen{float:none!important;width:auto!important;}",
+  ".ud table,.login-main table{display:block;max-width:100%;overflow-x:auto;}",
+  "}",
+].join("");
+
 function isLogoAnchor(anchor: HTMLAnchorElement) {
   return (
     anchor.classList.contains("top-log") ||
@@ -123,7 +146,7 @@ export default function StaticTemplatePage({
       if (!existingStyle) {
         const style = frameDocument.createElement("style");
         style.setAttribute("data-chaodesi-shell-header", "true");
-        style.textContent = ".hom-top{display:none!important;}.btn-ser-need-ani,.ani-quo-form{display:none!important;}";
+        style.textContent = templateFrameStyles;
         frameDocument.head.appendChild(style);
       }
 

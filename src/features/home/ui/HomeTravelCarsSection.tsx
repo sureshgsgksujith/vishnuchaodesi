@@ -229,9 +229,20 @@ function getCarLocation(listing: ListingSummary) {
   const locality = listing.locality || getRecordString(listing.locationDetails, "locality");
   const city = listing.city || getRecordString(listing.locationDetails, "city");
   const state = getRecordString(listing.locationDetails, "state");
-  const parts = [locality, city, state].filter(Boolean);
+  // Fields can already hold "Novi, Michigan", so split on commas and drop
+  // repeated place names (case-insensitive) instead of whole fields.
+  const seen = new Set<string>();
+  const parts = [locality, city, state]
+    .flatMap((value) => (value || "").split(","))
+    .map((part) => part.trim())
+    .filter((part) => {
+      const key = part.toLowerCase();
+      if (!part || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
-  return Array.from(new Set(parts)).join(", ") || "Location available on request";
+  return parts.join(", ") || "Location available on request";
 }
 
 function getCarPrice(listing: ListingSummary) {

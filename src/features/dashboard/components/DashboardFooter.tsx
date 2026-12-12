@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import MobileBottomNav from "../../../shared/components/MobileBottomNav";
+import "../../home/styles/homeFooter.css";
 import {
   dashboardFooterCountries,
   dashboardHelpLinks,
@@ -8,14 +8,13 @@ import {
 } from "../config/dashboardData";
 
 type DashboardFooterProps = {
-  onOpenMobileMenu: () => void;
+  /** Unused: the bottom bar is rendered once in AppRouter, and its Menu tab opens the header's menu. */
+  onOpenMobileMenu?: () => void;
   /** Kept for compatibility with legacy pages; the duplicate support widget is intentionally removed. */
   onOpenSupport?: () => void;
 };
 
-export default function DashboardFooter({
-  onOpenMobileMenu,
-}: DashboardFooterProps) {
+export default function DashboardFooter(_props: DashboardFooterProps) {
   return (
     <>
       <section className="wed-hom-footer">
@@ -192,7 +191,6 @@ export default function DashboardFooter({
         </div>
       </section>
 
-      <MobileBottomNav onOpenMenu={onOpenMobileMenu} />
     </>
   );
 }

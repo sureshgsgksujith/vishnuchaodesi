@@ -494,7 +494,7 @@ function ReportsIndex({ reports }: { reports: AstrologyReport[] }) {
   return (
     <section className="astrology-section">
       <div className="astrology-container">
-        <div className="astrology-section-head"><h2>Astrology Reports</h2><p>Choose an active report managed by the Chao Desi team.</p></div>
+        <div className="astrology-section-head astrology-section-head--reports"><h2>Astrology Reports</h2><p>Choose an active report managed by the Chao Desi team.</p></div>
         {reports.length ? (
           <div className="astrology-report-grid">{reports.map((report) => <ReportCard report={report} key={report.id} />)}</div>
         ) : (

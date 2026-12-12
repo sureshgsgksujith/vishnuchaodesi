@@ -3260,7 +3260,7 @@ function Profile() {
         <div className="profile-person">
           <div className="profile-avatar">
             {initial}
-            <i className="material-icons">verified</i>
+            <i className="material-icons">verified_user</i>
           </div>
           <div>
             <h2>{me?.displayName || "Loading…"}</h2>

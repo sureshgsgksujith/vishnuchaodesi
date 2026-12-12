@@ -1,0 +1,1442 @@
+/*
+ * Home page on phones: compact, app-like layout.
+ * Loaded after home.css. Every rule is inside a phone-width media query, so
+ * tablet and desktop are unchanged. Selectors start with `html body` so they
+ * win over the template and the older phone rules in home.css.
+ */
+
+@media (max-width: 767px) {
+  /* -------------------------------------------------------------------
+   * 1. Category tiles in the hero: 4 small tiles per row.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .ban-short-links {
+    margin-top: 12px;
+  }
+
+  html body .chao-home-page .ban-short-links ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  html body .chao-home-page .ban-short-links ul li div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+    min-height: 0;
+    padding: 9px 3px 7px;
+    border-radius: 12px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  }
+
+  html body .chao-home-page .ban-short-links ul li div img {
+    width: 26px;
+    height: 26px;
+    margin: 0 0 5px;
+    object-fit: contain;
+  }
+
+  html body .chao-home-page .ban-short-links ul li div h4 {
+    min-height: 25px;
+    margin: 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 12.5px;
+    letter-spacing: 0;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2. Promo cards (24 Million Business, ...): 2x2 compact cards with
+   *    the icon beside the title and a slim one-line button.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .ban-ql {
+    padding: 14px 14px 18px !important;
+  }
+
+  html body .chao-home-page .ban-ql ul {
+    gap: 10px;
+  }
+
+  html body .chao-home-page .ban-ql ul li {
+    border-radius: 12px;
+  }
+
+  html body .chao-home-page .ban-ql ul li div,
+  html body .chao-home-page .ban-ql ul li .home-promo-card-link {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 10px;
+    height: 100%;
+    min-height: 0;
+    padding: 12px 10px 10px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  html body .chao-home-page .ban-ql ul li div img,
+  html body .chao-home-page .ban-ql ul li .home-promo-card-link img {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    object-fit: contain;
+  }
+
+  html body .chao-home-page .ban-ql ul li div h4,
+  html body .chao-home-page .ban-ql ul li .home-promo-card-link h4 {
+    min-height: 0;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 15px;
+  }
+
+  html body .chao-home-page .ban-ql ul li div a,
+  html body .chao-home-page .ban-ql ul li .home-promo-card-link span {
+    grid-column: 1 / -1;
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 7px 6px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2b. Trending Artist Tours: a left-aligned header row (label + title on
+   *     the left, small Post Event button on the right) and a full-width
+   *     empty state with its two links side by side.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .home-artist .plac-deta-sec {
+    padding: 22px 0 24px;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 0;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-head > div {
+    min-width: 0;
+    text-align: left;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-head p {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  html body .chao-home-page .home-artist .plac-det-tit-inn h2,
+  html body .chao-home-page .home-artist .plac-det-tit-inn h2 span {
+    margin: 0;
+    color: #fff;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-post {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  html body .chao-home-page .home-artist .plac-hom-all-pla {
+    padding: 0;
+  }
+
+  /* Event cards: full width with photo beside the text (was a narrow card
+   * squeezed between two arrows, photo on top, ~400px per event). Swipe to
+   * move; the next card peeks in and the dots show position. */
+  html body .chao-home-page .home-artist-carousel {
+    margin: 0;
+    padding: 0 0 20px;
+  }
+
+  html body .chao-home-page .home-artist-nav {
+    display: none;
+  }
+
+  html body .chao-home-page .home-artist-carousel .artist-sliser-auto {
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    scroll-padding-inline: 0;
+  }
+
+  html body .chao-home-page .home-artist-carousel .artist-sliser-auto > li {
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+    padding: 2px 0 6px;
+    scroll-snap-align: start;
+  }
+
+  html body .chao-home-page .home-artist-carousel .artist-sliser-auto:has(> li + li) > li {
+    flex-basis: 86%;
+    width: 86%;
+  }
+
+  html body .chao-home-page .home-artist-carousel .service-card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 12px 12px 14px;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(12, 23, 43, 0.18);
+    text-align: left;
+  }
+
+  html body .chao-home-page .home-artist .service-left {
+    width: 56px;
+    margin: 0;
+  }
+
+  html body .chao-home-page .home-artist .service-left img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    border-width: 3px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  html body .chao-home-page .home-artist .service-content {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  html body .chao-home-page .home-artist .service-content h4 {
+    display: -webkit-box;
+    margin: 0 0 4px;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  html body .chao-home-page .home-artist .service-content p,
+  html body .chao-home-page .home-artist .service-content small {
+    display: block;
+    margin: 0;
+    overflow: hidden;
+    font-size: 11.5px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body .chao-home-page .home-artist .service-content small {
+    margin-top: 2px;
+  }
+
+  html body .chao-home-page .home-artist .service-arrow {
+    position: static;
+    margin: 0;
+    transform: none;
+  }
+
+  html body .chao-home-page .home-artist-dots {
+    bottom: 2px;
+  }
+
+  /* One event: no position dots to show. */
+  html body .chao-home-page .home-artist-carousel:not(:has(li + li)) {
+    padding-bottom: 0;
+  }
+
+  html body .chao-home-page .home-artist-carousel:not(:has(li + li)) .home-artist-dots {
+    display: none;
+  }
+
+  /* Loading: same height as a card so the page doesn't jump when data arrives. */
+  html body .chao-home-page .home-artist .home-artist-empty:not(:has(strong)) {
+    align-items: center;
+    min-height: 82px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-empty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-empty strong {
+    flex: 1 0 100%;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  html body .chao-home-page .home-artist .home-artist-empty a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 186, 75, 0.6);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2c. Roommates & Rentals: smaller heading, compact cards with a gap,
+   *     and the two rental boxes side by side.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .home-roommates {
+    padding: 24px 0 26px;
+  }
+
+  html body .chao-home-page .home-roommates .roommates-header {
+    margin-bottom: 14px;
+  }
+
+  html body .chao-home-page .home-roommates .roommates-header h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  html body .chao-home-page .home-roommates .roommates-header p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  html body .chao-home-page .home-roommates .roommates-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  html body .chao-home-page .home-roommates .roommates-cards > [class*="col-"] {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  html body .chao-home-page .home-roommates .room-card {
+    height: auto;
+    margin: 0;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  html body .chao-home-page .home-roommates .room-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  html body .chao-home-page .home-roommates .room-card-header > i {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 50%;
+    background: #eef0ff;
+    font-size: 20px;
+  }
+
+  html body .chao-home-page .home-roommates .room-card-header h4 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  html body .chao-home-page .home-roommates .room-card-header span {
+    font-size: 12px;
+  }
+
+  html body .chao-home-page .home-roommates .room-features {
+    margin: 0 0 12px;
+  }
+
+  html body .chao-home-page .home-roommates .room-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 0 5px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  html body .chao-home-page .home-roommates .room-features li i {
+    flex: 0 0 16px;
+    margin: 1px 0 0;
+    font-size: 16px;
+  }
+
+  html body .chao-home-page .home-roommates .room-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .home-roommates .home-rental-cta {
+    margin-top: 10px;
+    padding-top: 0;
+  }
+
+  html body .chao-home-page .home-roommates .home-rental-cta .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  html body .chao-home-page .home-roommates .home-rental-cta .row > [class*="col-"] {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  html body .chao-home-page .home-roommates .rental-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 12px 10px;
+    border-radius: 14px;
+  }
+
+  html body .chao-home-page .home-roommates .rental-box p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  html body .chao-home-page .home-roommates .rental-box .cta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    margin: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2d. Popular Services: categories as one swipeable row of small photo
+   *     cards, a compact category panel, and tighter business boxes.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .popular-services-section {
+    padding: 24px 0 20px !important;
+  }
+
+  html body .chao-home-page .popular-services-heading {
+    margin-bottom: 12px;
+  }
+
+  html body .chao-home-page .popular-services-heading h2 {
+    margin: 0 0 4px;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  html body .chao-home-page .popular-services-heading p {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .popular-services-layout {
+    display: block;
+  }
+
+  html body .chao-home-page .popular-services-category-grid {
+    display: flex;
+    gap: 8px;
+    margin: 0 -14px;
+    padding: 2px 14px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 14px;
+    scrollbar-width: none;
+  }
+
+  html body .chao-home-page .popular-services-category-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .chao-home-page .popular-services-category {
+    display: flex;
+    flex: 0 0 96px;
+    flex-direction: column;
+    align-items: stretch;
+    width: 96px;
+    min-height: 0;
+    margin: 0;
+    padding: 4px 4px 6px;
+    border-radius: 12px;
+    scroll-snap-align: start;
+  }
+
+  html body .chao-home-page .popular-services-category img {
+    width: 100%;
+    height: 58px;
+    margin: 0 0 5px;
+    border-radius: 9px;
+    object-fit: cover;
+  }
+
+  html body .chao-home-page .popular-services-category span {
+    display: -webkit-box;
+    min-height: 26px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  html body .chao-home-page .popular-services-view-all {
+    display: inline-block;
+    margin: 4px 0 12px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .popular-services-panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  html body .chao-home-page .popular-services-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+  }
+
+  html body .chao-home-page .popular-services-panel-head span {
+    font-size: 11px;
+  }
+
+  html body .chao-home-page .popular-services-panel-head h3 {
+    margin: 2px 0 0;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  html body .chao-home-page .popular-services-panel-link {
+    font-size: 12.5px;
+  }
+
+  html body .chao-home-page .popular-services-tabs {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0 -14px 8px;
+    padding: 0 14px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  html body .chao-home-page .popular-services-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .chao-home-page .popular-services-tabs button {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 4px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  html body .chao-home-page .popular-services-note {
+    margin: 0 0 8px;
+    font-size: 12px;
+  }
+
+  html body .chao-home-page .popular-services-list {
+    min-height: 0;
+  }
+
+  html body .chao-home-page .popular-services-empty {
+    min-height: 0;
+    padding: 16px 12px;
+    border-radius: 12px;
+  }
+
+  html body .chao-home-page .popular-services-empty i {
+    font-size: 28px;
+  }
+
+  html body .chao-home-page .popular-services-empty p {
+    margin: 4px 0 8px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .popular-services-empty a {
+    font-size: 13px;
+  }
+
+  /* Business boxes ("Start Getting New Customers", "Connect With ...") */
+  html body .chao-home-page .home-cta-section {
+    margin-top: 12px;
+    padding: 0;
+    background: transparent;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-header-block {
+    margin: 0 0 10px;
+    padding: 0 0 10px;
+  }
+
+  html body .chao-home-page .home-cta-section .row {
+    display: grid;
+    gap: 10px;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-box {
+    margin: 0;
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-header i {
+    flex: 0 0 24px;
+    width: 24px;
+    min-width: 0;
+    margin: 0;
+    font-size: 24px;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-header h4 {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-sub {
+    margin: 0;
+    padding-bottom: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-list {
+    margin: 0 0 12px;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-list li {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  html body .chao-home-page .home-cta-section .cta-btn {
+    margin: 0;
+    min-height: 34px;
+    padding: 7px 16px;
+    font-size: 13px;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2e. Jobs: smaller heading and tabs; the empty message as a small card.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .chao-jobs {
+    padding: 22px 0 22px;
+  }
+
+  html body .chao-home-page .chao-jobs .jobs-header {
+    margin-bottom: 10px;
+  }
+
+  html body .chao-home-page .chao-jobs .jobs-header h2 {
+    margin: 0 0 2px;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  html body .chao-home-page .chao-jobs .jobs-header .subtitle {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .chao-jobs .jobs-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+
+  html body .chao-home-page .chao-jobs .tab-btn {
+    min-height: 34px;
+    margin: 0;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .chao-jobs .home-section-loader {
+    min-height: 0;
+    padding: 16px 12px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2f. Astrology: smaller heading and text, a 150px zodiac image, small
+   *     category chips and the three buttons side by side.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .chao-astro {
+    padding: 22px 0 24px;
+  }
+
+  html body .chao-home-page .chao-astro .astro-title {
+    margin-bottom: 8px;
+  }
+
+  html body .chao-home-page .chao-astro .astro-title h2 {
+    margin: 0 0 4px;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  html body .chao-home-page .chao-astro .astro-title p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  html body .chao-home-page .chao-astro .astro-desc {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  html body .chao-home-page .chao-astro .astro-content {
+    row-gap: 12px;
+  }
+
+  html body .chao-home-page .chao-astro .astro-image {
+    margin: 0;
+    text-align: center;
+  }
+
+  html body .chao-home-page .chao-astro .astro-image img {
+    display: block;
+    width: 150px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  html body .chao-home-page .chao-astro .astro-features h4 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  html body .chao-home-page .chao-astro .astro-features li {
+    margin: 0 0 4px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  html body .chao-home-page .chao-astro .astro-tags {
+    margin: 12px 0 0;
+  }
+
+  html body .chao-home-page .chao-astro .astro-tags h5 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  html body .chao-home-page .chao-astro .astro-tags .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  html body .chao-home-page .chao-astro .astro-tags .tags > * {
+    margin: 0;
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+
+  html body .chao-home-page .chao-astro .astro-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 14px 0 0;
+  }
+
+  html body .chao-home-page .chao-astro .astro-buttons > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 4px 6px;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2g. Lawyers & Immigration: smaller heading, chips in one swipeable
+   *     row, smaller links and button.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .chao-law {
+    padding: 22px 0 24px;
+  }
+
+  html body .chao-home-page .chao-law .law-title h2 {
+    margin: 0 0 4px;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  html body .chao-home-page .chao-law .law-title p {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .chao-law .law-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 12px -14px 10px;
+    padding: 0 14px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  html body .chao-home-page .chao-law .law-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .chao-home-page .chao-law .law-tab {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  html body .chao-home-page .chao-law .law-content {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  html body .chao-home-page .chao-law .law-tab-content li {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  html body .chao-home-page .chao-law .law-tab-content li:last-child {
+    margin-bottom: 0;
+  }
+
+  html body .chao-home-page .chao-law .mt-50 {
+    margin-top: 0 !important;
+  }
+
+  html body .chao-home-page .chao-law .btn-outline {
+    min-height: 0;
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 13.5px;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2h. Travel & Cars, Pricing: less padding and smaller headings.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .chao-travel-car {
+    padding: 20px 0;
+  }
+
+  /* Stacked on phones, so each card is only as tall as its content. */
+  html body .chao-home-page .travel-cars-layout {
+    grid-auto-rows: auto;
+    align-items: start;
+    gap: 12px;
+  }
+
+  html body .chao-home-page :is(.travel-card, .travelcar-card) {
+    height: auto;
+  }
+
+  html body .chao-home-page :is(.travel-card, .travelcar-card) {
+    min-height: 0;
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  /* Card titles are the largest text in the card. */
+  html body .chao-home-page :is(.travel-card, .travelcar-card) h3 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  html body .chao-home-page :is(.travel-card-intro, .travelcar-intro) {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  html body .chao-home-page .travel-block {
+    margin: 0 0 12px;
+  }
+
+  html body .chao-home-page .travel-block h4,
+  html body .chao-home-page .travelcar-card .travelcar-label {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  html body .chao-home-page .travel-block li {
+    margin: 0 0 4px;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  html body .chao-home-page .travel-block li::before {
+    top: 0;
+    font-size: 14px;
+  }
+
+  html body .chao-home-page .travel-primary-action {
+    min-height: 36px;
+    margin-top: 2px;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+
+  html body .chao-home-page .car-tags {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  html body .chao-home-page .car-tags > * {
+    margin: 0;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  html body .chao-home-page .home-car-ad {
+    min-height: 0;
+    padding: 14px 16px;
+  }
+
+  html body .chao-home-page .travel-card {
+    justify-content: flex-start;
+  }
+
+  html body .chao-home-page .travel-card .travel-primary-action {
+    align-self: flex-start;
+  }
+
+  /* Car ads: the arrows sat on top of the card and covered the price.
+   * Card full width; arrows in a row underneath with the dots between them. */
+  html body .chao-home-page .home-car-carousel {
+    display: grid;
+    grid-template-areas:
+      "ad ad ad"
+      "prev . next";
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    row-gap: 8px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  html body .chao-home-page .home-car-carousel > .home-car-ad {
+    grid-area: ad;
+  }
+
+  html body .chao-home-page .home-car-arrow {
+    position: static;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    transform: none;
+  }
+
+  html body .chao-home-page .home-car-arrow.previous {
+    grid-area: prev;
+  }
+
+  html body .chao-home-page .home-car-arrow.next {
+    grid-area: next;
+  }
+
+  html body .chao-home-page .home-car-arrow span {
+    font-size: 26px;
+    line-height: 0.8;
+  }
+
+  /* Dots sit in the arrow row, centred between the two buttons. */
+  html body .chao-home-page .home-car-dots {
+    align-items: center;
+    height: 32px;
+    margin: -32px 40px 0;
+    gap: 6px;
+  }
+
+  html body .chao-home-page .home-car-ad {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  html body .chao-home-page .home-car-ad p {
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  html body .chao-home-page .home-car-ad p .material-icons {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    font-size: 16px;
+  }
+
+  html body .chao-home-page .home-car-ad strong {
+    font-size: 20px;
+  }
+
+  html body .chao-home-page .home-car-ad .home-car-contact {
+    align-self: flex-start;
+    min-width: 0;
+  }
+
+  html body .chao-home-page .travel-card-content {
+    margin-bottom: 14px;
+  }
+
+  html body .chao-home-page .travel-card-content .travel-block:last-child {
+    margin-bottom: 0;
+  }
+
+  html body .chao-home-page .home-car-ad h5 {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+
+  html body .chao-home-page .home-car-ad p {
+    font-size: 12.5px;
+  }
+
+  html body .chao-home-page .home-car-contact {
+    min-height: 34px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .home-car-posting-actions :is(a, h5, p) {
+    font-size: 13px;
+  }
+
+  html body .chao-home-page :is(.home-car-post-primary, .home-car-post-secondary) {
+    min-height: 32px;
+    padding: 0 14px;
+    font-size: 12.5px;
+  }
+
+  html body .chao-home-page .pri {
+    padding: 20px 0 24px;
+  }
+
+  /* Pricing: section heading only (the plan price is an h2 too). */
+  html body .chao-home-page .pri .plac-det-tit-inn h2 {
+    margin: 0 0 12px;
+    font-size: 21px;
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+
+  /* Swipe between plans: each card is 80% wide and snaps to the centre, so
+   * the next plan peeks in. The arrows are hidden; the dots stay. */
+  html body .chao-home-page .pri .home-plans-carousel {
+    width: calc(100% + 28px);
+    max-width: none;
+    margin: 0 -14px;
+    padding: 0 0 22px;
+  }
+
+  html body .chao-home-page .pri .home-plans-nav {
+    display: none;
+  }
+
+  html body .chao-home-page .pri .home-plans-track {
+    gap: 10px;
+    width: 100%;
+    padding: 0 10%;
+    scroll-snap-type: x mandatory;
+  }
+
+  html body .chao-home-page .pri .home-plans-track > li {
+    flex: 0 0 80%;
+    width: 80%;
+    max-width: 300px;
+    padding: 4px 0;
+    scroll-snap-align: center;
+  }
+
+  /* The card's sections are floated by the template; flow-root keeps them
+   * inside the card now that its fixed min-height is gone. */
+  html body .chao-home-page .pri .home-plans-track > li > .pri-box {
+    display: flow-root;
+    width: 100%;
+    min-height: 0;
+    border-radius: 16px;
+  }
+
+  html body .chao-home-page .pri .plac-det-tit-inn {
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  html body .chao-home-page .pri .pri-box .c2 {
+    padding: 12px 12px 10px;
+  }
+
+  html body .chao-home-page .pri .pri-box .c2 h4 {
+    margin: 0 0 2px;
+    font-size: 17px;
+  }
+
+  html body .chao-home-page .pri .pri-box .c2 p {
+    margin: 0;
+    font-size: 12.5px;
+  }
+
+  html body .chao-home-page .pri .pri-box .c3 {
+    padding: 14px 14px 10px;
+  }
+
+  html body .chao-home-page .pri .pri-box .c3 h2 {
+    margin: 0 0 2px;
+    font-size: 32px;
+    line-height: 1.15;
+  }
+
+  html body .chao-home-page .pri .pri-box .c3 p {
+    margin: 0 0 4px;
+    font-size: 13px;
+  }
+
+  html body .chao-home-page .pri .pri-box .c5 {
+    padding: 0 16px 14px;
+  }
+
+  html body .chao-home-page .pri .pri-box .cta1 {
+    min-height: 0;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  html body .chao-home-page .pri .pri-box .cta2 {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2i. About (Powered by Symplore): smaller logo, badge and text.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .cd-about__brand {
+    margin-bottom: 16px;
+  }
+
+  html body .chao-home-page .cd-about__brand .cd-about__logo {
+    width: min(220px, 70vw);
+    margin: 0 0 12px;
+  }
+
+  html body .chao-home-page .cd-about__powered-badge {
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  html body .chao-home-page .cd-about__highlight {
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  html body .chao-home-page .cd-about__symplore-mark {
+    min-height: 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+  }
+
+  html body .chao-home-page .cd-about__highlight h3 {
+    font-size: 22px;
+  }
+
+  html body .chao-home-page .cd-about__highlight .cd-about__highlight-subtitle {
+    margin-bottom: 10px;
+    font-size: 15px !important;
+    line-height: 1.45;
+  }
+
+  html body .chao-home-page .cd-about__highlight p {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* -------------------------------------------------------------------
+   * 2j. Chao TV: "Show more" on one line, tighter header.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page .home-chao-tv-head {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  html body .chao-home-page .home-chao-tv-head :is(a, button) {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    white-space: nowrap;
+  }
+
+  html body .chao-home-page .home-chao-tv {
+    padding: 36px 0 20px;
+  }
+
+  html body .chao-home-page .home-chao-tv-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  html body .chao-home-page .home-chao-tv-icon img {
+    width: 26px;
+    height: 26px;
+  }
+
+  html body .chao-home-page .home-chao-tv-head h2 {
+    margin-bottom: 2px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  html body .chao-home-page .home-chao-tv-head p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Title block takes the free space so "Chao TV" never breaks in two. */
+  html body .chao-home-page .home-chao-tv-head > div:not(.home-chao-tv-icon) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  html body .chao-home-page .home-chao-tv-head > a {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* Video cards: 16:9 instead of a fixed 245px block, smaller title. */
+  html body .chao-home-page .home-chao-tv-card {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1b2240, #0d1020);
+  }
+
+  html body .chao-home-page .home-chao-tv-card img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    min-height: 0;
+  }
+
+  html body .chao-home-page .home-chao-tv-play {
+    top: 40%;
+    width: 40px;
+    height: 40px;
+  }
+
+  html body .chao-home-page .home-chao-tv-play i {
+    font-size: 26px;
+  }
+
+  html body .chao-home-page .home-chao-tv-card strong {
+    display: -webkit-box;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  html body .chao-home-page .home-chao-tv-track {
+    padding: 4px 0 10px;
+  }
+
+  html body .chao-home-page .home-chao-tv-empty {
+    min-height: 110px;
+    font-size: 13.5px;
+  }
+
+  /* -------------------------------------------------------------------
+   * 3. Even 14px side margins. The template's container + row + column
+   *    padding stacked up to 34px (64px for nested cards), leaving the
+   *    cards much narrower than the screen.
+   * ----------------------------------------------------------------- */
+  html body .chao-home-page :is(.home-artist, .home-roommates, .home-services-combined,
+      .chao-jobs, .chao-astro, .chao-law, .chao-travel-car, .cd-about, .pri) .container {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  html body .chao-home-page :is(.home-artist, .home-roommates, .home-services-combined,
+      .chao-jobs, .chao-astro, .chao-law, .chao-travel-car, .cd-about, .pri) .row {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  html body .chao-home-page :is(.home-artist, .home-roommates, .home-services-combined,
+      .chao-jobs, .chao-astro, .chao-law, .chao-travel-car, .cd-about, .pri) .row > [class*="col-"] {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* A container inside a container must not add the margin a second time. */
+  html body .chao-home-page :is(.home-artist, .home-roommates, .home-services-combined,
+      .chao-jobs, .chao-astro, .chao-law, .chao-travel-car, .cd-about, .pri) .container .container {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Roommate cards are stacked on phones, so they don't need the fixed
+   * desktop height that kept them level side by side. */
+  html body .chao-home-page .home-roommates .room-card {
+    min-height: 0;
+  }
+}
+
+/* Narrow phones: keep 4 tiles per row (16 tiles fill 4 full rows) with a
+ * slightly smaller label and tighter gaps. */
+@media (max-width: 359px) {
+  /* Rental buttons stay on one line in the two narrow boxes. */
+  html body .chao-home-page .home-roommates .rental-box .cta-btn {
+    padding: 6px 4px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  /* Promo buttons: "Start Selling Online" must still fit on one line. */
+  html body .chao-home-page .ban-ql ul li div a,
+  html body .chao-home-page .ban-ql ul li .home-promo-card-link span {
+    padding: 7px 4px;
+    font-size: 10px;
+    letter-spacing: -0.1px;
+  }
+
+  html body .chao-home-page .ban-short-links ul {
+    gap: 6px;
+  }
+
+  html body .chao-home-page .ban-short-links ul li div {
+    padding: 8px 2px 6px;
+    border-radius: 10px;
+  }
+
+  html body .chao-home-page .ban-short-links ul li div img {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Long labels ("Groups & Communities") get a third line instead of "…". */
+  html body .chao-home-page .ban-short-links ul li div h4 {
+    min-height: 23px;
+    font-size: 9.5px;
+    line-height: 11.5px;
+    overflow-wrap: normal;
+    letter-spacing: -0.2px;
+    -webkit-line-clamp: 3;
+  }
+}

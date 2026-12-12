@@ -256,6 +256,9 @@ function ListingDetail({
   const profileImage = listing.logoUrl || listing.primaryImageUrl || galleryImages[0] || "";
   const bannerImage = getBannerImage(listing);
   const bannerImages = bannerImage ? [bannerImage] : [];
+  // On phones the banner and the profile card stack, so the same photo would
+  // show twice in a row; CSS hides the banner when this flag is set.
+  const isBannerSameAsProfile = Boolean(bannerImage && profileImage && bannerImage === profileImage);
   const ownerImage = listing.logoUrl || listing.primaryImageUrl || "";
   const businessProfileName = listing.sellerName || getString(listing.sellerInformation, "name") || listing.title;
   const businessProfileText = address || [listing.categoryName, listing.subCategory].filter(Boolean).join(", ");
@@ -276,7 +279,7 @@ function ListingDetail({
   const postedDetailSections = getPostedDetailSections(listing);
   const quickNavItems = [
     { href: "#ld-abo", icon: "person", label: "About", show: true },
-    { href: "#ld-details", icon: "fact_check", label: "Details", show: postedDetailSections.length > 0 },
+    { href: "#ld-details", icon: "assignment_turned_in", label: "Details", show: postedDetailSections.length > 0 },
     { href: "#ld-off", icon: "style", label: "Offers", show: offers.length > 0 },
     { href: "#location", icon: "map", label: "Location", show: true },
     { href: "#ld-rev", icon: "star_half", label: "Write Review", show: showReviewSections },
@@ -640,7 +643,7 @@ function ListingDetail({
       </section>
 
       {bannerImages.length ? (
-        <section className={`news-hom-ban-sli list-ban-sli public-detail-banner-strip ${bannerImages.length === 1 ? "public-detail-banner-single" : ""}`}>
+        <section className={`news-hom-ban-sli list-ban-sli public-detail-banner-strip ${bannerImages.length === 1 ? "public-detail-banner-single" : ""}${isBannerSameAsProfile ? " is-same-as-profile" : ""}`}>
           <div className="news-hom-ban-sli-inn">
             <ul className="list-ban-sli-25">
               {bannerImages.map((imageUrl, index) => (
@@ -1131,7 +1134,7 @@ function LocalServiceDetail({
     { href: "#lsd-location", icon: "map", label: "Location", show: true },
     { href: "#lsd-contact", icon: "mail", label: "Contact", show: contactRows.length > 0 },
     { href: "#lsd-reviews", icon: "star_half", label: "Reviews", show: true },
-    { href: "#lsd-posted", icon: "fact_check", label: "Details", show: postedDetailSections.length > 0 },
+    { href: "#lsd-posted", icon: "assignment_turned_in", label: "Details", show: postedDetailSections.length > 0 },
   ];
 
   return (
@@ -1219,7 +1222,7 @@ function LocalServiceDetail({
                 </div>
               </LocalServiceCard>
 
-              <LocalServiceCard title="Service Information">
+              <LocalServiceCard className="lsd-card-info" title="Service Information">
                 <InfoList rows={infoRows} />
               </LocalServiceCard>
 
@@ -1240,7 +1243,7 @@ function LocalServiceDetail({
               ) : null}
 
               {serviceItems.length ? (
-                <LocalServiceCard title="Services Offered">
+                <LocalServiceCard className="lsd-card-services" title="Services Offered">
                   <div className="public-local-service-items">
                     {serviceItems.map((service, index) => (
                       <div key={`${service.name}-${index}`}>
@@ -1271,7 +1274,7 @@ function LocalServiceDetail({
               ) : null}
 
               {galleryImages.length ? (
-                <LocalServiceCard title="Gallery">
+                <LocalServiceCard className="lsd-card-gallery" title="Gallery">
                   <div className="public-local-service-gallery">
                     {galleryImages.map((imageUrl, index) => (
                       <img key={`${imageUrl}-${index}`} src={resolveListingImageUrl(imageUrl)} alt="" onError={hideBrokenImage} loading="lazy" />
@@ -1360,7 +1363,7 @@ function LocalServiceDetail({
             </main>
 
             <aside className="public-local-service-side">
-              <div className="public-local-service-side-card">
+              <div className="public-local-service-side-card lsd-side-provider">
                 <div className="public-local-service-provider">
                   {ownerImage ? <img src={resolveListingImageUrl(ownerImage)} alt="" onError={hideBrokenImage} loading="lazy" /> : <span>{listing.title.charAt(0).toUpperCase()}</span>}
                   <div>
@@ -1369,11 +1372,11 @@ function LocalServiceDetail({
                   </div>
                 </div>
                 <button type="button" className="public-local-service-btn public-local-service-btn-primary" onClick={onOpenQuote}>{quoteActionLabel}</button>
-                {phone ? <a href={`tel:${phone}`} className="public-local-service-btn public-local-service-btn-light">Call {phone}</a> : null}
+                {phone ? <a href={`tel:${phone}`} className="public-local-service-btn public-local-service-btn-light" aria-label={`Call ${phone}`}>Call<span className="lsd-call-number"> {phone}</span></a> : null}
                 {whatsapp ? <a href={`https://wa.me/${numbersOnly(whatsapp)}`} className="public-local-service-btn public-local-service-btn-outline" target="_blank" rel="noreferrer">WhatsApp</a> : null}
               </div>
 
-              <div className="public-local-service-side-card">
+              <div className="public-local-service-side-card lsd-side-hours">
                 <h3>Business Hours</h3>
                 {todaysHours ? (
                   <div className="public-local-service-open">
@@ -1390,7 +1393,7 @@ function LocalServiceDetail({
                 )}
               </div>
 
-              <div className="public-local-service-side-card">
+              <div className="public-local-service-side-card lsd-side-quick">
                 <h3>Quick Info</h3>
                 <InfoList rows={infoRows.slice(0, 8)} />
               </div>
@@ -1427,17 +1430,20 @@ function LocalServiceDetail({
 
 function LocalServiceCard({
   id,
+  className,
   eyebrow,
   title,
   children,
 }: {
   id?: string;
+  /** Extra class, used by the phone layout to order the sections. */
+  className?: string;
   eyebrow?: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="public-local-service-card">
+    <section id={id} className={className ? `public-local-service-card ${className}` : "public-local-service-card"}>
       <div className="public-local-service-title">
         <h2>{eyebrow ? <span>{eyebrow}</span> : null}{title}</h2>
       </div>
@@ -1537,7 +1543,7 @@ function RoommatesRentalDetail({
             ) : null}
           </nav>
           <span className="public-room-badge">
-            <i className="material-icons" aria-hidden="true">verified</i>
+            <i className="material-icons" aria-hidden="true">verified_user</i>
             {listing.subCategory || "Room Listing"}
           </span>
           <h1>{listing.title}</h1>
@@ -1875,7 +1881,7 @@ function getRoomTabIcon(title: string) {
   if (normalizedTitle.includes("amenit")) return "verified";
   if (normalizedTitle.includes("contact")) return "contact_phone";
   if (normalizedTitle.includes("verification")) return "workspace_premium";
-  return "fact_check";
+  return "assignment_turned_in";
 }
 
 function getRoomTabDescription(title: string) {
@@ -3228,12 +3234,24 @@ function getBannerImage(listing: ListingSummary) {
 }
 
 function buildAddress(listing: ListingSummary) {
+  // Locality is often already "City, State", so skip parts that were added
+  // before ("Novi, Michigan, Novi, Michigan, United States" -> "Novi, Michigan, United States").
+  const seen = new Set<string>();
   return [
     getString(listing.locationDetails, "locality") || listing.locality,
     getString(listing.locationDetails, "city") || listing.city,
     getString(listing.locationDetails, "state"),
     getString(listing.locationDetails, "country"),
-  ].filter(Boolean).join(", ");
+  ]
+    .flatMap((part) => String(part || "").split(","))
+    .map((part) => part.trim())
+    .filter((part) => {
+      const key = part.toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .join(", ");
 }
 
 function getNearbyLocation(listing: ListingSummary) {

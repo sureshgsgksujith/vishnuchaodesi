@@ -2818,6 +2818,13 @@
   color: #64748b;
   font-size: 14px;
   font-weight: 700;
+  padding: 16px 20px;
+  text-align: center;
+}
+
+/* The empty/loading message spans the whole row instead of one card slot. */
+.home-chao-tv-track:has(> .home-chao-tv-empty) {
+  grid-auto-columns: 100%;
 }
 
 .chao-tv-page-head {
@@ -3563,10 +3570,6 @@ html {
     -webkit-line-clamp: 2;
   }
 
-  .chao-home-page .fqui-menu {
-    display: none !important;
-  }
-
   .home-dynamic-banner-section {
     padding: 18px 14px 4px;
   }
@@ -3809,9 +3812,55 @@ html {
     padding: 14px;
   }
 
+  .chao-home-page .home-events {
+    padding: 24px 0 26px;
+  }
+
+  .chao-home-page .home-events .events-header {
+    margin-bottom: 16px;
+  }
+
+  .chao-home-page .home-events .events-header h2 {
+    margin-bottom: 4px;
+    font-size: 24px;
+  }
+
+  .chao-home-page .home-events .subtitle {
+    margin-bottom: 8px;
+  }
+
+  .chao-home-page .home-events-scroll {
+    gap: 10px;
+  }
+
+  .chao-home-page .home-events .event-card {
+    min-height: 0;
+  }
+
+  .chao-home-page .home-events .card-main-content {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  /* Keep the title clear of the "Promoted" corner badge. */
+  .chao-home-page .home-events .promoted ~ .card-main-content h4 {
+    padding-right: 64px;
+  }
+
+  .chao-home-page .home-events .event-right h4 {
+    min-height: 0;
+    margin-bottom: 6px;
+  }
+
+  .chao-home-page .home-events .meta span {
+    margin-bottom: 3px;
+  }
+
+  /* Available, price and Buy Tickets on one line. */
   .chao-home-page .home-events .bottom {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    padding: 8px 12px;
   }
 
   .chao-home-page .home-events .btn-view-more {

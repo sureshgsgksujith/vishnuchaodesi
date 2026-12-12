@@ -22,6 +22,7 @@ import {
   type CountryOption,
   type StateOption,
 } from "../../../shared/api/locationMastersApi";
+import SearchableSelect from "../../../shared/components/SearchableSelect";
 import "../styles/localServices.css";
 
 type ServiceCategory = {
@@ -266,6 +267,14 @@ export default function LocalServicesPage() {
       pendingCityName,
     ]),
     [activeCity, cities, currentCity, draftCityName, pendingCityName],
+  );
+  const stateSelectOptions = useMemo(
+    () => states.map((state) => ({ value: String(state.id), label: state.name })),
+    [states],
+  );
+  const citySelectOptions = useMemo(
+    () => modalCityOptions.map((item) => ({ value: item, label: item })),
+    [modalCityOptions],
   );
 
   const featuredServices = useMemo(
@@ -690,32 +699,30 @@ export default function LocalServicesPage() {
 
                 <label htmlFor="local-services-location-state">
                   State
-                  <select
+                  <SearchableSelect
                     id="local-services-location-state"
                     value={draftStateId}
-                    onChange={(event) => handleStateChange(event.target.value)}
+                    options={stateSelectOptions}
+                    onChange={handleStateChange}
                     disabled={!draftCountryId || isLoadingStates}
-                  >
-                    <option value="">{isLoadingStates ? "Loading states" : "Select State"}</option>
-                    {states.map((state) => (
-                      <option value={state.id} key={state.id}>{state.name}</option>
-                    ))}
-                  </select>
+                    placeholder={isLoadingStates ? "Loading states" : "Select State"}
+                    searchPlaceholder="Search state"
+                    emptyText="No state matches"
+                  />
                 </label>
 
                 <label htmlFor="local-services-location-city">
                   City
-                  <select
+                  <SearchableSelect
                     id="local-services-location-city"
                     value={draftCityName}
-                    onChange={(event) => setDraftCityName(event.target.value)}
+                    options={citySelectOptions}
+                    onChange={setDraftCityName}
                     disabled={!draftStateId || isLoadingCities}
-                  >
-                    <option value="">{isLoadingCities ? "Loading cities" : "Select City"}</option>
-                    {modalCityOptions.map((item) => (
-                      <option value={item} key={item}>{item}</option>
-                    ))}
-                  </select>
+                    placeholder={isLoadingCities ? "Loading cities" : "Select City"}
+                    searchPlaceholder="Search city"
+                    emptyText="No city matches"
+                  />
                 </label>
               </div>
 
