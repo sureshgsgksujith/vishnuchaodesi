@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import axios from "axios";
 import toast from "react-hot-toast";
 import HomeFooterSection from "../../home/ui/HomeFooterSection";
 import UserHomeHeader from "../../home/ui/UserHomeHeader";
 import { communityApi } from "../api/communityApi";
+import { copyText } from "../../../shared/utils/copyText";
 import "./invitationBuilder.css";
 import "./invitationBuilderLayoutFix.css";
 
@@ -62,6 +64,9 @@ export default function InvitationBuilderPage() {
   const [publishing, setPublishing] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState("");
   const [publishError, setPublishError] = useState("");
+  const [visibility, setVisibility] = useState("PUBLIC");
+  const [accessCode, setAccessCode] = useState("");
+  const [guestLinks, setGuestLinks] = useState<GuestLink[]>([]);
   const guestCount = useMemo(
     () => guests.split(/\r?\n/).filter((line) => line.trim()).length,
     [guests],
@@ -77,6 +82,7 @@ export default function InvitationBuilderPage() {
       setCover(resolveMediaUrl(item.coverImageUrl || ""));
       setTemplate(toDisplayName(item.templateCode));
       setTheme(toDisplayName(item.themeCode));
+      setVisibility(item.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC");
       setFunctions(item.functions.map((entry) => {
         const start = new Date(entry.startAtUtc);
         return {
@@ -136,6 +142,37 @@ export default function InvitationBuilderPage() {
         : [...items, value],
     );
   }
+  /** Saves each line of the guest list as a guest and returns their personal RSVP links. */
+  async function saveGuestList(invitationId: number) {
+    const entries = parseGuestList(guests);
+    if (!entries.length) return [];
+    const detail = await communityApi.invitation(invitationId);
+    const functionIds = detail.functions.map((item) => item.id);
+    const created: GuestLink[] = [];
+    const skipped: string[] = [];
+    for (const entry of entries) {
+      try {
+        const result = await communityApi.addInvitationGuest(invitationId, {
+          ...entry,
+          householdSize: 1,
+          allowedPlusOnes: 0,
+          functionIds,
+        });
+        created.push({
+          name: entry.name,
+          url: `${window.location.origin}/community/invitations/guest/${result.guestToken}`,
+        });
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 409) continue;
+        skipped.push(entry.name);
+      }
+    }
+    setGuestLinks((items) => [...items, ...created]);
+    setGuests(entries.filter((entry) => skipped.includes(entry.name)).map((entry) => entry.line).join("\n"));
+    if (skipped.length)
+      toast.error(`Could not add: ${skipped.join(", ")}. Check the name, email or phone and save again.`);
+    return created;
+  }
   async function publishInvitation() {
     setPublishError("");
     setShareNotice("");
@@ -166,7 +203,11 @@ export default function InvitationBuilderPage() {
         hostDetails: hosts,
         templateCode: template.toUpperCase().replace(/\s+/g, "_"),
         themeCode: theme.toUpperCase().replace(/\s+/g, "_"),
-        visibility: "PRIVATE",
+        visibility,
+        accessCode:
+          !editId && visibility === "PRIVATE" && accessCode.trim()
+            ? accessCode.trim()
+            : undefined,
         functions: mappedFunctions,
       };
       if (editId) {
@@ -174,7 +215,12 @@ export default function InvitationBuilderPage() {
         if (uploadedCover) await communityApi.updateInvitationCover(editId, uploadedCover);
         if (uploadedCover) setCover(resolveMediaUrl(uploadedCover));
         setCoverFile(undefined);
-        setShareNotice("Invitation changes saved.");
+        const added = await saveGuestList(editId);
+        setShareNotice(
+          added.length
+            ? `Invitation changes saved. ${added.length} guest link(s) created below.`
+            : "Invitation changes saved.",
+        );
         toast.success("Invitation saved successfully.");
         return;
       }
@@ -184,6 +230,9 @@ export default function InvitationBuilderPage() {
       setPublishedUrl(
         `${window.location.origin}/community/invitations/${result.publicToken}`,
       );
+      const added = await saveGuestList(result.id);
+      if (added.length)
+        setShareNotice(`${added.length} personal guest link(s) created below. Send each guest their own link so they can RSVP.`);
       toast.success("Invitation published successfully.");
     } catch (error) {
       const message = error instanceof Error
@@ -220,10 +269,10 @@ export default function InvitationBuilderPage() {
             </button>
             <button
               className="invite-publish-button"
-              disabled={publishing}
+              disabled={publishing || Boolean(publishedUrl)}
               onClick={publishInvitation}
             >
-              {publishing ? "Saving…" : editId ? "Save changes" : "Publish"}
+              {publishing ? "Saving…" : editId ? "Save changes" : publishedUrl ? "Published" : "Publish"}
             </button>
           </div>
         </header>
@@ -407,7 +456,34 @@ export default function InvitationBuilderPage() {
                   }
                 />
               </label>
-              <div className="invite-count">{guestCount} guest records</div>
+              <div className="invite-count">
+                {guestCount} guest records
+                {guestCount ? " · each guest gets a personal RSVP link when you save" : ""}
+              </div>
+              <div className="invite-field-row">
+                <label>
+                  Who can open the shareable link
+                  <select
+                    value={visibility}
+                    onChange={(e) => setVisibility(e.target.value)}
+                  >
+                    <option value="PUBLIC">Anyone with the link</option>
+                    <option value="PRIVATE">Only guests with a personal link or the access code</option>
+                  </select>
+                </label>
+                {visibility === "PRIVATE" && !editId ? (
+                  <label>
+                    Access code <small>Optional</small>
+                    <input
+                      value={accessCode}
+                      maxLength={100}
+                      autoComplete="off"
+                      onChange={(e) => setAccessCode(e.target.value)}
+                      placeholder="e.g. a word you share with guests"
+                    />
+                  </label>
+                ) : null}
+              </div>
               <fieldset>
                 <legend>RSVP questions</legend>
                 <div className="invite-check-grid">
@@ -456,18 +532,37 @@ export default function InvitationBuilderPage() {
             </BuilderSection>
             <BuilderSection number="6" title="Publish and share">
               <p className="invite-note">
-                Publishing creates a private invitation and shareable URL.
+                {editId
+                  ? "Saving keeps the existing shareable URL. New guests in the guest list get their own RSVP link."
+                  : "Publishing creates the invitation, a shareable URL and a personal RSVP link for each guest."}{" "}
                 Delivery channels are enabled only when their providers are
                 configured.
               </p>
               <div className="invite-share-channels">
                 <button type="button" disabled={!publishedUrl} onClick={() => window.open(publishedUrl, "_blank", "noopener,noreferrer")}><span className="material-icons">apps</span>In-app<small>{publishedUrl ? "Open invitation" : "After publish"}</small></button>
-                <button type="button" disabled={!publishedUrl} onClick={async () => { await navigator.clipboard.writeText(publishedUrl); setShareNotice("Invitation URL copied."); }}><span className="material-icons">link</span>Shareable URL<small>{publishedUrl ? "Copy link" : "After publish"}</small></button>
+                <button type="button" disabled={!publishedUrl} onClick={async () => setShareNotice((await copyText(publishedUrl)) ? "Invitation URL copied." : `Copy this link: ${publishedUrl}`)}><span className="material-icons">link</span>Shareable URL<small>{publishedUrl ? "Copy link" : "After publish"}</small></button>
                 <button type="button" disabled><span className="material-icons">email</span>Email<small>Not configured</small></button>
                 <button type="button" disabled><span className="material-icons">sms</span>SMS<small>Not configured</small></button>
                 <button type="button" disabled><span className="material-icons">chat</span>WhatsApp<small>Not configured</small></button>
               </div>
               {shareNotice ? <p className="invite-note" role="status">{shareNotice}</p> : null}
+              {guestLinks.length ? (
+                <ul className="invite-guest-links">
+                  {guestLinks.map((link) => (
+                    <li key={link.url}>
+                      <span>{link.name}</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setShareNotice((await copyText(link.url)) ? `Link for ${link.name} copied.` : `Copy this link for ${link.name}: ${link.url}`);
+                        }}
+                      >
+                        <span className="material-icons">content_copy</span>Copy link
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </BuilderSection>
           </div>
           <aside
@@ -588,6 +683,25 @@ function BuilderSection({
       {children}
     </section>
   );
+}
+
+type GuestLink = { name: string; url: string };
+type GuestEntry = { line: string; name: string; email?: string; phone?: string };
+
+/** One guest per line: "Name", "Name — email" or "Name - +1 555 0100". */
+function parseGuestList(value: string): GuestEntry[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [namePart, ...rest] = line.split(/\s+[—–-]\s+|\s*,\s*/);
+      const contact = rest.join(" ").trim();
+      const entry: GuestEntry = { line, name: (namePart || line).trim().slice(0, 150) };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) entry.email = contact;
+      else if (/^\+?[\d\s()-]{6,40}$/.test(contact)) entry.phone = contact;
+      return entry;
+    });
 }
 
 function toDisplayName(value: string) {

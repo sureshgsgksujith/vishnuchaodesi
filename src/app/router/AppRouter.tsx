@@ -559,6 +559,10 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/community/invitations/guest/:guestToken"
+          element={<PublicInvitationPage />}
+        />
+        <Route
           path="/community/invitations/:token"
           element={<PublicInvitationPage />}
         />
