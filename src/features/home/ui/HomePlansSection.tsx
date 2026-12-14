@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isCustomerAuthenticated } from "../../auth/utils/customerSession";
-import { getPricingPlans, selectPricingPlan, type PricingPlan } from "../../pricing/api/pricingApi";
+import { getPlanChangeErrorMessage, getPricingPlans, selectPricingPlan, type PricingPlan } from "../../pricing/api/pricingApi";
 import { useCurrentCountry } from "../../../shared/hooks/useCurrentCountry";
 import { formatCurrencyAmount } from "../../../shared/utils/currency";
 
@@ -172,8 +172,8 @@ export default function HomePlansSection() {
     try {
       await selectPricingPlan(plan.code);
       setPlanMessage(`${plan.title} updated successfully.`);
-    } catch {
-      setPlanMessage("Unable to update your plan. Please try again.");
+    } catch (error) {
+      setPlanMessage(getPlanChangeErrorMessage(error, "Unable to update your plan. Please try again."));
     } finally {
       setIsUpdatingPlan(false);
     }
