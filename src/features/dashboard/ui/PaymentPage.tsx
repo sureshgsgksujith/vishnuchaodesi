@@ -282,7 +282,7 @@ export default function PaymentPage() {
               <h2>{currentPlan?.name || "No active plan"}</h2>
               <p>{fullName}</p>
             </div>
-            <Link to="/dashboard/plan-change" className="dashboard-payment-plan-btn">
+            <Link to="/pricing-details" className="dashboard-payment-plan-btn">
               Change My Plan
             </Link>
           </div>

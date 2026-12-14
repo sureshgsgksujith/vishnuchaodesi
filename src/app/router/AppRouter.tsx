@@ -26,9 +26,6 @@ const DashboardPage = lazy(
 const PaymentPage = lazy(
   () => import("../../features/dashboard/ui/PaymentPage"),
 );
-const PlanChangePage = lazy(
-  () => import("../../features/dashboard/ui/PlanChangePage"),
-);
 const PointHistoryPage = lazy(
   () => import("../../features/dashboard/ui/PointHistoryPage"),
 );
@@ -600,11 +597,7 @@ export function AppRouter() {
         />
         <Route
           path="/dashboard/plan-change"
-          element={
-            <ProtectedCustomerRoute>
-              <PlanChangePage />
-            </ProtectedCustomerRoute>
-          }
+          element={<Navigate to="/pricing-details" replace />}
         />
         <Route
           path="/dashboard/point-history"
