@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { getDefaultPhoneCountryCode } from "../../../shared/utils/defaultCountry";
 import { Autocomplete, TextField as MuiTextField } from "@mui/material";
 import {
   getAllServiceDirectoryTree,
@@ -187,7 +188,7 @@ const initialForm: PostingForm = {
   businessImagePreview: "",
   contactName: "",
   email: "",
-  phoneCode: "+1",
+  phoneCode: getDefaultPhoneCountryCode(["+1", "+91", "+44", "+61", "+971"]),
   phone: "",
   verificationMethod: "",
   generatedPhoneOtp: "",

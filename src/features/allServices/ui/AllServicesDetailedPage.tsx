@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { getDefaultPhoneCountryCode } from "../../../shared/utils/defaultCountry";
 import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -56,7 +57,7 @@ const initialQuoteForm: QuoteFormState = {
   name: "",
   city: "",
   email: "",
-  phoneCode: "+1",
+  phoneCode: getDefaultPhoneCountryCode(),
   phone: "",
   description: "",
   otherProviders: true,
@@ -848,7 +849,7 @@ function buildQuoteRequirementMessage({
 
 function getStoredCustomerQuoteInfo() {
   if (typeof window === "undefined" || !isCustomerAuthenticated()) {
-    return { name: "", email: "", phoneCode: "+1", phone: "" };
+    return { name: "", email: "", phoneCode: getDefaultPhoneCountryCode(), phone: "" };
   }
 
   const customer = getCustomerContactDefaults();

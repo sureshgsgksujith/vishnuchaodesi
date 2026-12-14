@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { getCountryNameVariants, getDefaultCountryName } from "../../../shared/utils/defaultCountry";
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -2612,8 +2613,9 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
       return;
     }
 
+    const defaultCountryNames = getCountryNameVariants(getDefaultCountryName());
     const defaultCountry = countries.find((country) =>
-      ["United States", "United States of America", "USA", "US"].includes(country.name)
+      defaultCountryNames.includes(country.name.trim().toLowerCase())
     );
 
     if (defaultCountry) {
@@ -2991,7 +2993,7 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
         nextForm.subCategory = "";
         nextForm.detailCategory = "";
         if (shouldDefaultCountryToUsa(value) && !nextForm.country) {
-          nextForm.country = "United States";
+          nextForm.country = getDefaultCountryName();
         }
         if (value === "Restaurants & Food" && !["30", "60", "90"].includes(nextForm.adDurationDays)) {
           nextForm.adDurationDays = "30";
@@ -3326,7 +3328,7 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
   }, [cities, countries, form.country, states]);
 
   const handleRestaurantAddressPlaceSelect = useCallback(async (addressDetails: ListingAddressDetails) => {
-    const countryName = addressDetails.country || form.country || "United States";
+    const countryName = addressDetails.country || form.country || getDefaultCountryName();
     const resolvedPincode = addressDetails.pincode || await lookupPostalCodeByCoordinates(addressDetails.latitude, addressDetails.longitude);
 
     setContactInfo((currentContactInfo) => ({
@@ -8106,7 +8108,7 @@ function SharedListingLocationFields({
         placeholder={useFullAddressLabel ? "Full Address*" : "Street Address*"}
         value={form.address}
         error={fieldErrors.address}
-        country={form.country || "United States"}
+        country={form.country || getDefaultCountryName()}
         state={form.state}
         city={form.city}
         postalCode={form.pincode}
