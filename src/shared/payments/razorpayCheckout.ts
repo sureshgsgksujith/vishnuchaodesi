@@ -18,9 +18,11 @@ function loadCheckout() {
   return checkoutScript;
 }
 
-export async function startRazorpayPayment(input: { amount: number; currency: string; receipt?: string; name?: string; description: string }) {
+/** prefill fills Razorpay's contact step so the customer is not asked for details they already gave. */
+export async function startRazorpayPayment(input: { amount: number; currency: string; receipt?: string; name?: string; description: string; prefill?: { name?: string; email?: string; contact?: string } }) {
+  const { prefill, ...orderInput } = input;
   const receipt = input.receipt?.trim() || `CHAO-${Date.now()}`;
-  const order = (await apiClient.post<{ orderId: string; checkoutKey: string; amountMinor: number; currency: string }>("/payments/razorpay/orders", { ...input, receipt })).data;
+  const order = (await apiClient.post<{ orderId: string; checkoutKey: string; amountMinor: number; currency: string }>("/payments/razorpay/orders", { ...orderInput, receipt })).data;
   await loadCheckout();
   const Razorpay = razorpayWindow().Razorpay;
   if (!Razorpay) throw new Error("Razorpay Checkout is unavailable.");
@@ -28,7 +30,7 @@ export async function startRazorpayPayment(input: { amount: number; currency: st
     // A failed attempt keeps the checkout open so the customer can retry; settling here
     // would drop a later successful payment. Report the last failure only when they close it.
     let lastFailure: string | undefined;
-    const checkout = new Razorpay({ key: order.checkoutKey, amount: order.amountMinor, currency: order.currency, order_id: order.orderId, name: input.name || "Chao Desi", description: input.description, theme: { color: "#146fba" }, modal: { ondismiss: () => reject(new Error(lastFailure || "Payment window closed.")) }, handler: resolve });
+    const checkout = new Razorpay({ key: order.checkoutKey, amount: order.amountMinor, currency: order.currency, order_id: order.orderId, name: input.name || "Chao Desi", description: input.description, prefill: prefill ? Object.fromEntries(Object.entries(prefill).filter(([, value]) => value?.trim())) : undefined, theme: { color: "#146fba" }, modal: { ondismiss: () => reject(new Error(lastFailure || "Payment window closed.")) }, handler: resolve });
     checkout.on("payment.failed", (failure) => { lastFailure = failure.error?.description || "Payment failed."; });
     checkout.open();
   });

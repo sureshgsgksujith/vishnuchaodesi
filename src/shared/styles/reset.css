@@ -57,3 +57,19 @@ img {
     transform: rotate(360deg);
   }
 }
+
+/*
+ * Material Icons draws an icon from its name ("groups", "home") through a font ligature.
+ * Inherited uppercase, letter-spacing or heavy weights break the ligature and the name is
+ * shown as text, so icon elements always reset them, whatever their parent sets.
+ */
+.material-icons,
+.material-icons-outlined,
+.material-icons-round {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  font-feature-settings: "liga" !important;
+  -webkit-font-feature-settings: "liga" !important;
+}

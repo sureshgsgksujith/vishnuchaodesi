@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { getDefaultCountryName } from "../../../shared/utils/defaultCountry";
 import { Link, useNavigate } from "react-router-dom";
 import UserHomeHeader from "../../home/ui/UserHomeHeader";
 import { createArtistTour, getArtistTourApiErrorMessage, type UpsertArtistTourPayload } from "../api/artistToursApi";
@@ -15,7 +16,7 @@ const initialForm: UpsertArtistTourPayload = {
   venueAddress: "",
   city: "",
   state: "",
-  country: "United States",
+  country: getDefaultCountryName(),
   description: "",
   imageUrl: "",
   ticketUrl: "",

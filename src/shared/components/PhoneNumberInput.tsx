@@ -1,3 +1,4 @@
+import { getDefaultPhoneCountryCode } from "../utils/defaultCountry";
 import "./PhoneNumberInput.css";
 
 export const phoneCountryOptions = [
@@ -75,7 +76,8 @@ export default function PhoneNumberInput({
   );
 }
 
-export function splitPhoneValue(value: string, fallbackCode = "+1") {
+/** A number without a country code gets the customer's default code (e.g. +91 in India). */
+export function splitPhoneValue(value: string, fallbackCode = getDefaultPhoneCountryCode(phoneCountryOptions.map((option) => option.code))) {
   const trimmedValue = value.trim();
   const matchedCode = phoneCountryOptions
     .map((option) => option.code)

@@ -35,15 +35,18 @@ export default function CommunityHomePage() {
   const [invitations, setInvitations] = useState<Record<string, unknown>[]>(communityHomeCache?.invitations||[]);
   const [notifications, setNotifications] = useState<Record<string, unknown>[]>(communityHomeCache?.notifications||[]);
   const [loadError, setLoadError] = useState("");
+  // Set when the feature flags could not be read (e.g. rate limited or offline): that is not the same as "disabled".
+  const [flagsFailed, setFlagsFailed] = useState(false);
+  const [flagsAttempt, setFlagsAttempt] = useState(0);
   const [isShowingAllCities, setIsShowingAllCities] = useState(communityHomeCache?.isShowingAllCities||false);
   const visiblePanels = panels.filter(panel => flags[panel.feature] === true);
 
   useEffect(() => {
     let active = true;
     void enterCommunity().catch(()=>undefined);
-    getCommunityFeatureFlags().then(result => { if (active) { setFlags(result); setIsReady(true); } }).catch(() => active && setIsReady(true));
+    getCommunityFeatureFlags().then(result => { if (active) { setFlags(result); setFlagsFailed(false); setIsReady(true); } }).catch(() => { if (active) { setFlagsFailed(true); setIsReady(true); } });
     return () => { active = false; };
-  }, []);
+  }, [flagsAttempt]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -64,7 +67,9 @@ export default function CommunityHomePage() {
         const loadedNotifications = notificationsResult.status === "fulfilled" ? notificationsResult.value.items : [];
         const finalNotifications=loadedNotifications.length ? loadedNotifications : demoNotifications;
         setNotifications(finalNotifications);
-        const postResults = await Promise.allSettled(mergedGroups.slice(0, 4).map(group => communityApi.posts(group.id)));
+        // Private groups only show posts to members; asking for them otherwise just returns 404.
+        const readableGroups = mergedGroups.filter(group => group.visibility !== "PRIVATE" || Boolean(group.currentUserRole));
+        const postResults = await Promise.allSettled(readableGroups.slice(0, 4).map(group => communityApi.posts(group.id)));
         const allPosts = postResults.flatMap(item => item.status === "fulfilled" ? item.value.items : [])
           .filter((post, index, list) => list.findIndex(item => item.id === post.id) === index)
           .sort((a, b) => new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime());
@@ -73,7 +78,7 @@ export default function CommunityHomePage() {
         communityHomeCache={flags,groups:mergedGroups,events:result.events,posts:allPosts,conversations:conversationsResult.status==="fulfilled"?conversationsResult.value.items:[],invitations:invitationsResult.status==="fulfilled"?invitationsResult.value.items:[],notifications:finalNotifications,isShowingAllCities:result.isShowingAllCities};
       } catch { if(active)setLoadError("Community previews could not be loaded. Please try again."); }})();
     return () => { active = false; };
-  }, [activeCity, activeLocation.countryName, activeLocation.stateName, isReady]);
+  }, [activeCity, activeLocation.countryName, activeLocation.stateName, isReady, flagsAttempt]);
 
   return <>
     <UserHomeHeader hideAddAction />
@@ -118,7 +123,8 @@ export default function CommunityHomePage() {
           <PanelPreview title={panel.title} text={panel.text} icon={panel.icon} groups={groups} events={events} posts={posts} conversations={conversations} invitations={invitations} notifications={notifications} />
           <Link to={panel.href}>{panel.action}<span aria-hidden="true">→</span></Link>
         </article>)}
-        {isReady && visiblePanels.length === 0 ? <article className="community-panel"><div className="community-empty"><span className="material-icons">toggle_off</span><h2>Community features are currently disabled</h2><p>A Super Admin can enable individual capabilities when they are ready.</p></div></article> : null}
+        {isReady && flagsFailed && visiblePanels.length === 0 ? <article className="community-panel"><div className="community-empty"><span className="material-icons">cloud_off</span><h2>Couldn't load Groups &amp; Communities</h2><p>Check your connection and try again in a moment.</p><button type="button" className="community-retry" onClick={() => setFlagsAttempt(value => value + 1)}>Try again</button></div></article> : null}
+        {isReady && !flagsFailed && visiblePanels.length === 0 ? <article className="community-panel"><div className="community-empty"><span className="material-icons">toggle_off</span><h2>Community features are currently disabled</h2><p>A Super Admin can enable individual capabilities when they are ready.</p></div></article> : null}
       </section>
     </main>
     <HomeFooterSection />

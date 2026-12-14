@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getDefaultPhoneCountryCode } from "../../../shared/utils/defaultCountry";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthLayout from "./AuthLayout";
 import {
@@ -104,7 +105,7 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState("");
   const [registerEmail, setRegisterEmail] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
-  const [countryCode, setCountryCode] = useState("+1");
+  const [countryCode, setCountryCode] = useState(() => getDefaultPhoneCountryCode(["+1", "+91", "+44", "+61", "+971"]));
   const [registerPassword, setRegisterPassword] = useState("");
   const [registerConfirmPassword, setRegisterConfirmPassword] = useState("");
   const [registerOtp, setRegisterOtp] = useState("");

@@ -238,8 +238,8 @@ export default function HomeFooterSection() {
 
           <div className="row foot-count">
             <ul>
-              <li><a target="_blank" href="http://www.chaodesi.usa" rel="noreferrer">USA</a></li>
-              <li><a target="_blank" href="http://www.chaodesi.in" rel="noreferrer">India</a></li>
+              <li><a target="_blank" href="https://us.chaodesi.com" rel="noreferrer">USA</a></li>
+              <li><a target="_blank" href="https://in.chaodesi.com" rel="noreferrer">India</a></li>
             </ul>
           </div>
         </div>
@@ -251,7 +251,7 @@ export default function HomeFooterSection() {
             <div className="row">
               <p>
                 Copyright © 2025
-                <a href="https://dev.chaodesi.com/" target="_blank" rel="noreferrer">   ChaoDesi</a>.
+                <a href="/" target="_blank" rel="noreferrer">   ChaoDesi</a>.
                 Product of   {"     "}
                      <a href="https://symploreus.com/" target="_blank" rel="noreferrer">   Symplore INC</a>
               </p>

@@ -7,6 +7,7 @@ import {
   type CommunityInvitationDetail,
   type CommunityUserSearchResult,
 } from "../api/communityApi";
+import { copyText } from "../../../shared/utils/copyText";
 import "./communityPortal.css";
 
 export default function InvitationManagePage() {
@@ -24,6 +25,9 @@ export default function InvitationManagePage() {
       useState<CommunityUserSearchResult>(),
     [searchingCustomers, setSearchingCustomers] = useState(false),
     [guestError, setGuestError] = useState("");
+  const guestLink = guestToken
+    ? `${window.location.origin}/community/invitations/guest/${guestToken}`
+    : "";
   async function load() {
     setBusy(true);
     try {
@@ -257,9 +261,17 @@ export default function InvitationManagePage() {
                 <div className="invitation-token">
                   <span className="material-icons">key</span>
                   <div>
-                    <strong>Guest access token created</strong>
-                    <p>Share this securely with the guest.</p>
-                    <code>{guestToken}</code>
+                    <strong>Personal guest link created</strong>
+                    <p>Send this link to the guest. It opens the invitation and lets them RSVP. It is shown only once.</p>
+                    <code>{guestLink}</code>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMessage((await copyText(guestLink)) ? "Guest link copied." : "Copy the link above and send it to the guest.");
+                      }}
+                    >
+                      Copy link
+                    </button>
                   </div>
                 </div>
               )}

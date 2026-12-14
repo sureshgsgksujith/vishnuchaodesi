@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { getDefaultCountryName, getDefaultPhoneCountryCode } from "../../../shared/utils/defaultCountry";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   getAllServiceDirectoryTree,
@@ -188,7 +189,7 @@ const initialForm: ServicePostingForm = {
   workingMode: "business",
   contactName: "",
   email: "",
-  phoneCountryCode: "+1",
+  phoneCountryCode: getDefaultPhoneCountryCode(["+1", "+91", "+44", "+61", "+971"]),
   phoneNumber: "",
   verificationMethod: "sms",
   packageCode: "SERVICE_STARTER",
@@ -204,7 +205,7 @@ function createBlankServiceLocation(index = 0): ServicePostingLocation {
     city: "",
     state: "",
     postalCode: "",
-    country: "United States",
+    country: getDefaultCountryName(),
     latitude: "",
     longitude: "",
   };

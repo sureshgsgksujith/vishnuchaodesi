@@ -5,7 +5,9 @@ import DashboardFooter from "../../dashboard/components/DashboardFooter";
 import { isCustomerAuthenticated } from "../../auth/utils/customerSession";
 import {
   getMyPlanUsage,
+  getPlanChangeErrorMessage,
   getPricingPlans,
+  isFreeDowngradeDuringPaidPlan,
   selectPricingPlan,
   type PlanUsage,
   type PricingPlan,
@@ -93,6 +95,11 @@ export default function PricingDetailsPage() {
       return;
     }
 
+    if (isFreeDowngradeDuringPaidPlan(plan, usage)) {
+      setMessage(`Your ${usage?.plan.name} is still active. You can move to the ${plan.name} after it ends.`);
+      return;
+    }
+
     if (plan.price > 0 && activePlanCode !== plan.code) {
       navigate("/dashboard/payment", {
         state: {
@@ -132,8 +139,8 @@ export default function PricingDetailsPage() {
           return;
         }
         navigate(isEmailSubscribeFlow ? "/dashboard/all-listing" : "/dashboard/listings/start");
-      } catch {
-        setMessage("Unable to update your plan.");
+      } catch (error) {
+        setMessage(getPlanChangeErrorMessage(error));
       } finally {
         setIsSelecting("");
       }

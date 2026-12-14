@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "../components/DashboardLayout";
 import {
   getEventTicketApiErrorMessage,
@@ -45,6 +45,7 @@ export default function InvoicePage() {
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [viewedInvoice, setViewedInvoice] = useState<InvoiceRecord | null>(null);
 
   useEffect(() => {
     let isActive = true;
@@ -128,17 +129,17 @@ export default function InvoicePage() {
             <span>Payment Invoices</span>
             <h2>Invoice Center</h2>
             <p>
-              Download plan and event ticket payment invoices from your latest
-              customer dashboard data.
+              View, print or save as PDF the invoices for your plan, event ticket
+              and service payments.
             </p>
           </div>
           <button
             type="button"
             className="dashboard-invoice-primary"
-            onClick={() => latestInvoice && downloadInvoice(latestInvoice, profile)}
+            onClick={() => latestInvoice && setViewedInvoice(latestInvoice)}
             disabled={!latestInvoice}
           >
-            Download Latest
+            View Latest
           </button>
         </section>
 
@@ -214,9 +215,9 @@ export default function InvoicePage() {
                         <button
                           type="button"
                           className="dashboard-invoice-download"
-                          onClick={() => downloadInvoice(invoice, profile)}
+                          onClick={() => setViewedInvoice(invoice)}
                         >
-                          Download
+                          View
                         </button>
                       </td>
                     </tr>
@@ -238,6 +239,13 @@ export default function InvoicePage() {
           />
         </section>
       </div>
+      {viewedInvoice ? (
+        <InvoiceViewer
+          invoice={viewedInvoice}
+          profile={profile}
+          onClose={() => setViewedInvoice(null)}
+        />
+      ) : null}
     </DashboardLayout>
   );
 }
@@ -458,17 +466,58 @@ function filterInvoices(invoices: InvoiceRecord[], search: string) {
   );
 }
 
-function downloadInvoice(invoice: InvoiceRecord, profile: UserProfileFormValues | null) {
-  const html = buildInvoiceHtml(invoice, profile);
-  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${sanitizeFileName(invoice.reference || invoice.id)}.html`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+/**
+ * Shows the invoice inside the site instead of downloading a file: blob
+ * downloads do nothing in the mobile app's WebView. "Print / Save as PDF" opens
+ * the browser's print dialog for just the invoice.
+ */
+function InvoiceViewer({
+  invoice,
+  profile,
+  onClose,
+}: {
+  invoice: InvoiceRecord;
+  profile: UserProfileFormValues | null;
+  onClose: () => void;
+}) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const html = useMemo(() => buildInvoiceHtml(invoice, profile), [invoice, profile]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.body.classList.add("invoice-viewer-open");
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.classList.remove("invoice-viewer-open");
+    };
+  }, [onClose]);
+
+  const print = () => {
+    const frameWindow = frameRef.current?.contentWindow;
+    if (!frameWindow) return;
+    frameWindow.focus();
+    frameWindow.print();
+  };
+
+  return (
+    <div className="dashboard-invoice-viewer" role="dialog" aria-modal="true" aria-label={`${invoice.type} invoice ${invoice.reference}`}>
+      <div className="dashboard-invoice-viewer-bar">
+        <strong>{invoice.type} invoice</strong>
+        <div>
+          <button type="button" className="dashboard-invoice-primary" onClick={print}>
+            Print / Save as PDF
+          </button>
+          <button type="button" className="dashboard-invoice-download" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+      <iframe ref={frameRef} title="Invoice" srcDoc={html} className="dashboard-invoice-viewer-frame" />
+    </div>
+  );
 }
 
 function buildInvoiceHtml(invoice: InvoiceRecord, profile: UserProfileFormValues | null) {
@@ -515,6 +564,16 @@ function buildInvoiceHtml(invoice: InvoiceRecord, profile: UserProfileFormValues
     th { background: #f7fbff; color: #334155; text-transform: uppercase; font-size: 11px; }
     .total { text-align: right; padding-top: 18px; font-size: 24px; font-weight: 900; }
     .footer { color: #607089; font-size: 12px; padding: 18px 32px 28px; }
+    @media (max-width: 600px) {
+      .invoice { margin: 0; border: 0; border-radius: 0; }
+      .header, .section, .footer { padding-left: 16px; padding-right: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .total { font-size: 20px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .invoice { margin: 0; border: 0; }
+    }
   </style>
 </head>
 <body>
@@ -619,10 +678,6 @@ function formatEventDateTime(date?: string | null, time?: string | null) {
   const parts = [dateText === "-" ? "" : dateText, time || ""].filter(Boolean);
 
   return parts.length ? `Event date: ${parts.join(" ")}` : "";
-}
-
-function sanitizeFileName(value: string) {
-  return value.replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "invoice";
 }
 
 function escapeHtml(value: string) {

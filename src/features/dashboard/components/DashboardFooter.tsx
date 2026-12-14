@@ -171,7 +171,7 @@ export default function DashboardFooter(_props: DashboardFooterProps) {
               <p>
                 Copyright © 2025{" "}
                 <a
-                  href="https://dev.chaodesi.com/"
+                  href="/"
                   target="_blank"
                   rel="noreferrer"
                 >

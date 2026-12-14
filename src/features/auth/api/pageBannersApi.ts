@@ -16,10 +16,20 @@ export type PageBanner = {
 
 export async function getPageBanners(pageKey: string) {
   const response = await apiClient.get<PageBanner[]>(`/PageBanners/${pageKey}`);
-  return response.data.map((banner) => ({
-    ...banner,
-    imageUrl: resolveBannerImageUrl(banner.imageUrl),
-  }));
+  return response.data
+    .filter((banner) => !isTemplateDemoAd(banner.imageUrl))
+    .map((banner) => ({
+      ...banner,
+      imageUrl: resolveBannerImageUrl(banner.imageUrl),
+    }));
+}
+
+/**
+ * The legacy template ships sample ads (e.g. "bizbook directory") under images/ads.
+ * They advertise other products, so they are never shown, even if a banner row points at one.
+ */
+export function isTemplateDemoAd(imageUrl: string | null | undefined) {
+  return /(^|\/)template-17\/images\/ads\//i.test(String(imageUrl || "").trim());
 }
 
 function resolveBannerImageUrl(value: string) {

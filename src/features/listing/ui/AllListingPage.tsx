@@ -41,26 +41,8 @@ const FEATURE_FILTERS = [
   "Most likes",
 ];
 const RATING_FILTERS = ["5", "4", "3", "2", "1"];
-const fallbackListingBanners: PageBanner[] = [
-  {
-    id: 0,
-    pageKey: "all-listing",
-    slot: "top",
-    title: "Listing banner",
-    imageUrl: "/template-17/images/ads/32207ads.png",
-    displayOrder: 1,
-    isActive: true,
-  },
-  {
-    id: -1,
-    pageKey: "all-listing",
-    slot: "left",
-    title: "Sidebar banner",
-    imageUrl: "/template-17/images/ads/ads1.jpg",
-    displayOrder: 1,
-    isActive: true,
-  },
-];
+// No placeholder ads: ad slots stay empty until an admin adds a real banner.
+const fallbackListingBanners: PageBanner[] = [];
 
 type PublicCategory = NonNullable<PublicListingQuery["category"]>;
 type SortKey = "recent" | "rating" | "price-low" | "price-high";

@@ -1,0 +1,45 @@
+/**
+ * Old static template URLs that are not live pages any more. Their HTML forms
+ * did nothing (and many threw script errors), so each one now sends the user
+ * to the live page that does the same job. Template URLs not listed here show
+ * the 404 page instead of the old demo.
+ */
+export const legacyTemplateRedirects: Record<string, string> = {
+  "/index-user": "/dashboard",
+  "/register-static": "/register",
+  "/create-new-blog-post": "/dashboard/blog-posts",
+  "/edit-blog-post": "/dashboard/blog-posts",
+  "/create-new-event": "/dashboard/events",
+  "/edit-event": "/dashboard/events",
+  "/add-new-product": "/dashboard/listings/start",
+  "/edit-product": "/dashboard/all-listing",
+  "/add-coupons": "/dashboard/coupons",
+  "/edit-coupon": "/dashboard/coupons",
+  "/buy-points": "/pricing-details",
+  "/promote-business": "/pricing-details",
+  "/dashboard/promote": "/pricing-details",
+  "/company-profile": "/dashboard/my-profile",
+  "/company-profile-edit": "/dashboard/my-profile-edit",
+  "/profile": "/dashboard/my-profile",
+  "/profile-job-user": "/dashboard/my-profile",
+  "/ad-details": "/classifieds/ads-all",
+  "/add-listing/start": "/dashboard/listings/start",
+  "/add-listing/step-1": "/dashboard/listings/start",
+  "/add-listing/step-2": "/dashboard/listings/start",
+  "/add-listing/step-3": "/dashboard/listings/start",
+  "/add-listing/step-4": "/dashboard/listings/start",
+  "/add-listing/step-5": "/dashboard/listings/start",
+  "/add-listing/step-6": "/dashboard/listings/start",
+  "/edit-listing/step-1": "/dashboard/all-listing",
+  "/edit-listing/step-2": "/dashboard/all-listing",
+  "/edit-listing/step-3": "/dashboard/all-listing",
+  "/edit-listing/step-4": "/dashboard/all-listing",
+  "/edit-listing/step-5": "/dashboard/all-listing",
+  "/edit-listing/step-6": "/dashboard/all-listing",
+  "/create-job": "/dashboard/jobs",
+  "/edit-job": "/dashboard/jobs",
+  "/delete-job": "/dashboard/jobs",
+  "/classifieds/ads-create": "/add-classified-start",
+  "/classifieds/ads-edit": "/dashboard/ad-posts",
+  "/dashboard/post-ads": "/dashboard/ad-posts",
+};

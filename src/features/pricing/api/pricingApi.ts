@@ -1,3 +1,4 @@
+import axios from "axios";
 import { apiClient } from "../../../shared/api/client";
 
 export type PricingPlan = {
@@ -66,4 +67,25 @@ export async function getMyPlanPayments() {
 export async function validatePricingCoupon(code: string, subtotal: number) {
   const response = await apiClient.get<{ code: string; discountAmount: number; discountText: string }>(`/EventTickets/coupons/${encodeURIComponent(code)}/validate`, { params: { subtotal }, timeout: 10000 });
   return response.data;
+}
+
+/** The API explains refused plan changes (e.g. moving to Free during a paid plan); show its message. */
+export function getPlanChangeErrorMessage(error: unknown, fallback = "Unable to update your plan.") {
+  if (axios.isAxiosError(error)) {
+    const message = (error.response?.data as { message?: unknown } | undefined)?.message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return fallback;
+}
+
+/** True when choosing `plan` would replace a paid plan that still has time left. */
+export function isFreeDowngradeDuringPaidPlan(plan: PricingPlan, usage?: PlanUsage | null) {
+  return Boolean(
+    usage &&
+      plan.price <= 0 &&
+      !usage.isPlanExpired &&
+      !usage.requiresPlanSelection &&
+      usage.plan?.price > 0 &&
+      usage.plan.code !== plan.code,
+  );
 }

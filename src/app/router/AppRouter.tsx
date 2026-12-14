@@ -6,8 +6,10 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { isKnownCityName } from "../../shared/api/locationMastersApi";
 import { customerTemplateRoutes } from "./customerTemplateRoutes";
+import { legacyTemplateRedirects } from "./legacyTemplateRedirects";
 import MobileBottomNav from "../../shared/components/MobileBottomNav";
 import GlobalBackButton from "../../shared/components/GlobalBackButton";
 import {
@@ -25,9 +27,6 @@ const DashboardPage = lazy(
 );
 const PaymentPage = lazy(
   () => import("../../features/dashboard/ui/PaymentPage"),
-);
-const PlanChangePage = lazy(
-  () => import("../../features/dashboard/ui/PlanChangePage"),
 );
 const PointHistoryPage = lazy(
   () => import("../../features/dashboard/ui/PointHistoryPage"),
@@ -95,6 +94,9 @@ const AllListingPage = lazy(
 );
 const ListingDetailPage = lazy(
   () => import("../../features/listing/ui/ListingDetailPage"),
+);
+const EventCheckoutPage = lazy(
+  () => import("../../features/listing/ui/EventCheckoutPage"),
 );
 const EventDetailPage = lazy(
   () => import("../../features/listing/ui/EventDetailPage"),
@@ -327,8 +329,29 @@ function CityServicesRoute() {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+  // "/:citySlug" matches every one-segment URL, so only real cities get the city page;
+  // anything else (a mistyped URL) gets the 404 page. If the lookup itself fails, show the city page.
+  const [cityCheck, setCityCheck] = useState<{ name: string; known: boolean }>();
 
+  useEffect(() => {
+    let active = true;
+    isKnownCityName(cityName)
+      .catch(() => true)
+      .then((known) => {
+        if (active) setCityCheck({ name: cityName, known });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cityName]);
+
+  if (cityCheck?.name !== cityName) return null;
+  if (!cityCheck.known) return <NotFoundPage />;
   return <ServicesMarketplacePlaceholderPage surface="customer" cityName={cityName} />;
+}
+
+function NotFoundPage() {
+  return <StaticTemplatePage src="/template-17/404.html" title="404" />;
 }
 
 function RegisterRedirect() {
@@ -363,6 +386,8 @@ export function AppRouter() {
     "/dashboard/notifications",
     "/dashboard/services-marketplace",
     "/hyderabad",
+    "/community",
+    "/search-results",
     "/provider/services",
     "/dashboard/followings",
     "/dashboard/review",
@@ -559,6 +584,10 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/community/invitations/guest/:guestToken"
+          element={<PublicInvitationPage />}
+        />
+        <Route
           path="/community/invitations/:token"
           element={<PublicInvitationPage />}
         />
@@ -596,11 +625,7 @@ export function AppRouter() {
         />
         <Route
           path="/dashboard/plan-change"
-          element={
-            <ProtectedCustomerRoute>
-              <PlanChangePage />
-            </ProtectedCustomerRoute>
-          }
+          element={<Navigate to="/pricing-details" replace />}
         />
         <Route
           path="/dashboard/point-history"
@@ -1146,10 +1171,7 @@ export function AppRouter() {
           path="/event-checkout"
           element={
             <ProtectedCustomerRoute>
-              <StaticTemplatePage
-                src="/template-17/event-checkout.html"
-                title="Event Checkout"
-              />
+              <EventCheckoutPage />
             </ProtectedCustomerRoute>
           }
         />
@@ -1163,17 +1185,16 @@ export function AppRouter() {
               key={route.path}
               path={route.path}
               element={
-                <StaticTemplatePage src={route.src} title={route.title} />
+                legacyTemplateRedirects[route.path] ? (
+                  <Navigate to={legacyTemplateRedirects[route.path]} replace />
+                ) : (
+                  <NotFoundPage />
+                )
               }
             />
           ))}
 
-        <Route
-          path="*"
-          element={
-            <StaticTemplatePage src="/template-17/404.html" title="404" />
-          }
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </RouteSuspense>
     {/* One bottom bar for every screen (shown at <=992px by mobile-layout.css),

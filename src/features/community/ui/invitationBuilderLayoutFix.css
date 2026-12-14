@@ -98,3 +98,55 @@
     padding-bottom: 95px;
   }
 }
+
+/* Personal guest links shown after publish/save */
+.invite-guest-links {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.invite-guest-links li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  background: #f8f9fc;
+  border: 1px solid #e5e9f0;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.invite-guest-links li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.invite-guest-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  border: 1px solid #bfcbed;
+  background: #fff;
+  color: #3157d5;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 700;
+}
+.invite-guest-links .material-icons {
+  font-size: 16px;
+}
+
+/* The hidden cover file input is absolutely positioned at width 100%; without a
+   positioned parent it took the page width and pushed the page sideways (M11). */
+.invite-upload {
+  position: relative;
+}
+.invite-upload input {
+  top: 0;
+  left: 0;
+  max-width: 100%;
+}

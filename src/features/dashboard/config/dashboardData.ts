@@ -220,8 +220,8 @@ export const dashboardPopularTags: FooterLinkItem[] = [
 ];
 
 export const dashboardFooterCountries = [
-  { label: "USA", href: "http://www.chaodesi.usa" },
-  { label: "India", href: "http://www.chaodesi.in" },
+  { label: "USA", href: "https://us.chaodesi.com" },
+  { label: "India", href: "https://in.chaodesi.com" },
 ];
 
 export const dashboardSupportCategories = [

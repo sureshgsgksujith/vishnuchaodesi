@@ -183,6 +183,14 @@ export function postingNumberAllowsNegative(field: PostingFieldDescriptor) {
   return identity.includes("latitude") || identity.includes("longitude");
 }
 
+/** Latitude is limited to ±90 and longitude to ±180; other fields have no coordinate limit. */
+function getCoordinateLimit(field: PostingFieldDescriptor) {
+  const identity = normalizePostingFieldKey(`${field.key} ${field.label}`);
+  if (identity.includes("latitude")) return 90;
+  if (identity.includes("longitude")) return 180;
+  return 0;
+}
+
 export function getPostingNumberMinimum(field: PostingFieldDescriptor) {
   return getPostingInputKind(field) === "number" && !postingNumberAllowsNegative(field) ? "0" : undefined;
 }
@@ -203,6 +211,10 @@ export function getPostingFieldValidationError(field: PostingFieldDescriptor, va
       }
       if (!postingNumberAllowsNegative(field) && Number(normalizedValue) < 0) {
         return `${field.label} cannot be negative.`;
+      }
+      const coordinateLimit = getCoordinateLimit(field);
+      if (coordinateLimit && Math.abs(Number(normalizedValue)) > coordinateLimit) {
+        return `${field.label} must be between -${coordinateLimit} and ${coordinateLimit}.`;
       }
       return "";
     }

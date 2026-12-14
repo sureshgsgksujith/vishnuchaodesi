@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
@@ -136,15 +136,24 @@ export default function PaymentPage() {
     () => paidBookings.reduce((sum, booking) => sum + booking.totalAmount, 0),
     [paidBookings],
   );
-  const activePlan = checkoutPlan || planUsage?.plan;
+  // The summary shows the plan the customer has now; the checkout only appears when a plan
+  // was chosen on the pricing page (router state).
+  const currentPlan = planUsage?.plan;
+  const activePlan = checkoutPlan;
+  const checkoutRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    if (checkoutPlan) checkoutRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [checkoutPlan]);
   const baseCheckoutAmount = activePlan?.price ?? 0;
   const discountAmount = appliedCoupon ? getCouponDiscount(appliedCoupon, baseCheckoutAmount) : 0;
   const payableAmount = Math.max(0, baseCheckoutAmount - discountAmount);
   const checkoutAmount = formatCurrencyAmount(payableAmount, billingForm.country);
   const planStartDate = profile?.createdAt || "";
-  const planExpiryDate = profile?.profileExpiryDate || derivePlanExpiryDate(planStartDate, activePlan?.durationMonths);
+  const planExpiryDate = profile?.profileExpiryDate || derivePlanExpiryDate(planStartDate, currentPlan?.durationMonths);
   const remainingDays = getRemainingDays(planExpiryDate);
-  const planStatus = getPlanStatus(planUsage, activePlan?.name);
+  const planStatus = getPlanStatus(planUsage, currentPlan?.name);
+  const currentPlanPrice = formatCurrencyAmount(currentPlan?.price ?? 0, billingForm.country);
 
   useEffect(() => {
     let isMounted = true;
@@ -186,7 +195,7 @@ export default function PaymentPage() {
       setIsProcessingPlan(true);
       setCheckoutMessage("");
       const checkoutCurrency = getCurrencyCodeForCountry(billingForm.country);
-      const verified = payableAmount > 0 ? await startRazorpayPayment({ amount: payableAmount, currency: checkoutCurrency, receipt: `PLAN-${activePlan.code}-${Date.now()}`, description: `${activePlan.name} subscription` }) : null;
+      const verified = payableAmount > 0 ? await startRazorpayPayment({ amount: payableAmount, currency: checkoutCurrency, receipt: `PLAN-${activePlan.code}-${Date.now()}`, description: `${activePlan.name} subscription`, prefill: { name: billingForm.contactName, email: billingForm.contactEmail, contact: billingForm.contactMobile } }) : null;
       await selectPricingPlan(activePlan.code, {
         paymentToken: verified?.paymentToken,
         couponCode: appliedCoupon?.code || undefined,
@@ -270,10 +279,10 @@ export default function PaymentPage() {
           <div className="dashboard-payment-hero">
             <div>
               <span>Payment Status</span>
-              <h2>{activePlan?.name || "No active plan"}</h2>
+              <h2>{currentPlan?.name || "No active plan"}</h2>
               <p>{fullName}</p>
             </div>
-            <Link to="/dashboard/plan-change" className="dashboard-payment-plan-btn">
+            <Link to="/pricing-details" className="dashboard-payment-plan-btn">
               Change My Plan
             </Link>
           </div>
@@ -281,7 +290,7 @@ export default function PaymentPage() {
           <div className="dashboard-payment-plan-grid">
             <div className="dashboard-payment-plan-card is-plan">
               <span>Plan</span>
-              <strong>{activePlan?.name || "Not selected"}</strong>
+              <strong>{currentPlan?.name || "Not selected"}</strong>
             </div>
             <div className="dashboard-payment-plan-card">
               <span>Start Date</span>
@@ -293,7 +302,7 @@ export default function PaymentPage() {
             </div>
             <div className="dashboard-payment-plan-card">
               <span>Duration</span>
-              <strong>{formatDurationMonths(activePlan?.durationMonths)}</strong>
+              <strong>{formatDurationMonths(currentPlan?.durationMonths)}</strong>
             </div>
             <div className="dashboard-payment-plan-card">
               <span>Remaining Days</span>
@@ -301,7 +310,7 @@ export default function PaymentPage() {
             </div>
             <div className="dashboard-payment-plan-card is-amount">
               <span>Plan Price</span>
-              <strong>{checkoutAmount}</strong>
+              <strong>{currentPlanPrice}</strong>
             </div>
             <div className={`dashboard-payment-plan-card is-status ${planStatus.className}`}>
               <span>Payment Status</span>
@@ -433,10 +442,11 @@ export default function PaymentPage() {
           <div className="dashboard-payment-history-head" style={{ marginTop: 28 }}><div><h3>Yellow Pages Payments</h3><p>{yellowPagePayments.length} payments found</p></div></div>
           <div className="table-responsive dashboard-payment-table-wrap"><table className="responsive-table bordered dashboard-payment-table"><thead><tr><th>Reference</th><th>Plan</th><th>Total Amount</th><th>Coupon</th><th>Discount Amount</th><th>Pay Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>{yellowPagePayments.length ? yellowPagePayments.map((payment) => <tr key={`plan-${payment.id}`}><td><span className="dashboard-payment-ref">{payment.paymentReference}</span></td><td><b>{payment.planName}</b><span>{payment.planCode}</span></td><td>{formatCurrencyAmount(payment.subtotalAmount, payment.currency)}</td><td>{payment.couponCode || "-"}</td><td style={{ color: "#16834d" }}>-{formatCurrencyAmount(payment.discountAmount, payment.currency)}</td><td><b>{formatCurrencyAmount(payment.totalAmount, payment.currency)}</b><span>{payment.paymentProvider}</span></td><td>{formatDate(payment.paidAt || payment.createdAt)}</td><td><span className="db-list-ststus dashboard-booking-paid">{payment.paymentStatus}</span></td></tr>) : <tr><td colSpan={8} className="dashboard-empty-row">No Yellow Pages payments found.</td></tr>}</tbody></table></div>
 
-          <form className="plan-checkout" onSubmit={handleSubmit}>
+          {activePlan ? (
+          <form className="plan-checkout" onSubmit={handleSubmit} ref={checkoutRef} id="plan-checkout">
             <div className="plan-checkout-bar">
-              <span><i className="material-icons">science</i> Demo payment</span>
-              <span>No money will be charged</span>
+              <span><i className="material-icons">lock</i> Secure checkout</span>
+              <span>Payments are processed by Razorpay</span>
             </div>
             <div className="plan-checkout-hero">
               <span className="material-icons">workspace_premium</span>
@@ -445,7 +455,7 @@ export default function PaymentPage() {
             <div className="plan-checkout-layout">
               <div className="plan-checkout-steps">
                 <CheckoutStep number={1} title="Phone Number Verification" activeStep={checkoutStep} onOpen={setCheckoutStep}>
-                  <p className="plan-checkout-help">A One-Time Password (OTP) will be sent for verification. Please use a valid mobile number to continue.</p>
+                  <p className="plan-checkout-help">Confirm the mobile number for this purchase.</p>
                   <div className="plan-checkout-phone"><select aria-label="Country code"><option>USA (+1)</option><option>IND (+91)</option><option>UK (+44)</option></select><input type="tel" value={billingForm.contactMobile} onChange={(event) => setBillingForm((current) => ({ ...current, contactMobile: event.target.value }))} placeholder="Enter your mobile number" /></div>
                   <button type="button" className="plan-checkout-btn" onClick={() => setCheckoutStep(2)}>Continue</button>
                 </CheckoutStep>
@@ -471,10 +481,11 @@ export default function PaymentPage() {
                 <div className="plan-checkout-total"><span>Amount Payable</span><b>{checkoutAmount}</b></div>
                 <button type="submit" className="plan-checkout-pay-now" disabled={!agreedToTerms || !activePlan || isProcessingPlan}><i className="material-icons">lock</i> {isProcessingPlan ? "Processing..." : "Pay Securely"}</button>
                 {checkoutMessage ? <p className={checkoutMessage.startsWith("Payment completed") ? "is-success" : "is-error"}>{checkoutMessage}</p> : null}
-                <p className="plan-checkout-secure"><i className="material-icons">science</i> Demo transaction - no money will be charged</p>
+                <p className="plan-checkout-secure"><i className="material-icons">verified_user</i> Payment methods are selected securely in Razorpay</p>
               </aside>
             </div>
           </form>
+          ) : null}
 
           <div className="ud-pay-op legacy-plan-payment" hidden>
             <h4>Select your payment option</h4>

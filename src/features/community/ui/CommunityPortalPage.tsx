@@ -3352,7 +3352,10 @@ function Profile() {
         communityApi.groups({ pageSize: 100 }),
       ]);
       const results = await Promise.allSettled(
-        groupPage.items.map((group) => communityApi.posts(group.id)),
+        // Private groups the user is not in cannot be read (the API answers 404).
+        groupPage.items
+          .filter((group) => group.visibility !== "PRIVATE" || Boolean(group.currentUserRole))
+          .map((group) => communityApi.posts(group.id)),
       );
       const ownPosts = results
         .flatMap((result) =>
