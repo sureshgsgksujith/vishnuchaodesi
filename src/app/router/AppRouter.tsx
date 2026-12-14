@@ -6,7 +6,8 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { isKnownCityName } from "../../shared/api/locationMastersApi";
 import { customerTemplateRoutes } from "./customerTemplateRoutes";
 import MobileBottomNav from "../../shared/components/MobileBottomNav";
 import GlobalBackButton from "../../shared/components/GlobalBackButton";
@@ -327,8 +328,29 @@ function CityServicesRoute() {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+  // "/:citySlug" matches every one-segment URL, so only real cities get the city page;
+  // anything else (a mistyped URL) gets the 404 page. If the lookup itself fails, show the city page.
+  const [cityCheck, setCityCheck] = useState<{ name: string; known: boolean }>();
 
+  useEffect(() => {
+    let active = true;
+    isKnownCityName(cityName)
+      .catch(() => true)
+      .then((known) => {
+        if (active) setCityCheck({ name: cityName, known });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cityName]);
+
+  if (cityCheck?.name !== cityName) return null;
+  if (!cityCheck.known) return <NotFoundPage />;
   return <ServicesMarketplacePlaceholderPage surface="customer" cityName={cityName} />;
+}
+
+function NotFoundPage() {
+  return <StaticTemplatePage src="/template-17/404.html" title="404" />;
 }
 
 function RegisterRedirect() {
@@ -1165,12 +1187,7 @@ export function AppRouter() {
             />
           ))}
 
-        <Route
-          path="*"
-          element={
-            <StaticTemplatePage src="/template-17/404.html" title="404" />
-          }
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </RouteSuspense>
     {/* One bottom bar for every screen (shown at <=992px by mobile-layout.css),

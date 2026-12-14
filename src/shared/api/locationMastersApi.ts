@@ -103,3 +103,16 @@ export async function ensureLocationMaster(payload: EnsureLocationRequest) {
   const response = await apiClient.post<EnsureLocationResponse>("/location-masters/ensure", payload);
   return response.data;
 }
+
+/**
+ * True when an active city has exactly this name (case-insensitive).
+ * Used to tell a city landing URL such as /hyderabad apart from a mistyped URL.
+ */
+export async function isKnownCityName(cityName: string) {
+  const name = cityName.trim().toLowerCase();
+  if (!name) return false;
+  const response = await apiClient.get<ListResponse<CityOption>>("/location-masters/cities", {
+    params: { search: cityName.trim(), activeOnly: true, page: 1, pageSize: 50 },
+  });
+  return response.data.items.some((city) => city.name.trim().toLowerCase() === name);
+}
