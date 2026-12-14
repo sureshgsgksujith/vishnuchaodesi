@@ -93,6 +93,9 @@ const AllListingPage = lazy(
 const ListingDetailPage = lazy(
   () => import("../../features/listing/ui/ListingDetailPage"),
 );
+const EventCheckoutPage = lazy(
+  () => import("../../features/listing/ui/EventCheckoutPage"),
+);
 const EventDetailPage = lazy(
   () => import("../../features/listing/ui/EventDetailPage"),
 );
@@ -1143,10 +1146,7 @@ export function AppRouter() {
           path="/event-checkout"
           element={
             <ProtectedCustomerRoute>
-              <StaticTemplatePage
-                src="/template-17/event-checkout.html"
-                title="Event Checkout"
-              />
+              <EventCheckoutPage />
             </ProtectedCustomerRoute>
           }
         />

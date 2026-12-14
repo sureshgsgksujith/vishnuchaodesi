@@ -61,3 +61,39 @@ export function getEventTicketApiErrorMessage(error: unknown) {
 
   return "Unable to load event ticket bookings.";
 }
+
+export type EventTicketPaymentRequest = {
+  listingId: number;
+  eventTitle: string;
+  eventDate: string;
+  eventTime: string;
+  venue: string;
+  name: string;
+  email: string;
+  mobileNumber: string;
+  subtotalAmount: number;
+  feeAmount: number;
+  taxAmount: number;
+  totalAmount: number;
+  couponCode: string | null;
+  currency: string;
+  paymentProvider: string;
+  paymentToken?: string;
+  items: EventTicketItem[];
+};
+
+export async function confirmEventTicketPayment(request: EventTicketPaymentRequest) {
+  const response = await apiClient.post<{ bookingId: number; bookingReference: string; emailSent: boolean; message: string }>(
+    "/EventTickets/payment-success",
+    request,
+  );
+  return response.data;
+}
+
+export async function validateEventTicketCoupon(code: string, subtotal: number) {
+  const response = await apiClient.get<{ code: string; discountAmount: number; discountText: string }>(
+    `/EventTickets/coupons/${encodeURIComponent(code)}/validate`,
+    { params: { subtotal } },
+  );
+  return response.data;
+}

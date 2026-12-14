@@ -195,7 +195,7 @@ export default function PaymentPage() {
       setIsProcessingPlan(true);
       setCheckoutMessage("");
       const checkoutCurrency = getCurrencyCodeForCountry(billingForm.country);
-      const verified = payableAmount > 0 ? await startRazorpayPayment({ amount: payableAmount, currency: checkoutCurrency, receipt: `PLAN-${activePlan.code}-${Date.now()}`, description: `${activePlan.name} subscription` }) : null;
+      const verified = payableAmount > 0 ? await startRazorpayPayment({ amount: payableAmount, currency: checkoutCurrency, receipt: `PLAN-${activePlan.code}-${Date.now()}`, description: `${activePlan.name} subscription`, prefill: { name: billingForm.contactName, email: billingForm.contactEmail, contact: billingForm.contactMobile } }) : null;
       await selectPricingPlan(activePlan.code, {
         paymentToken: verified?.paymentToken,
         couponCode: appliedCoupon?.code || undefined,
