@@ -61,28 +61,9 @@ const fallbackClassifiedHeroBanners: PageBanner[] = [
     isActive: true,
   },
 ];
-const fallbackClassifiedLeftBanners: PageBanner[] = [
-  {
-    id: -1,
-    pageKey: "classifieds",
-    slot: "left",
-    title: "Sidebar banner",
-    imageUrl: "/template-17/images/ads/ads1.jpg",
-    displayOrder: 1,
-    isActive: true,
-  },
-];
-const fallbackClassifiedTopBanners: PageBanner[] = [
-  {
-    id: -2,
-    pageKey: "classifieds",
-    slot: "top",
-    title: "Classified listing banner",
-    imageUrl: "/template-17/images/ads/32207ads.png",
-    displayOrder: 1,
-    isActive: true,
-  },
-];
+// No placeholder ads: ad slots stay empty until an admin adds a real banner.
+const fallbackClassifiedLeftBanners: PageBanner[] = [];
+const fallbackClassifiedTopBanners: PageBanner[] = [];
 const fallbackClassifiedListBanners = [
   ...fallbackClassifiedTopBanners,
   ...fallbackClassifiedLeftBanners,
