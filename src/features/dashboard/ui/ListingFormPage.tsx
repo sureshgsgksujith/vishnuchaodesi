@@ -3450,6 +3450,7 @@ export default function ListingFormPage({ mode = "listing" }: { mode?: ListingFo
       ["price", "Price"], ["maintenanceCharges", "Maintenance Charges"],
       ["securityDeposit", "Security Deposit"], ["pricePerSqFt", "Price per sq ft"],
       ["adDurationDays", "Ad Duration"],
+      ["latitude", "Latitude"], ["longitude", "Longitude"],
     ] as Array<[StringFormField, string]>).forEach(([key, label]) => {
       const validationError = getPostingFieldValidationError({ key, label, type: "number" }, form[key]);
       if (validationError) addFieldError(key, validationError);
