@@ -150,10 +150,12 @@ export default function GroupDetailPage() {
               ? "pending"
               : "none",
         );
+        const canRead = value.visibility !== "PRIVATE" || Boolean(value.currentUserRole);
         const [postResult, memberResult, eventResult, conversationResult] =
           await Promise.allSettled([
-            communityApi.posts(value.id),
-            communityApi.groupMembers(value.id),
+            // A private group's posts and members are only readable by its members.
+            canRead ? communityApi.posts(value.id) : Promise.resolve({ items: [] }),
+            canRead ? communityApi.groupMembers(value.id) : Promise.resolve({ items: [] }),
             communityApi
               .events({ pageSize: 20, groupId: value.id })
               .then(async (own) => {
