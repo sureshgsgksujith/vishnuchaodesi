@@ -9,6 +9,7 @@ import {
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { isKnownCityName } from "../../shared/api/locationMastersApi";
 import { customerTemplateRoutes } from "./customerTemplateRoutes";
+import { legacyTemplateRedirects } from "./legacyTemplateRedirects";
 import MobileBottomNav from "../../shared/components/MobileBottomNav";
 import GlobalBackButton from "../../shared/components/GlobalBackButton";
 import {
@@ -385,6 +386,8 @@ export function AppRouter() {
     "/dashboard/notifications",
     "/dashboard/services-marketplace",
     "/hyderabad",
+    "/community",
+    "/search-results",
     "/provider/services",
     "/dashboard/followings",
     "/dashboard/review",
@@ -1182,7 +1185,11 @@ export function AppRouter() {
               key={route.path}
               path={route.path}
               element={
-                <StaticTemplatePage src={route.src} title={route.title} />
+                legacyTemplateRedirects[route.path] ? (
+                  <Navigate to={legacyTemplateRedirects[route.path]} replace />
+                ) : (
+                  <NotFoundPage />
+                )
               }
             />
           ))}
