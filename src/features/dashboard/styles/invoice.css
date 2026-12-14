@@ -472,3 +472,42 @@
     width: 100%;
   }
 }
+
+/* In-site invoice viewer (replaces the .html download, which does nothing
+   inside the mobile app's WebView). */
+.dashboard-invoice-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  background: #eef5fb;
+}
+
+.dashboard-invoice-viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #d9e6f6;
+}
+
+.dashboard-invoice-viewer-bar > div {
+  display: flex;
+  gap: 8px;
+}
+
+.dashboard-invoice-viewer-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #eef5fb;
+}
+
+/* The chat bot sits above everything; hide it while an invoice is open. */
+body.invoice-viewer-open .chaodesi-chatbot {
+  display: none;
+}
