@@ -391,3 +391,13 @@
   .community-home.chao-home-page { padding: 76px 14px 92px; }
   .community-home.chao-home-page > .community-hero { padding: 25px 20px; }
 }
+.community-empty .community-retry {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #2447c9;
+  color: #fff;
+  padding: 10px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
