@@ -3,7 +3,10 @@
  * Order: the location the customer picked in the header, the country detected from the IP
  * (cached by the postal-code lookup), the device time zone, the browser language region.
  * Falls back to the United States, which was the previous fixed default.
+ * On a regional build (in. / us.chaodesi.com) it is always the region's country.
  */
+import { region } from "../../app/config/region";
+
 const selectedLocationKey = "chaodesi.home.selectedLocation";
 const detectedCountryKey = "postal_lookup:current_country";
 
@@ -93,6 +96,7 @@ function countryFromLanguage() {
 }
 
 export function getDefaultCountryName() {
+  if (region.isRestricted) return region.countryName;
   return readStoredCountry() || countryFromTimeZone() || countryFromLanguage() || "United States";
 }
 

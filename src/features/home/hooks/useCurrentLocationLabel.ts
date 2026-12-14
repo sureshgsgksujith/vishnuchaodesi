@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { getRegionDefaultLocation, isCountryInRegion } from "../../../app/config/region";
 
 type LocationStatus = "idle" | "loading" | "ready" | "unavailable";
 type LocationPrecision = "city" | "district" | "locality";
-type LocationSource = "browser" | "ip" | "none";
+type LocationSource = "browser" | "ip" | "region" | "none";
 
 type ReverseGeocodeResult = {
   label: string | null;
@@ -297,7 +298,34 @@ const getApproximateLocationFromIp = async () => {
   } satisfies ReverseGeocodeResult;
 };
 
-const getCurrentLocation = async (): Promise<CurrentLocationResult> => {
+/**
+ * On in.chaodesi.com / us.chaodesi.com a visitor outside the site's country (or whose location
+ * is unknown) is placed in the region's default city: Hyderabad, Telangana or Novi, Michigan.
+ */
+const keepLocationInRegion = (location: CurrentLocationResult): CurrentLocationResult => {
+  const fallback = getRegionDefaultLocation();
+
+  if (!fallback || (location.label && isCountryInRegion(location.country))) {
+    return location;
+  }
+
+  return {
+    accuracyMeters: null,
+    city: fallback.cityName,
+    country: fallback.countryName,
+    label: formatLocationLabel(fallback.cityName, fallback.stateName, fallback.countryName),
+    latitude: null,
+    longitude: null,
+    precision: "city",
+    source: "region",
+    state: fallback.stateName,
+  };
+};
+
+const getCurrentLocation = async (): Promise<CurrentLocationResult> =>
+  keepLocationInRegion(await detectCurrentLocation());
+
+const detectCurrentLocation = async (): Promise<CurrentLocationResult> => {
   try {
     const position = await getBrowserPosition();
     const { latitude, longitude } = position.coords;

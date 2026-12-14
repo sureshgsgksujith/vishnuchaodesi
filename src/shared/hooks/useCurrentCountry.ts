@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { region } from "../../app/config/region";
 
 type IpCountryResponse = {
   country?: string;
@@ -36,9 +37,14 @@ function getCachedCurrentCountry() {
 }
 
 export function useCurrentCountry(fallbackCountry = "United States") {
-  const [country, setCountry] = useState(fallbackCountry);
+  // A regional build (in. / us.chaodesi.com) always shows its own country.
+  const [country, setCountry] = useState(region.countryName || fallbackCountry);
 
   useEffect(() => {
+    if (region.isRestricted) {
+      return undefined;
+    }
+
     let isMounted = true;
 
     getCachedCurrentCountry()

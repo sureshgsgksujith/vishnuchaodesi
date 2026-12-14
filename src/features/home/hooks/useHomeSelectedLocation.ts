@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useCurrentLocationLabel } from "./useCurrentLocationLabel";
+import { isCountryInRegion } from "../../../app/config/region";
 
 const homeLocationStorageKey = "chaodesi.home.selectedCity";
 const homeLocationDetailsStorageKey = "chaodesi.home.selectedLocation";
@@ -52,7 +53,15 @@ function readStoredHomeLocation(): HomeSelectedLocation {
 
   if (storedLocation) {
     try {
-      return cleanLocationDetails(JSON.parse(storedLocation) as HomeSelectedLocation);
+      const location = cleanLocationDetails(JSON.parse(storedLocation) as HomeSelectedLocation);
+      // A pick from another country does not belong on a regional site (in. / us.chaodesi.com).
+      if (location.countryName && !isCountryInRegion(location.countryName)) {
+        window.localStorage.removeItem(homeLocationDetailsStorageKey);
+        window.localStorage.removeItem(homeLocationStorageKey);
+        window.localStorage.removeItem(homeLocationSelectedAtStorageKey);
+        return {};
+      }
+      return location;
     } catch {
       window.localStorage.removeItem(homeLocationDetailsStorageKey);
     }

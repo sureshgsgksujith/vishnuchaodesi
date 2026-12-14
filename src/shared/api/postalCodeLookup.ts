@@ -1,3 +1,5 @@
+import { region } from "../../app/config/region";
+
 const postalLookupBaseUrl =
   import.meta.env.VITE_POSTAL_LOOKUP_URL ||
   "https://nominatim.openstreetmap.org/search";
@@ -116,6 +118,10 @@ function getBrowserCountryCode() {
 }
 
 async function getCurrentCountryHint(signal?: AbortSignal) {
+  if (region.isRestricted) {
+    return region.countryName;
+  }
+
   const cachedCountry = localStorage.getItem(currentCountryCacheKey);
 
   if (cachedCountry) {

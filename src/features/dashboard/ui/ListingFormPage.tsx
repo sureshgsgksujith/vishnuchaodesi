@@ -21,6 +21,7 @@ import PaymentProcessingOverlay from "../../../shared/components/PaymentProcessi
 import { startRazorpayPayment } from "../../../shared/payments/razorpayCheckout";
 import { fallbackListingCategoryTree, supportedListingCategoryNames } from "../config/listingCategoryTree";
 import { getVehicleBrandOptions, getVehicleModelOptions, vehicleBrandOptions, vehicleSubCategoryOptions } from "../config/vehicleBrandModelData";
+import { regionCountryOr } from "../../../app/config/region";
 import "../styles/listings.css";
 import "../styles/eventBookings.css";
 
@@ -8375,15 +8376,15 @@ function RealEstatePostingSections({
         {showPriceTypeField ? (
           <SelectColumn placeholder="Price Type*" value={attribute("price_type")} error={fieldErrors[categoryFieldErrorKey("price_type")]} options={priceTypeOptions} onChange={(value) => setAttribute("price_type", value)} />
         ) : null}
-        <InputColumn width={showPriceTypeField ? "col-md-6" : "col-md-12"} placeholder={labelWithCountryCurrency(realEstatePricePlaceholder, currencyCountry || "United States")} type="number" value={form.price} error={fieldErrors.price} onChange={(value) => updateField("price", value)} />
+        <InputColumn width={showPriceTypeField ? "col-md-6" : "col-md-12"} placeholder={labelWithCountryCurrency(realEstatePricePlaceholder, currencyCountry || regionCountryOr("United States"))} type="number" value={form.price} error={fieldErrors.price} onChange={(value) => updateField("price", value)} />
       </div>
       {isRentListing ? (
-        <Input placeholder={labelWithCountryCurrency("Security Deposit", currencyCountry || "United States")} type="number" value={form.securityDeposit} error={fieldErrors.securityDeposit} onChange={(value) => updateField("securityDeposit", value)} />
+        <Input placeholder={labelWithCountryCurrency("Security Deposit", currencyCountry || regionCountryOr("United States"))} type="number" value={form.securityDeposit} error={fieldErrors.securityDeposit} onChange={(value) => updateField("securityDeposit", value)} />
       ) : null}
       {showRecurringPropertyFees ? (
         <div className="row">
-          <InputColumn placeholder={labelWithCountryCurrency("HOA Fees", currencyCountry || "United States")} type="number" value={attribute("hoa_fees")} onChange={(value) => setAttribute("hoa_fees", value)} />
-          <InputColumn placeholder={labelWithCountryCurrency("Property Tax", currencyCountry || "United States")} type="number" value={attribute("property_tax")} onChange={(value) => setAttribute("property_tax", value)} />
+          <InputColumn placeholder={labelWithCountryCurrency("HOA Fees", currencyCountry || regionCountryOr("United States"))} type="number" value={attribute("hoa_fees")} onChange={(value) => setAttribute("hoa_fees", value)} />
+          <InputColumn placeholder={labelWithCountryCurrency("Property Tax", currencyCountry || regionCountryOr("United States"))} type="number" value={attribute("property_tax")} onChange={(value) => setAttribute("property_tax", value)} />
         </div>
       ) : null}
       <Select placeholder="Negotiable" value={form.priceNegotiable === "Fixed" ? "No" : "Yes"} options={yesNoOptions} onChange={updateNegotiable} />
@@ -8826,7 +8827,7 @@ function RestaurantOperationsFields({
         placeholder="Street Address*"
         value={restaurantAddress}
         error={fieldErrors.restaurantStreetAddress}
-        country={form.country || "United States"}
+        country={form.country || regionCountryOr("United States")}
         state={contactInfo.state || form.state}
         city={contactInfo.city || form.city}
         postalCode={restaurantZipcode}
@@ -10901,7 +10902,7 @@ function buildListingPayload(
       countryId: form.countryId,
       stateId: form.stateId,
       cityId: form.cityId,
-      country: (isClassifiedMode ? form.country || classifiedCountry || "United States" : form.categoryName === "Restaurants & Food" ? form.country || "USA" : form.country).trim(),
+      country: (isClassifiedMode ? form.country || classifiedCountry || regionCountryOr("United States") : form.categoryName === "Restaurants & Food" ? form.country || regionCountryOr("USA") : form.country).trim(),
       state: (isClassifiedMode ? form.state || classifiedState : form.categoryName === "Restaurants & Food" ? contactInfo.state || form.state : form.state).trim(),
       city: (isClassifiedMode ? form.city || classifiedCity : form.categoryName === "Restaurants & Food" ? contactInfo.city || form.city : form.city).trim(),
       locality: isClassifiedMode ? form.address || classifiedLocality : form.categoryName === "Restaurants & Food" ? (contactInfo.streetAddress || form.address).trim() : vehicleAreaLocality || form.address.trim(),
